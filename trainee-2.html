@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d18">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="برنامجي"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>صفحة المتدرب | Coach Shshtawy</title>
+<script src="firebase-config.js"></script>
+<style>
+:root{--bg:#070d18;--panel:#0d1626;--panel2:#111d33;--line:#22304a;--gold:#e2b04e;--gold2:#f0c97a;--txt:#eef2f8;--mut:#93a1b8;--ok:#7fe0a8;--bad:#ff8a8a}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(ellipse at 85% -10%,#1a2a48 0,transparent 45%),#070d18;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;padding:env(safe-area-inset-top,0) 0 calc(env(safe-area-inset-bottom,0) + 24px)}
+header{padding:16px 16px 8px}
+h1{margin:0;font-size:20px;color:var(--gold2)}
+.sub{color:var(--mut);font-size:13px}
+.status{display:inline-block;margin-top:6px;font-size:12px;padding:2px 10px;border-radius:99px;background:#16233b;color:var(--mut)}
+.status.pend{background:#3a2e12;color:var(--gold2)}
+nav{display:flex;gap:6px;padding:8px 12px;position:sticky;top:0;background:rgba(7,13,24,.95);z-index:5;border-bottom:1px solid var(--line)}
+nav button,.chip{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:10px 6px;border-radius:12px;font:inherit;font-size:14px}
+nav button.on,.chip.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+main{padding:12px;max-width:640px;margin:auto}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.chip{flex:0 0 auto;padding:8px 14px}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.ex h3{margin:0;font-size:17px}.ex small{color:var(--mut)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.meta span{background:var(--panel2);border-radius:99px;padding:3px 10px;font-size:13px}
+.tip{color:#c9d3e3;font-size:13px;margin:6px 0}.note{color:var(--gold2);font-size:13px}
+.last{color:var(--ok);font-size:13px;margin-top:6px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--gold2);padding:8px 0}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+input,textarea{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);padding:11px;border-radius:12px;font:inherit;font-size:16px}
+textarea{min-height:60px;margin-top:8px}
+.btn{width:100%;margin-top:10px;background:var(--gold);color:#1a1405;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;font-size:16px}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.log{display:flex;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.log b{color:var(--gold2)}.log small{color:var(--mut);display:block}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0) + 20px);background:#16233b;border:1px solid var(--gold);color:var(--txt);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.on{opacity:1}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div><span class="status" id="sync">جاري الاتصال…</span></header>
+<nav id="tabs" class="hidden">
+<button class="on" data-t="prog">برنامجي</button><button data-t="hist">سجلّي</button><button data-t="body">قياساتي</button>
+</nav>
+<main id="msg"><div class="empty">جاري التحميل…</div></main>
+<main id="prog" class="hidden"></main>
+<main id="hist" class="hidden"></main>
+<main id="body" class="hidden"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,doc,collection,onSnapshot,addDoc,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
+function msg(h){$('msg').classList.remove('hidden');$('msg').innerHTML=h;['prog','hist','body'].forEach(i=>$(i).classList.add('hidden'));$('tabs').classList.add('hidden')}
+const today=()=>new Date().toISOString().slice(0,10);
+const num=v=>{const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:NaN};
+
+let tid=(location.hash||'').slice(1).trim();
+if(!/^[a-z0-9]{16,40}$/.test(tid)){try{tid=localStorage.getItem('csh_tid')||''}catch(e){tid=''}}
+else{try{localStorage.setItem('csh_tid',tid)}catch(e){}}
+const CFG=window.FIREBASE_CONFIG;
+if(!/^[a-z0-9]{16,40}$/.test(tid)){msg('<div class="empty">الرابط ناقص. افتح الرابط اللي الكابتن بعته لك كامل.</div>')}
+else if(!CFG||!CFG.apiKey){msg('<div class="empty">الصفحة لسه غير مُعدّة (ملف firebase-config.js ناقص). كلّم الكابتن.</div>')}
+else start();
+
+let T=null,LOGS=[],day=0,tab='prog';
+function start(){
+ const app=initializeApp(CFG);
+ const db=initializeFirestore(app,{localCache:persistentLocalCache()});
+ signInAnonymously(getAuth(app)).then(()=>{
+  onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
+   $('sync').textContent=s.metadata.fromCache?'غير متصل — بتشتغل من آخر نسخة':'متصل ✓';$('sync').className='status'+(s.metadata.fromCache?' pend':'');
+   if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
+   T=s.data();renderAll()});
+  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(80)),{includeMetadataChanges:true},s=>{
+   LOGS=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites}));
+   const p=LOGS.some(l=>l.pending);if(p){$('sync').textContent='في سجلات مستنية المزامنة…';$('sync').className='status pend'}
+   renderHist();renderBody();updateLast()},e=>console.error(e));
+ }).catch(e=>{console.error(e);msg('<div class="empty">تعذر الاتصال. تأكد من الإنترنت وجرب تاني.</div>')});
+ window.__save=(data)=>addDoc(collection(db,'trainees',tid,'logs'),{...data,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر الحفظ — حاول تاني')});
+}
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;showTab()});
+function showTab(){['prog','hist','body'].forEach(i=>$(i).classList.toggle('hidden',i!==tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+function renderAll(){
+ $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');showTab();
+ $('hello').textContent='أهلًا '+(T.name||'');
+ const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
+ renderProg();renderHist();renderBody();
+}
+function renderProg(){
+ const p=T&&T.program,el=$('prog');
+ if(!p||!Array.isArray(p.items)||!p.items.length){el.innerHTML='<div class="empty">لسه الكابتن مأضفلكش برنامج. هيظهر هنا أول ما يتبعت.</div>';return}
+ const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
+ if(day>=days.length)day=0;
+ const items=p.items.filter(it=>(Number(it.day)||0)===day);
+ el.innerHTML=(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
+ +(items.length?items.map(exCard).join(''):'<div class="empty">مفيش تمارين في اليوم ده.</div>');
+ el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
+ el.querySelectorAll('form').forEach(f=>f.onsubmit=e=>{e.preventDefault();saveWorkout(f)});
+}
+function exCard(it){
+ const m=[it.sets&&`${esc(it.sets)} جولات`,it.reps&&`${esc(it.reps)} تكرار`,it.rest&&`راحة ${esc(it.rest)}`,it.load&&it.load!=='حسب القدرة'&&`حمل ${esc(it.load)}`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
+ return `<article class="ex"><h3>${esc(it.ar)}</h3><small dir="ltr">${esc(it.en||'')}</small>
+ <div class="meta">${m}</div>${it.primary?`<div class="sub">العضلة: ${esc(it.primary)}</div>`:''}
+ ${it.tip?`<p class="tip">💡 ${esc(it.tip)}</p>`:''}${it.notes?`<p class="note">📝 ${esc(it.notes)}</p>`:''}
+ <div class="last" data-ex="${esc(it.id)}"></div>
+ <details><summary>＋ سجّل أدائك</summary>
+ <form data-ex="${esc(it.id)}" data-name="${esc(it.ar)}"><div class="row">
+ <div><label>الجولات</label><input name="sets" type="number" inputmode="numeric" min="1" max="30" value="${esc(parseInt(it.sets)||3)}" required></div>
+ <div><label>التكرارات</label><input name="reps" type="number" inputmode="numeric" min="1" max="500" required></div>
+ <div><label>الوزن (كجم)</label><input name="weight" type="number" inputmode="decimal" min="0" max="1000" step="0.5" required></div></div>
+ <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400"></textarea>
+ <button class="btn" type="submit">حفظ</button></form></details></article>`;
+}
+function saveWorkout(f){
+ const fd=new FormData(f),sets=num(fd.get('sets')),reps=num(fd.get('reps')),weight=num(fd.get('weight'));
+ if(!(sets>=1&&reps>=1&&weight>=0)){toast('راجع الأرقام');return}
+ window.__save({kind:'workout',date:today(),exerciseId:Number(f.dataset.ex)||0,exercise:String(f.dataset.name).slice(0,120),sets,reps,weight,perSet:[],rir:'',notes:String(fd.get('notes')||'').slice(0,400)});
+ toast('اتسجل ✓');f.reset();f.closest('details').open=false;
+}
+function updateLast(){
+ document.querySelectorAll('.last[data-ex]').forEach(el=>{
+  const l=LOGS.find(x=>x.kind==='workout'&&String(x.exerciseId)===el.dataset.ex);
+  el.textContent=l?`آخر مرة (${l.date}): ${l.sets}×${l.reps} بوزن ${l.weight} كجم`:''});
+}
+function renderHist(){
+ const w=LOGS.filter(l=>l.kind==='workout');
+ $('hist').innerHTML=w.length?w.map(l=>`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div></div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>';
+}
+function renderBody(){
+ const b=LOGS.filter(l=>l.kind==='body');
+ $('body').innerHTML=`<form id="bf" class="ex"><h3>سجّل قياساتك</h3><div class="row">
+ <div><label>الوزن (كجم)</label><input name="weight" type="number" inputmode="decimal" step="0.1" min="20" max="400"></div>
+ <div><label>الوسط (سم)</label><input name="waist" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
+ <div><label>الصدر (سم)</label><input name="chest" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
+ <div><label>الذراع (سم)</label><input name="arm" type="number" inputmode="decimal" step="0.1" min="10" max="100"></div>
+ <div><label>الفخذ (سم)</label><input name="thigh" type="number" inputmode="decimal" step="0.1" min="20" max="200"></div></div>
+ <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400"></textarea><button class="btn" type="submit">حفظ القياسات</button></form>`
+ +(b.length?b.map(l=>`<div class="log"><div><b>${esc(l.date)}</b><small>${[l.waist&&'وسط '+l.waist,l.chest&&'صدر '+l.chest,l.arm&&'ذراع '+l.arm,l.thigh&&'فخذ '+l.thigh].filter(Boolean).map(esc).join(' • ')}</small></div><div>${l.weight?esc(l.weight)+' كجم':''}</div></div>`).join(''):'');
+ const f=$('bf');f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),o={kind:'body',date:today(),notes:String(fd.get('notes')||'').slice(0,400)};let any=false;
+  for(const k of ['weight','waist','chest','arm','thigh']){const v=num(fd.get(k));if(fd.get(k)!==''&&Number.isFinite(v)){o[k]=v;any=true}}
+  if(!any){toast('اكتب قياس واحد على الأقل');return}
+  window.__save(o);toast('اتسجل ✓');f.reset()};
+}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
