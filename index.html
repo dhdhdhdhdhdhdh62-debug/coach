@@ -168,6 +168,20 @@ main{min-height:75vh}
 @media print{body{background:#fff!important;color:#111!important}.nav,.top,.profile-actions,.btn,button{display:none!important}.wrap{margin:0!important;padding:0!important}.profile-panel,.profile-hero,.profile-stat{background:#fff!important;color:#111!important;border:1px solid #bbb!important;break-inside:avoid}.profile-stat strong,.profile-identity h2,.profile-panel h3,.profile-history-row strong{color:#111!important}.profile-identity p,.profile-stat small,.profile-stat em,.profile-history-row small{color:#444!important}}
 
 
+
+/* ===== قوالب البرامج الجاهزة ===== */
+.pb-tpl{border:1px solid var(--line);border-radius:18px;background:var(--panel2);padding:14px;margin-bottom:14px}
+.pb-tpl>summary{cursor:pointer;font-weight:800;color:var(--gold2)}
+.pb-tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.pb-tc{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:8px}
+.pb-tc h4{margin:0;font-size:16px}.pb-tc h4 small{display:block;color:var(--muted);font-weight:500;font-size:11px;direction:ltr;text-align:right}
+.pb-tc p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.6}
+.pb-tc .pb-var{display:flex;flex-wrap:wrap;gap:6px}
+.pb-tc .pb-var button{border:1px solid #2b3f61;background:#0e131d;color:var(--txt);border-radius:999px;padding:6px 12px;font-size:12.5px}
+.pb-tc .pb-var button:hover{border-color:var(--gold);color:var(--gold2)}
+.pb-tc details{font-size:12.5px}.pb-tc details summary{cursor:pointer;color:var(--gold2)}
+.pb-tc ol{margin:6px 0 0;padding:0 18px;color:var(--muted)}.pb-tc ol b{color:var(--txt)}
+.pb-tc .pb-pv{margin-top:6px}
 </style>
 <style id="phase2-enhancements">
 .data-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
@@ -2608,7 +2622,7 @@ const PB={
    <div class="field"><label>مكان التدريب</label><select id="encLoc"><option value="gym">جيم</option><option value="home">منزل</option></select></div></div>
    <p class="muted" style="font-size:12px">يعتمد على هدف ومستوى البرنامج أعلاه وعلى تصنيف المكتبة. المسودة مقترح فقط: تُراجع وتُعدَّل ثم تُحفظ.</p>
    <button class="btn primary" onclick="PB.generate()">إنشاء مسودة</button></details>`;
-  host.innerHTML=`${gen}<div class="pb-tabs" id="pbTabs" role="tablist">${PB.tabsHtml()}</div>
+  host.innerHTML=`${PB.tplHtml()}${gen}<div class="pb-tabs" id="pbTabs" role="tablist">${PB.tabsHtml()}</div>
   <section class="pb-day"><div class="pb-dayhead"><div class="field"><label>اسم اليوم</label><input value="${esc(d.name)}" onchange="PB.renameDay(this.value)"></div><div class="field"><label>تركيز اليوم (اختياري)</label><input value="${esc(d.focus||'')}" placeholder="مثال: صدر وكتف" onchange="PB.focusDay(this.value)"></div></div>
    <div class="row pb-dayact"><button class="btn" onclick="PB.moveDay(-1)" ${PB.day===0?'disabled':''}>→ تقديم</button><button class="btn" onclick="PB.moveDay(1)" ${PB.day===PB.days.length-1?'disabled':''}>تأخير ←</button><button class="btn" onclick="PB.copyDay()">نسخ اليوم</button><button class="btn danger" onclick="PB.deleteDay()">حذف اليوم</button></div>
    <div class="row pb-goal"><select id="encGoalSel" aria-label="نمط الوصفة">${Object.entries(PB.GOALAR).map(([k,v])=>`<option value="${k}" ${k===PB.goalKey()?'selected':''}>${v}</option>`).join('')}</select><button class="btn" onclick="PB.applyGoal('day')">تطبيق على اليوم</button><button class="btn" onclick="PB.applyGoal('all')">تطبيق على كل الأيام</button></div>
@@ -2622,6 +2636,111 @@ const PB={
  }
 };
 window.PB=PB;
+
+/* ============================ PROGRAM TEMPLATES (قوالب جاهزة) ============================
+   كل قالب = أيام، وكل يوم = قائمة تمارين بمعرّفات المكتبة (id). الجولات/التكرار/الراحة/Tempo/RIR بتتحسب من
+   هدف ومستوى البرنامج الحالي (نفس presets المصمم)، وبعدها تقدر تعدّل أي حاجة. السوبر-ست بيتضبط تلقائيًا (A/B/C). */
+PB.TPL={
+ ppl:{ar:'دفع / سحب / رجل',en:'Push / Pull / Legs',
+  desc:'الأشهر للتضخيم: يوم للدفع (صدر + كتف + تراي)، يوم للسحب (ظهر + باي)، ويوم للرجل.',
+  variants:{
+   3:{label:'3 أيام',note:'كل عضلة مرة في الأسبوع — مناسب لو متاح 3 أيام فقط.',days:[
+     {n:'دفع',f:'صدر • كتف • تراي',ex:[11,2,92,107,18,166,149]},
+     {n:'سحب',f:'ظهر • كتف خلفي • باي',ex:[46,53,62,121,130,142,71]},
+     {n:'رجل',f:'رجل • سمانة • بطن',ex:[222,248,228,254,233,288,192]}]},
+   6:{label:'6 أيام (A/B)',note:'كل عضلة مرتين في الأسبوع: يوم A تقيل ومركّبات، ويوم B حجم وأجهزة.',days:[
+     {n:'دفع A',f:'تقيل',ex:[11,91,2,107,165,154]},
+     {n:'سحب A',f:'تقيل',ex:[40,53,62,118,130,142]},
+     {n:'رجل A',f:'تقيل',ex:[222,248,237,253,288,192]},
+     {n:'دفع B',f:'حجم',vol:1,ex:[2,96,35,110,18,151,166]},
+     {n:'سحب B',f:'حجم',vol:1,ex:[47,60,65,121,125,144,71]},
+     {n:'رجل B',f:'حجم',vol:1,ex:[228,261,250,233,254,296,187]}]}}},
+ ul:{ar:'علوي / سفلي',en:'Upper / Lower',
+  desc:'4 أيام: نصف علوي ونصف سفلي بالتبادل. كل عضلة مرتين أسبوعيًا بتوازن كويس بين الحجم والراحة.',
+  variants:{
+   4:{label:'4 أيام (A/B)',note:'A تقيل و B حجم.',days:[
+     {n:'علوي A',f:'تقيل',ex:[11,53,91,46,107,130,166]},
+     {n:'سفلي A',f:'تقيل',ex:[222,248,228,254,288,192]},
+     {n:'علوي B',f:'حجم',vol:1,ex:[2,62,92,40,121,142,154]},
+     {n:'سفلي B',f:'حجم',vol:1,ex:[229,261,250,233,253,296,187]}]}}},
+ fb:{ar:'فول بادي',en:'Full Body',
+  desc:'الجسم كله في كل جلسة. ممتاز للمبتدئين أو اللي وقته قليل (3 أيام بينهم راحة).',
+  variants:{
+   3:{label:'3 أيام (A/B/C)',note:'3 جلسات غير متتالية (مثلاً سبت / ثلاثاء / خميس).',days:[
+     {n:'فول بادي A',f:'',ex:[222,11,53,92,166,214]},
+     {n:'فول بادي B',f:'',ex:[248,2,46,107,132,192]},
+     {n:'فول بادي C',f:'',ex:[228,12,62,110,261,187]}]}}},
+ ap:{ar:'انتريور / بوستيريور',en:'Anterior / Posterior',
+  desc:'تقسيم بحسب السلسلة العضلية: الأمامية (صدر، كتف أمامي، فخذ أمامي، باي، بطن) والخلفية (ظهر، كتف خلفي، فخذ خلفي، جلوتس، تراي، سمانة).',
+  variants:{
+   4:{label:'4 أيام (A/B)',note:'أمامي وخلفي بالتبادل، كل مجموعة مرتين أسبوعيًا.',days:[
+     {n:'انتريور A',f:'أمامي',ex:[222,11,92,233,7,130,187]},
+     {n:'بوستيريور A',f:'خلفي',ex:[248,40,53,261,253,118,166]},
+     {n:'انتريور B',f:'أمامي • حجم',vol:1,ex:[229,2,96,35,18,134,192]},
+     {n:'بوستيريور B',f:'خلفي • حجم',vol:1,ex:[82,46,60,254,121,154,288]}]}}},
+ arn:{ar:'أرنولد',en:'Arnold Split',
+  desc:'تقسيم أرنولد الكلاسيكي: صدر + ظهر (سوبر-ست)، كتف + دراعين، ورجل. بحجم عالي، وبيتكرر مرتين في الأسبوع.',
+  rx:{c:{sets:4,reps:'8–12',rest:'90 ث'},i:{sets:3,reps:'10–15',rest:'60 ث'}},
+  variants:{
+   6:{label:'6 أيام (الكلاسيكي)',note:'الأيام 1-3 ثم 4-6 بنفس النظام، ويوم راحة في الآخر. الصدر والظهر والدراعين سوبر-ست.',days:[
+     {n:'صدر + ظهر A',f:'سوبر-ست',ex:[[11,'A'],[40,'A'],[1,'B'],[53,'B'],[13,'C'],[52,'C'],82]},
+     {n:'كتف + دراعين A',f:'',ex:[91,107,118,70,[130,'A'],[154,'A'],[142,'B'],[166,'B']]},
+     {n:'رجل A',f:'',ex:[222,228,235,253,288,192]},
+     {n:'صدر + ظهر B',f:'سوبر-ست',vol:1,ex:[[2,'A'],[46,'A'],[35,'B'],[62,'B'],[18,'C'],[50,'C'],84]},
+     {n:'كتف + دراعين B',f:'',vol:1,ex:[95,110,121,71,[132,'A'],[151,'A'],[134,'B'],[165,'B']]},
+     {n:'رجل B',f:'',vol:1,ex:[229,250,237,233,254,296,187]}]},
+   3:{label:'3 أيام (مرة أسبوعيًا)',note:'نفس الأيام الثلاثة الأولى — لو متاح 3 أيام بس.',days:[
+     {n:'صدر + ظهر',f:'سوبر-ست',ex:[[11,'A'],[40,'A'],[1,'B'],[53,'B'],[13,'C'],[52,'C'],82]},
+     {n:'كتف + دراعين',f:'',ex:[91,107,118,70,[130,'A'],[154,'A'],[142,'B'],[166,'B']]},
+     {n:'رجل',f:'',ex:[222,228,235,253,288,192]}]}}}
+};
+PB.tplRx=(r,tpl,goal,vol)=>{
+ const d=PB.presetFor(r,goal),iso=r.exercise_type==='Isolation';
+ if(tpl.rx){const o=tpl.rx[iso?'i':'c'];d.sets=o.sets;d.reps=o.reps;d.rest=o.rest}
+ else if(vol&&(goal==='hyper'||goal==='general')){d.reps=iso?'12–15':'8–12';if(!iso)d.rest='90 ث'}
+ return d};
+PB.tplBuild=(key,vk,goal,level)=>{
+ const t=PB.TPL[key],v=t&&t.variants[vk];if(!v)return null;
+ const days=[],items=[],rank={Beginner:0,Intermediate:1,Advanced:2},hard=[],missing=[];
+ v.days.forEach((dy,di)=>{
+  days.push({name:dy.n,focus:dy.f||''});const seen=new Set();
+  dy.ex.forEach(e=>{
+   const id=Array.isArray(e)?e[0]:e,ss=Array.isArray(e)?e[1]:'',r=rec(id);
+   if(!r){missing.push(id);return}
+   if(seen.has(id))return;seen.add(id);
+   const d=PB.tplRx(r,t,goal,dy.vol);
+   const it={uid:PB.uid(),day:di,id:r.id,sets:d.sets,reps:d.reps,rest:d.rest,load:'حسب القدرة',notes:'',rirTarget:d.rir,tempo:d.tempo};
+   if(ss){it.superset=ss;it.rest='60 ث'}
+   items.push(it);
+   if(rank[r.difficulty]>rank[level])hard.push(r.name_en);
+  });
+ });
+ return {days,items,hard:[...new Set(hard)],missing,name:t.ar+' — '+v.label};
+};
+PB.applyTemplate=(key,vk)=>{
+ const had=PB.items().length;
+ if(had&&!confirm('سيتم استبدال الأيام والتمارين الحالية بالقالب. متابعة؟'))return;
+ const goal=PB.goalKey(),level=PB.levelKey(),b=PB.tplBuild(key,vk,goal,level);
+ if(!b){say('القالب غير موجود');return}
+ const a=PB.items();a.length=0;b.items.forEach(x=>a.push(x));PB.days=b.days;PB.day=0;
+ const nm=$('programName');if(nm&&!nm.value.trim())nm.value=b.name;
+ PB.render();
+ let msg='تم تطبيق «'+b.name+'» — '+b.days.length+' أيام، '+b.items.length+' تمرين. عدّل الأوزان والجولات على مزاجك.';
+ if(b.hard.length)msg+=' ملاحظة: '+b.hard.length+' تمارين مستواها أعلى من مستوى البرنامج؛ استخدم «بدائل / استبدال» عند الحاجة.';
+ say(msg);
+};
+PB.tplHtml=()=>{
+ const open=PB.items().length===0?' open':'';
+ const cards=Object.entries(PB.TPL).map(([k,t])=>{
+  const vs=Object.entries(t.variants);
+  const prev=vs.map(([vk,v])=>`<div class="pb-pv"><b>${esc(v.label)}</b> <span class="muted">— ${esc(v.note)}</span><ol>${v.days.map(d=>`<li><b>${esc(d.n)}</b>: ${d.ex.map(e=>{const r=rec(Array.isArray(e)?e[0]:e);return r?'<bdi>'+esc(r.name_en)+'</bdi>':'؟'}).join('، ')}</li>`).join('')}</ol></div>`).join('');
+  return `<article class="pb-tc"><h4>${esc(t.ar)}<small>${esc(t.en)}</small></h4><p>${esc(t.desc)}</p>
+   <div class="pb-var">${vs.map(([vk,v])=>`<button type="button" onclick="PB.applyTemplate('${k}','${vk}')">${esc(v.label)}</button>`).join('')}</div>
+   <details><summary>معاينة التمارين</summary>${prev}</details></article>`}).join('');
+ return `<details class="pb-tpl"${open}><summary>📋 قوالب جاهزة (5 أنظمة تقسيم)</summary>
+  <p class="muted" style="font-size:12px;margin:8px 0 0">اختار القالب وعدد الأيام وهيتملّى البرنامج بالأيام والتمارين والجولات حسب «هدف» و«مستوى» البرنامج فوق. كل حاجة بتتعدّل بعد كده.</p>
+  <div class="pb-tpl-grid">${cards}</div></details>`;
+};
 /* take over the builder's list rendering and add/remove behaviour (data is still the original currentItems array) */
 (function(){
  window.renderProgramItems=function(){PB.render()};
@@ -2872,7 +2991,8 @@ const Tests={
   T('الرسم المجسم: تغطية القوالب وسلامة الـSVG',()=>{const all=allRecords();const m=all.filter(r=>MQ.pick(r));return ok(m.length>=Math.floor(EXERCISES.length*0.6)&&m.every(r=>MQ.has(MQ.pick(r))&&/<svg/.test(MQ.svg(MQ.pick(r),'start'))&&!/NaN/.test(MQ.svg(MQ.pick(r),'end'))))});
   const withPB=fn=>{const a=currentItems.slice(),d=PB.days.map(x=>({...x})),dy=PB.day;try{currentItems.length=0;PB.reset();return fn()}finally{currentItems.length=0;a.forEach(x=>currentItems.push(x));PB.days=d;PB.day=dy}};
   T('مصمم البرامج: أيام متعددة، منع التكرار داخل اليوم فقط',()=>withPB(()=>{const x=PB.add(11),dup=PB.add(11);PB.addDay();const y=PB.add(11);return ok(x&&!dup&&y&&PB.days.length===2&&y.day===1&&currentItems.length===2)}));
-  T('مصمم البرامج: نقل ونسخ وترتيب وحذف يوم',()=>withPB(()=>{const a=PB.add(11),b=PB.add(53);PB.addDay();PB.day=0;PB.move(b.uid,-1);const ord=PB.dayItems().map(x=>x.id).join();PB.toDay(a.uid,1,true);PB.toDay(b.uid,1,false);const d1=PB.dayItems(1).length;PB.day=1;const _c=window.confirm;window.confirm=()=>true;PB.deleteDay();window.confirm=_c;return ok(ord==='53,11'&&d1===2&&PB.days.length===1&&currentItems.every(x=>x.day===0)&&currentItems.length===1)}));
+  T('القوالب الجاهزة: كل المعرّفات موجودة، بدون تكرار داخل اليوم، والأيام ≤ 7',()=>{let bad=[];Object.entries(PB.TPL).forEach(([k,t])=>Object.entries(t.variants).forEach(([vk,v])=>{const b=PB.tplBuild(k,vk,'hyper','Advanced');if(!b||b.missing.length||b.days.length>7||b.items.length!==v.days.reduce((n,d)=>n+new Set(d.ex.map(e=>Array.isArray(e)?e[0]:e)).size,0))bad.push(k+vk)}));return ok(bad.length===0)});
+   T('مصمم البرامج: نقل ونسخ وترتيب وحذف يوم',()=>withPB(()=>{const a=PB.add(11),b=PB.add(53);PB.addDay();PB.day=0;PB.move(b.uid,-1);const ord=PB.dayItems().map(x=>x.id).join();PB.toDay(a.uid,1,true);PB.toDay(b.uid,1,false);const d1=PB.dayItems(1).length;PB.day=1;const _c=window.confirm;window.confirm=()=>true;PB.deleteDay();window.confirm=_c;return ok(ord==='53,11'&&d1===2&&PB.days.length===1&&currentItems.every(x=>x.day===0)&&currentItems.length===1)}));
   T('مصمم البرامج: التحقق من Tempo وRIR وRPE والجولات',()=>withPB(()=>{const a=PB.add(11);PB.set(a.uid,'tempo','3-1-1-0');const t1=a.tempo;PB.set(a.uid,'tempo','abc');PB.set(a.uid,'sets','50');PB.set(a.uid,'rirTarget','11');PB.set(a.uid,'rpeTarget','7.5');return ok(t1==='3-1-1-0'&&a.tempo==='3-1-1-0'&&a.sets===3&&a.rirTarget===2&&a.rpeTarget===7.5)}));
   T('مصمم البرامج: وصفات الهدف ومدة الجلسة',()=>{const s=PB.PRESET.strength.Compound,h=PB.PRESET.hyper.Isolation;const m=PB.minutes([{sets:4,reps:'6–10',rest:'2 د',tempo:'3-0-1-0'}]);return ok(s.sets===4&&s.rest==='3 د'&&h.reps==='10–15'&&PB.restSec('90 ث')===90&&PB.restSec('2 د')===120&&PB.tempoSec('3-1-1-0')===5&&m>=8&&m<=14)});
   T('مصمم البرامج: المولّد ينشئ مسودة صالحة بلا تكرار داخل اليوم',()=>withPB(()=>{$('encSplit')&&0;const hold=$('encSplit');if(!hold)PB.render();$('encSplit').value='ppl3';$('encPer').value='6';$('encLoc').value='gym';PB.generate();const ok1=PB.days.length===3&&PB.days.every((_,d)=>{const li=PB.dayItems(d);return li.length>=5&&new Set(li.map(x=>x.id)).size===li.length});const push=PB.dayItems(0).every(x=>/chest|front_delt|side_delt|triceps/.test(rec(x.id).primary_muscles[0]));const legs=PB.dayItems(2).every(x=>/quads|hamstrings|glutes|calves|adductors|abductors|abs|core/.test(rec(x.id).primary_muscles[0]));const valid=currentItems.every(x=>!Prog.validate({sets:x.sets,reps:x.reps,rir:x.rirTarget,tempo:x.tempo}));return ok(ok1&&push&&legs&&valid)}));
