@@ -62,7 +62,14 @@ select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);p
 .thumbs figure{margin:0;text-align:center}.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .thumbs figcaption{font-size:11px;color:var(--mut)}
 .btn[disabled]{opacity:.45}
-.mtb{margin:8px 0;padding:6px 11px;border-radius:12px;border:1px solid #d7ad6240;background:#d7ad6212;color:#f0cc87;font-size:13px;font-weight:700;text-align:left}</style></head>
+.mtb{margin:8px 0;padding:6px 11px;border-radius:12px;border:1px solid #d7ad6240;background:#d7ad6212;color:#f0cc87;font-size:13px;font-weight:700;text-align:left}
+select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);padding:11px;border-radius:12px;font:inherit;font-size:16px}
+.cp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.cp h3{margin:0 0 8px;font-size:16px;color:var(--gold2)}
+.cp svg{width:100%;height:auto;display:block;margin-top:8px}
+.cp .chg{font-size:13px;margin-top:6px}.cp .up{color:var(--ok)}.cp .dn{color:var(--bad)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chips .chip{flex:0 0 auto;padding:6px 12px;font-size:13px}
+</style></head>
 <body>
 <header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div></div><span class="status" id="sync">جاري الاتصال…</span></header>
 <nav id="tabs" class="hidden">
@@ -147,11 +154,48 @@ function exCard(it){
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400"></textarea>
  <button class="btn" type="submit">حفظ</button></form></details></article>`;
 }
+
+// ===== رسوم بيانية + رقم قياسي =====
+let chartEx='',bodyMetric='weight';
+const BM={weight:['الوزن','كجم'],waist:['الوسط','سم'],chest:['الصدر','سم'],arm:['الذراع','سم'],thigh:['الفخذ','سم']};
+function lineChart(pts,unit){
+ if(pts.length<2)return '<div class="empty" style="padding:14px">محتاج تسجيلين على الأقل عشان يظهر الرسم.</div>';
+ const W=320,H=150,P=26,vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),rg=(mx-mn)||1;
+ const x=i=>P+i*(W-2*P)/(pts.length-1),y=v=>H-P-(v-mn)/rg*(H-2*P);
+ const path=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.v).toFixed(1)).join(' ');
+ const dots=pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.5" style="fill:var(--gold)"><title>${esc(p.d)}: ${esc(p.v)} ${esc(unit)}</title></circle>`).join('');
+ const lab=(txt,px,py,a)=>`<text x="${px}" y="${py}" text-anchor="${a}" font-size="10" style="fill:var(--mut)">${esc(txt)}</text>`;
+ const first=pts[0],last=pts[pts.length-1],d=Math.round((last.v-first.v)*10)/10;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="رسم بياني"><line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" style="stroke:var(--line)"/>`
+  +`<path d="${path}" fill="none" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--gold)"/>${dots}`
+  +lab(String(mx),P-4,y(mx)+4,'end')+lab(String(mn),P-4,y(mn)+4,'end')
+  +lab(first.d.slice(5),P,H-8,'start')+lab(last.d.slice(5),W-P,H-8,'end')+`</svg>`
+  +`<div class="chg ${d>0?'up':d<0?'dn':''}">${d>0?'▲ +':d<0?'▼ ':'= '}${esc(d)} ${esc(unit)} من ${esc(first.d)}</div>`;
+}
+function strengthChart(w){
+ if(!w.length)return '';
+ const by={};w.forEach(l=>{const n=String(l.exercise||'');if(n)(by[n]=by[n]||[]).push(l)});
+ const names=Object.keys(by).sort((a,b)=>by[b].length-by[a].length);
+ if(!names.length)return '';
+ if(!by[chartEx])chartEx=names[0];
+ const perDay={};by[chartEx].forEach(l=>{const v=Number(l.weight);if(Number.isFinite(v)&&l.date)perDay[l.date]=Math.max(perDay[l.date]||0,v)});
+ const pts=Object.keys(perDay).sort().map(d=>({d,v:perDay[d]}));
+ return `<section class="cp"><h3>تطور القوة</h3><select id="cx" aria-label="اختر التمرين">${names.map(n=>`<option value="${esc(n)}"${n===chartEx?' selected':''}>${esc(n)}</option>`).join('')}</select>${lineChart(pts,'كجم')}</section>`;
+}
+function bodyChart(b){
+ const m=BM[bodyMetric]?bodyMetric:'weight';
+ const pts=b.filter(l=>Number.isFinite(Number(l[m]))&&l[m]!==undefined&&l.date).map(l=>({d:l.date,v:Number(l[m]),t:l.createdAt||0})).sort((a,c)=>a.d.localeCompare(c.d)||a.t-c.t);
+ if(!b.length)return '';
+ return `<section class="cp"><h3>تطور القياسات</h3><div class="chips">${Object.keys(BM).map(k=>`<button type="button" class="chip${k===m?' on':''}" data-bm="${k}">${BM[k][0]}</button>`).join('')}</div>${lineChart(pts,BM[m][1])}</section>`;
+}
 function saveWorkout(f){
  const fd=new FormData(f),sets=num(fd.get('sets')),reps=num(fd.get('reps')),weight=num(fd.get('weight'));
  if(!(sets>=1&&reps>=1&&weight>=0)){toast('راجع الأرقام');return}
- window.__save({kind:'workout',date:today(),exerciseId:Number(f.dataset.ex)||0,exercise:String(f.dataset.name).slice(0,120),sets,reps,weight,perSet:[],rir:'',notes:String(fd.get('notes')||'').slice(0,400)});
- toast('اتسجل ✓');f.reset();f.closest('details').open=false;
+ const exId=Number(f.dataset.ex)||0,exName=String(f.dataset.name).slice(0,120);
+ const prev=LOGS.filter(l=>l.kind==='workout'&&(exId?Number(l.exerciseId)===exId:l.exercise===exName)).map(l=>Number(l.weight)).filter(v=>Number.isFinite(v)&&v>0);
+ const isPR=prev.length>0&&weight>Math.max(...prev);
+ window.__save({kind:'workout',date:today(),exerciseId:exId,exercise:exName,sets,reps,weight,perSet:[],rir:'',notes:String(fd.get('notes')||'').slice(0,400)});
+ toast(isPR?'🏆 رقم قياسي جديد! '+weight+' كجم — برافو':'اتسجل ✓');f.reset();f.closest('details').open=false;
 }
 function updateLast(){
  document.querySelectorAll('.last[data-ex]').forEach(el=>{
@@ -160,7 +204,8 @@ function updateLast(){
 }
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=w.length?w.map(l=>`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div></div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>';
+ $('hist').innerHTML=strengthChart(w)+(w.length?w.map(l=>`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div></div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
 }
 function renderBody(){
  const b=LOGS.filter(l=>l.kind==='body');
@@ -171,7 +216,8 @@ function renderBody(){
  <div><label>الذراع (سم)</label><input name="arm" type="number" inputmode="decimal" step="0.1" min="10" max="100"></div>
  <div><label>الفخذ (سم)</label><input name="thigh" type="number" inputmode="decimal" step="0.1" min="20" max="200"></div></div>
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400"></textarea><button class="btn" type="submit">حفظ القياسات</button></form>`
- +(b.length?b.map(l=>`<div class="log"><div><b>${esc(l.date)}</b><small>${[l.waist&&'وسط '+l.waist,l.chest&&'صدر '+l.chest,l.arm&&'ذراع '+l.arm,l.thigh&&'فخذ '+l.thigh].filter(Boolean).map(esc).join(' • ')}</small></div><div>${l.weight?esc(l.weight)+' كجم':''}</div></div>`).join(''):'');
+ +bodyChart(b)+(b.length?b.map(l=>`<div class="log"><div><b>${esc(l.date)}</b><small>${[l.waist&&'وسط '+l.waist,l.chest&&'صدر '+l.chest,l.arm&&'ذراع '+l.arm,l.thigh&&'فخذ '+l.thigh].filter(Boolean).map(esc).join(' • ')}</small></div><div>${l.weight?esc(l.weight)+' كجم':''}</div></div>`).join(''):'');
+ $('body').querySelectorAll('[data-bm]').forEach(c=>c.onclick=()=>{bodyMetric=c.dataset.bm;renderBody()});
  const f=$('bf');f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),o={kind:'body',date:today(),notes:String(fd.get('notes')||'').slice(0,400)};let any=false;
   for(const k of ['weight','waist','chest','arm','thigh']){const v=num(fd.get(k));if(fd.get(k)!==''&&Number.isFinite(v)){o[k]=v;any=true}}
   if(!any){toast('اكتب قياس واحد على الأقل');return}
