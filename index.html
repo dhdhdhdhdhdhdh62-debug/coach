@@ -4286,4 +4286,50 @@ function renderPhotoCompare(photos){
   var h=e.target.closest&&e.target.closest('.hm-mfold>h3');if(h)h.parentNode.classList.toggle('hm-open')});
 })();
 </script>
+<style id="hm-sched-css">
+#page-schedule .sectionhead .eyebrow,#page-schedule .sectionhead .muted,#page-saved .sectionhead .eyebrow,#page-saved .sectionhead .muted,#page-saved .sectionhead .pill{display:none}
+#page-schedule .sectionhead,#page-saved .sectionhead{margin-bottom:10px}
+#page-schedule>.panel{padding:12px 14px}
+#page-schedule>.panel .controls{grid-template-columns:1fr 1fr;gap:8px}
+#page-schedule>.panel .controls .field:nth-child(3){grid-column:1/-1}
+#page-schedule>.panel .field label{font-size:10.5px;margin-bottom:2px}
+#page-schedule>.panel .actions{margin-top:10px}
+#weeklyGrid{gap:8px}
+#weeklyGrid>*{padding:11px 13px}
+#weeklyGrid h3,#weeklyGrid h4{margin:0 0 6px;font-size:15px}
+#savedPrograms .saveditem{display:flex;flex-direction:column;align-items:stretch;padding:12px 14px;gap:8px}
+#savedPrograms .saveditem .actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:0}
+#savedPrograms .saveditem .actions .btn{min-height:36px;padding:6px 4px;font-size:12px}
+body:has(.more-sheet.open) #onlineFab{display:none!important}
+</style>
+<style id="hm-prof-css">
+#page-client-profile .sectionhead .eyebrow,#page-client-profile .sectionhead .muted,#page-progress .sectionhead .eyebrow,#page-progress .sectionhead .muted{display:none}
+#page-client-profile .sectionhead,#page-progress .sectionhead{margin-bottom:10px}
+#page-client-profile .sectionhead h2{font-size:22px}
+#page-client-profile>.panel{padding:12px 14px}
+#page-client-profile>.panel .field label,#page-progress .field label{font-size:10.5px;margin-bottom:2px}
+#page-client-profile>.panel .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+#page-client-profile>.panel .actions .btn{min-height:38px;padding:6px 4px;font-size:12px}
+#clientProfileContent .profile-hero .btn{min-height:36px;padding:6px 8px;font-size:12px}
+#clientProfileContent .profile-stat{padding:10px 12px}
+#clientProfileContent .profile-grid{gap:10px}
+#page-progress .builder{gap:10px}
+#page-progress .builder>.panel:first-child .controls{grid-template-columns:1fr 1fr;gap:8px}
+#page-progress .builder .field input,#page-progress .builder .field select{min-height:38px;padding:6px 10px;font-size:13px}
+</style>
+<script id="hm-prof-js">
+(function(){
+ function fold(root,sel,openFirst){
+  if(!root)return;
+  [].forEach.call(root.querySelectorAll(sel),function(a,i){
+   if(a.dataset.hm||!a.firstElementChild||a.firstElementChild.tagName!=='H3')return;
+   a.dataset.hm='1';a.classList.add('hm-mfold');if(openFirst&&i===0)a.classList.add('hm-open')})}
+ function click(root){if(root)root.addEventListener('click',function(e){
+  var h=e.target.closest&&e.target.closest('.hm-mfold>h3');if(h)h.parentNode.classList.toggle('hm-open')})}
+ var c=document.getElementById('clientProfileContent'),pr=document.getElementById('page-progress');
+ if(c){var f=function(){fold(c,'.profile-grid>article',false)};new MutationObserver(f).observe(c,{childList:true,subtree:true});f();click(c)}
+ if(pr){fold(pr,'.builder>.panel:not(:first-child)',false);click(pr);
+  new MutationObserver(function(){fold(pr,'.builder>.panel:not(:first-child)',false)}).observe(pr.querySelector('.builder'),{childList:true})}
+})();
+</script>
 </body></html>
