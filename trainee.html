@@ -69,6 +69,11 @@ select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);p
 .cp svg{width:100%;height:auto;display:block;margin-top:8px}
 .cp .chg{font-size:13px;margin-top:6px}.cp .up{color:var(--ok)}.cp .dn{color:var(--bad)}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chips .chip{flex:0 0 auto;padding:6px 12px;font-size:13px}
+.coachbox{background:#13281c;border:1px solid #2f5d3c;color:#bff0cf;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+.coachbox.gen{background:#2a2412;border-color:var(--gold);color:var(--gold2)}
+.sets{display:grid;gap:6px;margin-top:8px}.srow{display:flex;align-items:center;gap:8px}.srow input{flex:1;min-width:0;width:auto;text-align:center}.sn{width:22px;text-align:center;color:var(--mut);font-size:13px}.srow .x{color:var(--mut)}
+.sbtns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mini{background:#16233b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
+.log{flex-wrap:wrap}.lx{flex:0 0 100%;font-size:13px;color:var(--mut)}.lx.cn{color:#bff0cf}
 </style></head>
 <body>
 <header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div></div><span class="status" id="sync">جاري الاتصال…</span></header>
@@ -126,7 +131,7 @@ function renderAll(){
  $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
- renderProg();renderHist();renderBody();renderPhotos();
+ {const k=JSON.stringify([T.program,T.feedback]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();
 }
 function renderProg(){
  const p=T&&T.program,el=$('prog');
@@ -134,25 +139,49 @@ function renderProg(){
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
- el.innerHTML=(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML=genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?items.map(exCard).join(''):'<div class="empty">مفيش تمارين في اليوم ده.</div>');
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
- el.querySelectorAll('form').forEach(f=>f.onsubmit=e=>{e.preventDefault();saveWorkout(f)});
+ el.querySelectorAll('form').forEach(f=>{f.onsubmit=e=>{e.preventDefault();saveWorkout(f)};f.onclick=e=>{const b=e.target.closest('[data-a]');if(b)setsAct(f,b.dataset.a)};f.addEventListener('input',()=>grab(f));f.addEventListener('change',()=>grab(f))});
+  el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open})}));
+  updateLast();
 }
+
+// ===== تسجيل كل جولة + تعليقات الكابتن =====
+const DRAFT={};let progKey='';
+const fbOf=()=>(T&&T.feedback)||{};
+function genFb(){const g=fbOf().general;return g&&g.t?`<div class="coachbox gen">💬 <b>ملاحظة الكابتن على البرنامج:</b> ${esc(g.t)}</div>`:''}
+function exFb(it){const f=(fbOf().ex||{})['e'+it.id];return f&&f.t?`<div class="coachbox">💬 <b>الكابتن:</b> ${esc(f.t)}</div>`:''}
+function setRow(i,w,r){return `<div class="srow"><span class="sn">${i+1}</span><input name="w" type="number" inputmode="decimal" min="0" max="1500" step="0.5" placeholder="كجم" value="${esc(w)}" aria-label="وزن الجولة ${i+1}"><span class="x">×</span><input name="r" type="number" inputmode="numeric" min="1" max="1000" placeholder="تكرار" value="${esc(r)}" aria-label="تكرارات الجولة ${i+1}"></div>`}
+function setsForm(it){
+ const id=String(it.id),d=DRAFT[id]||{},n=d.w?d.w.length:Math.max(1,Math.min(20,parseInt(it.sets)||3));
+ let rows='';for(let i=0;i<n;i++)rows+=setRow(i,d.w?d.w[i]:'',d.r?d.r[i]:'');
+ const rirs=['','0','1','2','3','4','5+'];
+ return `<details data-ex="${esc(id)}"${d.open?' open':''}><summary>＋ سجّل أدائك</summary>
+ <form data-ex="${esc(id)}" data-name="${esc(it.en||it.ar)}"><div class="sets">${rows}</div>
+ <div class="sbtns"><button type="button" class="mini" data-a="add">＋ جولة</button><button type="button" class="mini" data-a="del">− جولة</button><button type="button" class="mini" data-a="copy">انسخ الجولة ١ للباقي</button></div>
+ <label>RIR — كام تكرار كان لسه ممكن تعملهم في آخر جولة؟</label>
+ <select name="rir">${rirs.map(v=>`<option value="${v}"${(d.rir||'')===v?' selected':''}>${v===''?'مش محدد':v}</option>`).join('')}</select>
+ <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(d.notes||'')}</textarea>
+ <button class="btn" type="submit">حفظ</button></form></details>`}
+function grab(f){const id=f.dataset.ex,rows=[...f.querySelectorAll('.srow')],g=(r,n)=>r.querySelector('[name='+n+']').value;
+ DRAFT[id]=Object.assign(DRAFT[id]||{},{w:rows.map(r=>g(r,'w')),r:rows.map(r=>g(r,'r')),rir:f.elements.rir.value,notes:f.elements.notes.value})}
+function setsAct(f,a){
+ const box=f.querySelector('.sets'),rows=()=>[...box.querySelectorAll('.srow')];
+ if(a==='add'){if(rows().length<20)box.insertAdjacentHTML('beforeend',setRow(rows().length,'',''))}
+ else if(a==='del'){if(rows().length>1)rows()[rows().length-1].remove()}
+ else if(a==='copy'){const r0=rows()[0],w=r0.querySelector('[name=w]').value,r=r0.querySelector('[name=r]').value;rows().slice(1).forEach(x=>{x.querySelector('[name=w]').value=w;x.querySelector('[name=r]').value=r})}
+ grab(f);updateLast()}
+const lastLogOf=id=>LOGS.find(x=>x.kind==='workout'&&String(x.exerciseId)===String(id));
+const fmtSets=l=>Array.isArray(l.perSet)&&l.perSet.length?l.perSet.map(s=>s.weight+'×'+s.reps).join(' • ')+' كجم':`${l.sets}×${l.reps} بوزن ${l.weight} كجم`;
 function exCard(it){
  const m=[it.sets&&`${esc(it.sets)} جولات`,it.reps&&`${esc(it.reps)} تكرار`,it.rest&&`راحة ${esc(it.rest)}`,it.load&&it.load!=='حسب القدرة'&&`حمل ${esc(it.load)}`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
  return `<article class="ex"><h3 dir="auto">${esc(it.en||it.ar)}</h3>${(it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>${it.methodAr?`<p class="tip">${esc(it.methodAr)}</p>`:''}`:''}${(()=>{const M=window.MM||{},i=(window.EXMM||{})[it.id],src=M[i!=null?i:14];return src?`<img class="exv" src="${src}" alt="العضلة المستهدفة" loading="lazy">`:''})()}${(()=>{const k=(window.EXMQ||{})[it.id],q=k&&(window.MQT||{})[k];return q?`<div class="mqg"><figure>${q.start}<figcaption>البداية</figcaption></figure><figure>${q.end}<figcaption>النهاية</figcaption></figure></div>`:''})()}
  <div class="meta">${m}</div>${it.rest?`<button type="button" class="rest" data-rest="${esc(it.rest)}">⏱ ابدأ الراحة (${esc(it.rest)})</button>`:''}${it.primary?`<div class="sub">العضلة: ${esc(it.primary)}</div>`:''}
  ${it.tip?`<p class="tip">💡 ${esc(it.tip)}</p>`:''}${it.notes?`<p class="note">📝 ${esc(it.notes)}</p>`:''}
- <div class="last" data-ex="${esc(it.id)}"></div>
- <details><summary>＋ سجّل أدائك</summary>
- <form data-ex="${esc(it.id)}" data-name="${esc(it.en||it.ar)}"><div class="row">
- <div><label>الجولات</label><input name="sets" type="number" inputmode="numeric" min="1" max="30" value="${esc(parseInt(it.sets)||3)}" required></div>
- <div><label>التكرارات</label><input name="reps" type="number" inputmode="numeric" min="1" max="500" required></div>
- <div><label>الوزن (كجم)</label><input name="weight" type="number" inputmode="decimal" min="0" max="1000" step="0.5" required></div></div>
- <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400"></textarea>
- <button class="btn" type="submit">حفظ</button></form></details></article>`;
+ ${exFb(it)}<div class="last" data-ex="${esc(it.id)}"></div>
+ ${setsForm(it)}</article>`;
 }
 
 // ===== رسوم بيانية + رقم قياسي =====
@@ -189,25 +218,36 @@ function bodyChart(b){
  return `<section class="cp"><h3>تطور القياسات</h3><div class="chips">${Object.keys(BM).map(k=>`<button type="button" class="chip${k===m?' on':''}" data-bm="${k}">${BM[k][0]}</button>`).join('')}</div>${lineChart(pts,BM[m][1])}</section>`;
 }
 function saveWorkout(f){
- const fd=new FormData(f),sets=num(fd.get('sets')),reps=num(fd.get('reps')),weight=num(fd.get('weight'));
- if(!(sets>=1&&reps>=1&&weight>=0)){toast('راجع الأرقام');return}
- const exId=Number(f.dataset.ex)||0,exName=String(f.dataset.name).slice(0,120);
+ const rows=[...f.querySelectorAll('.srow')],perSet=[];
+ for(let i=0;i<rows.length;i++){
+  const ws=rows[i].querySelector('[name=w]').value.trim(),rs=rows[i].querySelector('[name=r]').value.trim();
+  if(ws===''&&rs==='')continue;
+  const w=num(ws),r=num(rs);
+  if(!(Number.isFinite(w)&&w>=0&&w<=1500&&Number.isFinite(r)&&r>=1&&r<=1000)){toast('راجع أرقام الجولة '+(i+1));return}
+  perSet.push({weight:w,reps:Math.round(r)})}
+ if(!perSet.length){toast('سجّل جولة واحدة على الأقل');return}
+ const top=perSet.reduce((a,b)=>(b.weight>a.weight||(b.weight===a.weight&&b.reps>a.reps))?b:a,perSet[0]);
+ const fd=new FormData(f),exId=Number(f.dataset.ex)||0,exName=String(f.dataset.name).slice(0,120);
  const prev=LOGS.filter(l=>l.kind==='workout'&&(exId?Number(l.exerciseId)===exId:l.exercise===exName)).map(l=>Number(l.weight)).filter(v=>Number.isFinite(v)&&v>0);
- const isPR=prev.length>0&&weight>Math.max(...prev);
- window.__save({kind:'workout',date:today(),exerciseId:exId,exercise:exName,sets,reps,weight,perSet:[],rir:'',notes:String(fd.get('notes')||'').slice(0,400)});
- toast(isPR?'🏆 رقم قياسي جديد! '+weight+' كجم — برافو':'اتسجل ✓');f.reset();f.closest('details').open=false;
+ const isPR=prev.length>0&&top.weight>Math.max(...prev);
+ window.__save({kind:'workout',date:today(),exerciseId:exId,exercise:exName,sets:perSet.length,reps:top.reps,weight:top.weight,perSet,rir:String(fd.get('rir')||'').slice(0,10),notes:String(fd.get('notes')||'').slice(0,400)});
+ toast(isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':'اتسجل ✓');
+ delete DRAFT[f.dataset.ex];renderProg();
 }
 function updateLast(){
- document.querySelectorAll('.last[data-ex]').forEach(el=>{
-  const l=LOGS.find(x=>x.kind==='workout'&&String(x.exerciseId)===el.dataset.ex);
-  el.textContent=l?`آخر مرة (${l.date}): ${l.sets}×${l.reps} بوزن ${l.weight} كجم`:''});
+ document.querySelectorAll('.last[data-ex]').forEach(el=>{const l=lastLogOf(el.dataset.ex);
+  el.textContent=l?`آخر مرة (${l.date}): ${fmtSets(l)}${l.rir?' • RIR '+l.rir:''}`:''});
+ document.querySelectorAll('form[data-ex]').forEach(f=>{const l=lastLogOf(f.dataset.ex),ps=l&&Array.isArray(l.perSet)?l.perSet:[];
+  f.querySelectorAll('.srow').forEach((r,i)=>{const s=ps[i]||(l&&!ps.length?{weight:l.weight,reps:l.reps}:null);
+   r.querySelector('[name=w]').placeholder=s?String(s.weight):'كجم';r.querySelector('[name=r]').placeholder=s?String(s.reps):'تكرار'})});
 }
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=strengthChart(w)+(w.length?w.map(l=>`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div></div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ $('hist').innerHTML=strengthChart(w)+(w.length?w.map(l=>`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن: ${esc(l.coachNote.t)}</div>`:''}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
  const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
 }
 function renderBody(){
+ const oldF=$('bf'),keep=oldF?[...oldF.elements].map(x=>x.value):null;
  const b=LOGS.filter(l=>l.kind==='body');
  $('body').innerHTML=`<form id="bf" class="ex"><h3>سجّل قياساتك</h3><div class="row">
  <div><label>الوزن (كجم)</label><input name="weight" type="number" inputmode="decimal" step="0.1" min="20" max="400"></div>
@@ -217,6 +257,7 @@ function renderBody(){
  <div><label>الفخذ (سم)</label><input name="thigh" type="number" inputmode="decimal" step="0.1" min="20" max="200"></div></div>
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400"></textarea><button class="btn" type="submit">حفظ القياسات</button></form>`
  +bodyChart(b)+(b.length?b.map(l=>`<div class="log"><div><b>${esc(l.date)}</b><small>${[l.waist&&'وسط '+l.waist,l.chest&&'صدر '+l.chest,l.arm&&'ذراع '+l.arm,l.thigh&&'فخذ '+l.thigh].filter(Boolean).map(esc).join(' • ')}</small></div><div>${l.weight?esc(l.weight)+' كجم':''}</div></div>`).join(''):'');
+  if(keep){[...$('bf').elements].forEach((x,i)=>{if(x.name&&keep[i])x.value=keep[i]})}
  $('body').querySelectorAll('[data-bm]').forEach(c=>c.onclick=()=>{bodyMetric=c.dataset.bm;renderBody()});
  const f=$('bf');f.onsubmit=e=>{e.preventDefault();const fd=new FormData(f),o={kind:'body',date:today(),notes:String(fd.get('notes')||'').slice(0,400)};let any=false;
   for(const k of ['weight','waist','chest','arm','thigh']){const v=num(fd.get(k));if(fd.get(k)!==''&&Number.isFinite(v)){o[k]=v;any=true}}
@@ -261,5 +302,22 @@ function renderPhotos(){
   phSent.unshift({src:phData,label:String(label),time:new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})});
   phData=null;$('pfile').value='';$('pprev').innerHTML='';$('psend').disabled=true;renderThumbs();toast('اتبعتت للكابتن ✓')};
 }
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+(function(){
+ if(!('serviceWorker' in navigator)||!/^https?:/.test(location.protocol))return;
+ const had=!!navigator.serviceWorker.controller;let reloading=false;
+ function bar(w){
+  if(document.getElementById('updBar'))return;
+  const b=document.createElement('button');b.id='updBar';b.type='button';b.textContent='فيه نسخة جديدة — اضغط للتحديث';
+  b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:99999;background:#e2b04e;color:#1a1405;border:0;border-radius:99px;padding:10px 18px;font:700 14px system-ui,Tahoma,Arial;box-shadow:0 6px 20px #0008';
+  b.onclick=()=>{b.textContent='جاري التحديث…';b.disabled=true;try{w.postMessage({type:'SKIP_WAITING'})}catch(e){location.reload()}};
+  document.body.appendChild(b)}
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloading)return;reloading=true;location.reload()});
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  if(reg.waiting&&navigator.serviceWorker.controller)bar(reg.waiting);
+  reg.addEventListener('updatefound',()=>{const n=reg.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)bar(n)})});
+  const chk=()=>{reg.update().catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+  setInterval(chk,1800000);
+ }).catch(()=>{});
+})();
 </script></body></html>

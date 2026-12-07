@@ -1,7 +1,9 @@
 /* Coach Shshtawi service worker: يخلّي التطبيق يفتح أوفلاين */
-const V='csh-v12';
+const V='csh-v13';
 const SHELL=['./','./index.html','./trainee.html','./exercises.js','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
+// النسخة الجديدة بتستنى لحد ما المستخدم يضغط "تحديث" في الصفحة
+self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
@@ -12,5 +14,5 @@ self.addEventListener('fetch',e=>{
   // طلبات Firestore/Auth: متتخزنش (الـ SDK بيتصرف لوحده)
   if(u.origin!==location.origin)return;
   // صفحاتنا: الأحدث من النت لو متاح، وإلا من الكاش
-  e.respondWith(fetch(r).then(n=>{const c=n.clone();caches.open(V).then(x=>x.put(r,c));return n}).catch(()=>caches.match(r).then(h=>h||caches.match('./index.html'))));
+  e.respondWith(fetch(r).then(n=>{if(n.ok){const c=n.clone();caches.open(V).then(x=>x.put(r,c))}return n}).catch(()=>caches.match(r).then(h=>h||caches.match('./index.html'))));
 });
