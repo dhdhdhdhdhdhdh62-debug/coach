@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="Coach Shshtawi"><meta property="og:title" content="Coach Shshtawi"><meta property="og:description" content="صفحتك الخاصة: برنامجك وتمارينك وتقدمك مع الكابتن"><meta property="og:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/"><meta name="twitter:card" content="summary"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><style id="csh-splash-css">
+<html lang="ar" dir="rtl"><head><script>try{if(localStorage.getItem("csh_theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="Coach Shshtawi"><meta property="og:title" content="Coach Shshtawi"><meta property="og:description" content="صفحتك الخاصة: برنامجك وتمارينك وتقدمك مع الكابتن"><meta property="og:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/"><meta name="twitter:card" content="summary"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><style id="csh-splash-css">
 #cshSplash{--sb:#070d18;--sg:#e2b04e;--sg2:#f0c97a;--st:#eef2f8;--sm:#93a1b8;position:fixed;inset:0;z-index:100000;background:var(--sb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;text-align:center;-webkit-tap-highlight-color:transparent}
 html[data-theme=light] #cshSplash{--sb:#f4f6fb;--sg:#c8901f;--sg2:#8a5d06;--st:#142033;--sm:#5a6a85}
 #cshSplash.cs-out{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
@@ -1137,6 +1137,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="tagline">Train Smart .. Get Stronger</div>
 <div class="brand-v3"><svg class="logo-svg" viewBox="0 0 132 64" role="img" aria-label="Coach Shshtawi"><defs><linearGradient id="lgGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8dc9a"/><stop offset=".55" stop-color="#e2b04e"/><stop offset="1" stop-color="#a97723"/></linearGradient></defs><g fill="url(#lgGold)"><rect x="6" y="25" width="8" height="14" rx="3"/><rect x="14" y="17" width="12" height="30" rx="4"/><rect x="28" y="9" width="14" height="46" rx="5"/><rect x="42" y="28" width="48" height="8" rx="3"/><rect x="90" y="9" width="14" height="46" rx="5"/><rect x="106" y="17" width="12" height="30" rx="4"/><rect x="118" y="25" width="8" height="14" rx="3"/></g></svg>
 <div class="wordmark"><b>COACH SHSHTAWI</b><span>Training System PRO+</span></div></div>
+<button class="thm-btn" id="thm" type="button" aria-label="تبديل الوضع الليلي/النهاري">☀️</button>
 </header>
 <section class="hero hero-v2" id="homeHero"><div class="hero-top"><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><div class="hero-time"><div class="home-clock" id="homeClock" aria-label="الوقت الآن"></div><div class="home-date" id="homeDate"></div></div></div><h2 id="homeGreeting">أهلًا يا كوتش</h2><p id="homeSummary">موسوعتك التدريبية وأدواتك في مكان واحد.</p><div class="hero-search"><input id="homeSearch" placeholder="ابحث عن تمرين… مثال: Row أو سحب" onkeydown="if(event.key==='Enter')homeSearchGo()"><button class="btn primary" onclick="homeSearchGo()">بحث في المكتبة</button></div><div class="actions"><button class="btn" onclick="go('builder')">＋ برنامج جديد</button><button class="btn" onclick="go('clients')">♙ إضافة متدرب</button><button class="btn ghost" onclick="go('library')">استكشف المكتبة</button></div></section>
 <div class="stats"><div class="stat"><strong id="exerciseCount">198</strong><span>تمرين في المكتبة</span></div><div class="stat"><strong id="sectionCount">14</strong><span>قسم تدريبي</span></div><div class="stat"><strong id="savedCount">0</strong><span>برنامج محفوظ</span></div></div>
@@ -4447,4 +4448,305 @@ body:has(.more-sheet.open) #onlineFab{display:none!important}
  try{if(typeof PB.render==='function'&&document.getElementById('pbTabs'))PB.render()}catch(e){console.error(e)}
 })();
 </script>
+<style id="theme-light-tan">/* ===== light theme (tan / orange) ===== */
+html[data-theme=light] body{background:radial-gradient(ellipse at 80% -15%,#f0e3d2 0,transparent 42%),var(--bg)}
+html[data-theme=light] .logo{background:linear-gradient(135deg,#ffa556,#f3e1c8);box-shadow:0 8px 30px rgba(215,173,98,0.2)}
+html[data-theme=light] .hero{border:1px solid #cbb294;background:linear-gradient(115deg,#ead8c1,#e8d4ba 60%,#ead7bf)}
+html[data-theme=light] .hero:after{color:rgba(46,29,15,0.031)}
+html[data-theme=light] .hero p{color:#54341c}
+html[data-theme=light] .btn.danger{color:#9b2727;border-color:#d2798a}
+html[data-theme=light] .stat,html[data-theme=light] .card{background:linear-gradient(160deg,#ead9c1,#e9d5bc)}
+html[data-theme=light] .nav{background:rgba(230,209,180,0.937)}
+html[data-theme=light] .nav button{background:#e9d6bd;color:#51321b}
+html[data-theme=light] .nav button.active{background:#ff963d;border-color:#ec9951}
+html[data-theme=light] .tile{background:linear-gradient(145deg,#ebdbc4,#e9d5bc)}
+html[data-theme=light] .field label{color:#5a381e}
+html[data-theme=light] .field input,html[data-theme=light] .field select,html[data-theme=light] .field textarea{background:#e7d3b8;border:1px solid #cbb294}
+html[data-theme=light] .exrow{background:#e9d7be}
+html[data-theme=light] .tag{background:rgba(255,150,61,0.094);border:1px solid rgba(236,153,81,0.251)}
+html[data-theme=light] .detail{background:#e8d3b9}
+html[data-theme=light] .detail p{color:#4f311a}
+html[data-theme=light] .panel{background:#e9d7be}
+html[data-theme=light] .muscle{background:#e7d3b8;border:1px solid #cbb394}
+html[data-theme=light] .program-item{background:#e8d4b9}
+html[data-theme=light] .saveditem{background:#e8d4b9}
+html[data-theme=light] .empty{border:1px dashed #cab192}
+html[data-theme=light] .foot{color:#905a30}
+html[data-theme=light] .toast{background:#eddeca;border:1px solid #c7ac8b;box-shadow:0 10px 40px rgba(92,58,24,0.187)}
+html[data-theme=light] .client-card,html[data-theme=light] .schedule-day,html[data-theme=light] .log-row{background:#e8d5bb}
+html[data-theme=light] .schedule-entry{background:#ecdbc5}
+html[data-theme=light] .empty{border:1px dashed #cbb294}
+html[data-theme=light] .exercise-card{background:linear-gradient(145deg,#ead9c1,#e8d4ba)}
+html[data-theme=light] .exercise-visual{border:1px solid #cbb192;background:#e6d1b4}
+html[data-theme=light] .exercise-card .favorite-btn{border:1px solid #cab091;background:#f3e4c8;color:#8b480e}
+html[data-theme=light] .exercise-card .favorite-btn.is-favorite{background:#f3e5c8;border-color:#ec9951;color:#8b480e}
+html[data-theme=light] .builder-choice{background:#e8d4ba}
+html[data-theme=light] .dashboard-kpi{background:#e9d6be}
+html[data-theme=light] .chart-box{background:#e7d3b8}
+html[data-theme=light] .progress-photo{background:#e8d4b9}
+html[data-theme=light] .goal-guide{border:1px solid rgba(236,153,81,0.35);background:linear-gradient(135deg,rgba(255,150,61,0.1),rgba(233,214,189,0.65))}
+html[data-theme=light] body{background:radial-gradient(ellipse at 70% -15%,#ecdcc6 0,transparent 40%),#e6d0b3}
+html[data-theme=light] .top{background:rgba(230,208,179,0.94);border-bottom:1px solid #d1bb9f}
+html[data-theme=light] .logo{background:linear-gradient(135deg,var(--accent-lime2),#f3e5c8);box-shadow:0 8px 28px rgba(212,164,67,0.145)}
+html[data-theme=light] .nav{background:#e5ceb1;border-left:1px solid #d1bba0;box-shadow:-12px 0 40px rgba(92,58,24,0.117)}
+html[data-theme=light] .nav:before{border-bottom:1px solid #d0ba9e}
+html[data-theme=light] .nav button{color:#603c20}
+html[data-theme=light] .nav button:before{background:#f4eadd}
+html[data-theme=light] .nav button:hover{background:#e9d6be;color:#2e1d0f}
+html[data-theme=light] .nav button.active{background:linear-gradient(100deg,#f3e5c8,#f3e4c8);border-color:#d4bb9b}
+html[data-theme=light] .hero{border-color:#cfb89b;background:linear-gradient(115deg,#e9d6bd,#e7d3b8 60%,#e9d5bc)}
+html[data-theme=light] .nav button.active{background-color:#f3e5c8}
+html[data-theme=light] .dashboard-welcome p{color:#754927}
+html[data-theme=light] .home-date{color:#4f311a;border:1px solid #cfb89b;background:#e8d5bb}
+html[data-theme=light] .home-kpi{background:linear-gradient(145deg,#e9d6bd,#e8d3b9);border:1px solid #d0b99d;box-shadow:0 8px 24px rgba(92,58,24,0.047)}
+html[data-theme=light] .kpi-icon{background:rgba(255,146,51,0.098);border:1px solid rgba(236,153,81,0.188)}
+html[data-theme=light] .home-kpi small,html[data-theme=light] .home-kpi em{color:#734826}
+html[data-theme=light] .home-kpi strong{color:#2e1d0f}
+html[data-theme=light] .home-panel{background:linear-gradient(150deg,#e9d5bc,#e7d2b7);border:1px solid #d0b99d;box-shadow:0 8px 24px rgba(92,58,24,0.047)}
+html[data-theme=light] .home-panel-head h3{color:#321f11}
+html[data-theme=light] .home-panel-head p{color:#82512c}
+html[data-theme=light] .chart-legend{color:#774a28}
+html[data-theme=light] .quick-grid button{border:1px solid #cfb89b;background:#e8d4ba;color:#342011}
+html[data-theme=light] .quick-grid button b{background:rgba(255,146,51,0.102)}
+html[data-theme=light] .quick-grid button small{color:#83522c}
+html[data-theme=light] .home-day{background:#e8d4ba;border:1px solid #cfb89c}
+html[data-theme=light] .home-day b{color:#6b4324}
+html[data-theme=light] .home-day.has-work{border-color:#d4bb9b;background:#f3e6c8}
+html[data-theme=light] .muscle-bar-row{color:#57361d}
+html[data-theme=light] .muscle-bar-track{background:#eddec9}
+html[data-theme=light] .muscle-bar-track i{background:linear-gradient(90deg,#f3e5c8,#ff9639)}
+html[data-theme=light] .home-recent-item{border-bottom:1px solid #d0b99e}
+html[data-theme=light] .home-recent-item small{color:#83522c}
+html[data-theme=light] .goal-chips span{border:1px solid #cdb497;background:#ead8c1;color:#8b480e}
+html[data-theme=light] .home-note{background:rgba(255,146,51,0.043);color:#6b4224}
+html[data-theme=light] .home-footer{color:#28598a;border-top:1px solid #d0ba9e}
+@media(max-width:760px){html[data-theme=light] .nav{border-top:1px solid #cfb89b;box-shadow:0 -10px 30px rgba(92,58,24,0.187)}}
+html[data-theme=light] .profile-hero{background:linear-gradient(120deg,#ebd9c2,#e8d5bb 65%,#f3e5c8);border:1px solid #ceb699}
+html[data-theme=light] .profile-avatar{background:linear-gradient(145deg,#ff9c45,#f3e5c8)}
+html[data-theme=light] .profile-identity p{color:#6d4424}
+html[data-theme=light] .profile-stat{background:#e9d6bd;border:1px solid #cfb89b}
+html[data-theme=light] .profile-stat small{color:#754927}
+html[data-theme=light] .profile-stat strong{color:#2f1d10}
+html[data-theme=light] .profile-stat em{color:#754927}
+html[data-theme=light] .profile-panel{background:linear-gradient(150deg,#e9d5bc,#e7d3b8);border:1px solid #cfb79b}
+html[data-theme=light] .profile-program{border:1px solid #ceb79a;background:#e8d4ba}
+html[data-theme=light] .profile-program small{color:#774a28}
+html[data-theme=light] .profile-exercises{color:#54341c}
+html[data-theme=light] .profile-week-day{border:1px solid #cfb79b;background:#e8d4ba}
+html[data-theme=light] .profile-week-day b{color:#684023}
+html[data-theme=light] .profile-week-day span{color:#28598a}
+html[data-theme=light] .profile-week-day.active{border-color:#ec9951;background:#f3e6c8}
+html[data-theme=light] .profile-week-day.active span{color:#8b480e}
+html[data-theme=light] .profile-measure{background:#e8d4ba;border:1px solid #cfb89b}
+html[data-theme=light] .profile-measure small{color:#774a28}
+html[data-theme=light] .profile-history-row{border-bottom:1px solid #d0b99d}
+html[data-theme=light] .profile-history-row small{color:#82512b}
+html[data-theme=light] .profile-history-row b{color:#8b480e}
+html[data-theme=light] .profile-empty{color:#82512b}
+html[data-theme=light] .profile-photo{border:2px solid #ec9951;background:#ebdac3}
+html[data-theme=light] .membership-status{background:#ebd9c2;color:#8b480e;border:1px solid #d4bb9b}
+html[data-theme=light] .membership-status.expired{background:#ecdbc5;color:#9b2727;border-color:#d27979}
+html[data-theme=light] .membership-status.soon{background:#f3e5c8;color:#8b480e;border-color:#d4bb9b}
+html[data-theme=light] .ops-table th,html[data-theme=light] .ops-table td{border-bottom:1px solid #cfb89b}
+html[data-theme=light] .ops-table th{color:#674022}
+html[data-theme=light] .ops-alert{background:#f3e0c8;border:1px solid #d4bb9b;color:#8b480e}
+html[data-theme=light] .ops-alert.ok{background:#ead7bf;border-color:#d4bb9b;color:#8b480e}
+html[data-theme=light] .pb-tc .pb-var button{border:1px solid #cbb294;background:#e8d4ba}
+html[data-theme=light] .pb-tc .pb-del{border:1px solid #d27979;background:#ead2d2}
+html[data-theme=light] .data-tool{background:#e9d6bd}
+html[data-theme=light] .insight{background:#ead7bf}
+html[data-theme=light] .badge-soft{border:1px solid #c9af8f;background:#ebdac3;color:#206031}
+html[data-theme=light] #trainingIntelligence .ti-kpis>div{background:#ead7bf}
+html[data-theme=light] .ti-bar{background:#f0e2d1}
+html[data-theme=light] .ti-note{background:#ead7bf}
+html[data-theme=light] .ti-note.warn{border-right-color:#ec9951}
+html[data-theme=light] .enc-filters{background:#e8d5bb}
+html[data-theme=light] .exc{background:linear-gradient(145deg,#ead9c1,#e8d4ba)}
+html[data-theme=light] .exc-anat{background:#e7d2b7}
+html[data-theme=light] .tg.t-Compound{color:#52331b}
+html[data-theme=light] .tg.t-Isolation{color:#482d18}
+html[data-theme=light] .tg.d-Beginner{color:#20603d}
+html[data-theme=light] .tg.d-Intermediate{color:#8b480e}
+html[data-theme=light] .tg.d-Advanced{color:#9b2727}
+html[data-theme=light] .tg.warn,html[data-theme=light] .tg.bad{color:#8b480e;border-color:#d4bb9b}
+html[data-theme=light] .tg.ok{color:#20603d}
+html[data-theme=light] .tg.eq{color:#54341c}
+html[data-theme=light] .dot{background:#f4eadd}
+html[data-theme=light] .dot.r-s,html[data-theme=light] .chip-r-s{background:#ff9039}
+html[data-theme=light] .mus.r-p{fill:#9b272b}
+html[data-theme=light] .mus.r-s{fill:#8b480e}
+html[data-theme=light] .mus.r-st{fill:#7d4e2a}
+html[data-theme=light] .enc-modal{background:rgba(229,206,177,0.82)}
+html[data-theme=light] .enc-sheet{background:#e9d5bc}
+html[data-theme=light] .card-head{background:#e9d5bc}
+html[data-theme=light] .med-box{background:#e7d2b7}
+html[data-theme=light] .alt{background:#ead7bf}
+html[data-theme=light] .in-kpis>div{background:#ead7bf}
+html[data-theme=light] .in-box{background:#e8d5bb}
+html[data-theme=light] .in-box.bad{border-right:3px solid #ec9951}
+html[data-theme=light] .ti-bar.dual i.s{background:#ff9039}
+html[data-theme=light] .tr-card{background:linear-gradient(145deg,#ead9c1,#e8d4ba)}
+html[data-theme=light] .tr-card.is-done{border-color:#79d2a5}
+html[data-theme=light] .tr-target>div{background:#ead7bf}
+html[data-theme=light] .t-row.ok b{color:#20603d}
+html[data-theme=light] .t-row.bad b{color:#9b2727}
+html[data-theme=light] .tr-img svg.mq{background:#e7d2b7}
+html[data-theme=light] .pb-tab{background:#e8d5bb;color:var(--text,#362212)}
+html[data-theme=light] .pb-tab.on{background:var(--gold,#ff952f);border-color:var(--gold,#ec9951)}
+html[data-theme=light] .pb-sum{background:#e8d5bb}
+html[data-theme=light] .pb-item{background:#e7d3b8}
+html[data-theme=light] .pb-num{background:var(--gold,#ff952f)}
+html[data-theme=light] .pb-item.ss-C{border-inline-start:4px solid #ec9951}
+html[data-theme=light] .pb-act select,html[data-theme=light] .pb-goal select,html[data-theme=light] .pb-fields select{background:#e8d5bb;color:var(--text,#362212)}
+html[data-theme=light] .hero-search input{background:#e7d3b8;border:1px solid #cbb294}
+html[data-theme=light] .home-kpi.warn{border-color:#d4bb9b;background:linear-gradient(145deg,#f3e3c8,#f3e4c8)}
+html[data-theme=light] .home-kpi.warn .kpi-icon{background:rgba(255,150,66,0.133);color:#8b480e;border-color:rgba(236,153,81,0.267)}
+html[data-theme=light] .home-kpi.warn strong{color:#8b480e}
+html[data-theme=light] .home-item{background:#e8d4ba;border:1px solid #cfb89c}
+html[data-theme=light] .home-item small{color:#83522c}
+html[data-theme=light] .home-item.expired{border-color:#d27979;background:#ead7bf}
+html[data-theme=light] .home-item.soon{border-color:#d4bb9b;background:#f3e4c8}
+html[data-theme=light] .home-item.idle{border-color:#ccb495}
+html[data-theme=light] .tag-mini{border:1px solid #ccb495;color:#5b391e}
+html[data-theme=light] .tag-mini.red{color:#9b2727;border-color:#d27979}
+html[data-theme=light] .tag-mini.amber{color:#8b480e;border-color:#d4bb9b}
+html[data-theme=light] .home-day em{color:#905930}
+html[data-theme=light] .enc-card .enc-sheet{background:#e8d4b9;border-color:#ceb699}
+html[data-theme=light] .xc-head{background:rgba(232,212,185,0.933);border-bottom:1px solid #cfb89c}
+html[data-theme=light] .xc-headname{color:#352112}
+html[data-theme=light] .xc-badge{background:#ff963a}
+html[data-theme=light] .xc-badge.soft{background:rgba(255,150,58,0.133);color:#8b480e;border:1px solid rgba(236,153,81,0.333)}
+html[data-theme=light] .xc-badge.warn{background:#f3dbc8;color:#8b480e;border:1px solid #d4bb9b}
+html[data-theme=light] .xc-en{color:#2e1d0f}
+html[data-theme=light] span.xc-en{color:#724726}
+html[data-theme=light] .xc-ar{color:#3c2514}
+html[data-theme=light] .xc-fav{background:#ead8c0;border:1px solid #cbb394;color:#2e1d0f}
+html[data-theme=light] .xc-fav.on{border-color:#ec9951;color:#8b480e}
+html[data-theme=light] .xc-chip{background:#ead8c0;border:1px solid #cdb597}
+html[data-theme=light] .xc-ic{color:#8b480e}
+html[data-theme=light] .xc-chip small{color:#724726}
+html[data-theme=light] .xc-chip b{color:#2e1d0f}
+html[data-theme=light] .xc-tab{background:#e9d6bd;border:1px solid #ceb699;color:#51321b}
+html[data-theme=light] .xc-tab.on{background:#ff963a;border-color:#ec9951}
+html[data-theme=light] .xc-panel{background:#e9d6bd;border:1px solid #ceb699}
+html[data-theme=light] .xc-panel textarea{background:#e7d2b7;border:1px solid #cbb394}
+html[data-theme=light] .xc-anat-txt h4{color:#8b480e}
+html[data-theme=light] .xc-anat-txt p{color:#372212}
+html[data-theme=light] .xc-box{background:#e9d6bd;border:1px solid #ceb699}
+html[data-theme=light] .xc-box h3{color:#8b480e}
+html[data-theme=light] .xc-box ul,html[data-theme=light] .xc-box ol{color:#482d18}
+html[data-theme=light] .xc-box ul.xc-x li:before{color:#9b2727}
+html[data-theme=light] .xc-box b{color:#2e1d0f}
+html[data-theme=light] .xc-safe{color:#8b480e;background:#f3e3c8;border:1px solid #d4bb9b}
+html[data-theme=light] .xc-left .card-sec{background:#e9d6bd;border:1px solid #ceb699}
+html[data-theme=light] .xc-left .card-sec h3{color:#8b480e}
+html[data-theme=light] .xc-left .med-box{border-color:#cbb394}
+html[data-theme=light] .xc-kv li{border-bottom:1px solid #d0b99c}
+html[data-theme=light] .xc-kv span{color:#724726}
+html[data-theme=light] .xc-alt{background:#e8d4ba;border:1px solid #ceb699;color:#2e1d0f}
+html[data-theme=light] .xc-alt i{color:#20603b}
+html[data-theme=light] .xc-link{color:#8b480e}
+html[data-theme=light] .xc-left .btn.primary,html[data-theme=light] .xc-panel .btn.primary{background:linear-gradient(135deg,#ffa14f,#ff963d)}
+html[data-theme=light] .xc-left .med-cap{color:#51321b}
+html[data-theme=light] .xc-vid{border:1px dashed #cbb394}
+html[data-theme=light] .xc-vid summary{color:#8b480e}
+html[data-theme=light] .xc-vid input{background:#e7d2b7;border:1px solid #cbb394}
+html[data-theme=light] body{background:radial-gradient(ellipse at 85% -10%,#eee0cd 0,transparent 45%),radial-gradient(ellipse at 0% 100%,#ecdbc5 0,transparent 40%),#e7d2b6}
+html[data-theme=light] .top-v3{background:rgba(231,210,182,0.92)!important;border-bottom:1px solid #cfb89c!important}
+html[data-theme=light] .wordmark b{color:#2e1d0f}
+html[data-theme=light] .wordmark span{color:#4b2f19}
+html[data-theme=light] .tagline{color:#8b480e}
+html[data-theme=light] .coach-btn{background:#e9d6bd;border:1px solid #ceb699;color:#2e1d0f}
+html[data-theme=light] .coach-av{background:linear-gradient(135deg,#ffa14f,#f3e3c8);border:2px solid #ec9951}
+html[data-theme=light] .coach-meta small{color:#8b480e}
+html[data-theme=light] .coach-chev{color:#724726}
+html[data-theme=light] .coach-menu{background:#e9d6bd;border:1px solid #cbb394;box-shadow:0 18px 50px rgba(92,58,24,0.233)}
+html[data-theme=light] .coach-menu button{color:#372212}
+html[data-theme=light] .coach-menu button:hover{background:#ecdcc7;color:#8b480e}
+html[data-theme=light] .nav{background:#e6d1b5!important;border-left:1px solid #cfb89c!important}
+html[data-theme=light] .nav:before{color:#8b480e!important;border-bottom-color:#cfb89c!important}
+html[data-theme=light] .nav button{color:#58371d}
+html[data-theme=light] .nav button:before{color:#905a30}
+html[data-theme=light] .nav button:hover{background:#ead8c0!important;color:#2e1d0f}
+html[data-theme=light] .nav button.active{background:linear-gradient(135deg,#ffa14f,#ff963d)!important}
+html[data-theme=light] .sectionhead{border-right:4px solid #ec9951}
+html[data-theme=light] .sectionhead h2{color:#2e1d0f}
+html[data-theme=light] .eyebrow{color:#8b480e}
+html[data-theme=light] .btn.primary{background:linear-gradient(135deg,#ffa14f,#ff963d)!important}
+html[data-theme=light] .field input:focus,html[data-theme=light] .field select:focus,html[data-theme=light] .field textarea:focus,html[data-theme=light] .hero-search input:focus{border-color:#ec9951!important}
+html[data-theme=light] .membership-status{background:#d1ebdf!important;color:#20603d!important;border-color:#79d2a8!important}
+html[data-theme=light] .membership-status.expired{background:#e7d5d5!important;color:#9b2727!important;border-color:#d27979!important}
+html[data-theme=light] .membership-status.soon{background:#f3e5c8!important;color:#8b480e!important;border-color:#d4bb9b!important}
+html[data-theme=light] .ops-alert.ok{background:#d1ebdf!important;border-color:#79d2a8!important;color:#20603d!important}
+html[data-theme=light] .foot{color:#8a562e}
+html[data-theme=light] .exc .favorite-btn{border:1px solid #cab091;background:#f3e4c8;color:#8b480e}
+html[data-theme=light] .exc .favorite-btn.is-favorite{background:#f3e5c8;border-color:#ec9951;color:#8b480e}
+html[data-theme=light] .more-sheet{background:rgba(0,0,0,0.667)}
+html[data-theme=light] .more-panel{background:#e8d5bb;box-shadow:0 -14px 40px rgba(92,58,24,0.233)}
+html[data-theme=light] .more-grid button{background:#e9d7be;color:#3e2715}
+html[data-theme=light] .more-grid button.active{background:#ff963d;border-color:#ec9951}
+html[data-theme=light] .csh-pill.ok{color:#20603e;border-color:#79d2ad;background:#ceeee3}
+html[data-theme=light] .csh-pill.warn{color:#8b480e;border-color:#d4bb9b;background:#f3e4c8}
+html[data-theme=light] .csh-pill.bad{color:#9b2727;border-color:#d27979;background:#e9d3d5}
+html[data-theme=light] .csh-dot.warn{background:#ff9039}
+html[data-theme=light] .csh-bar{background:#e7d3b8;border:1px solid #ceb79a}
+html[data-theme=light] .csh-bar i{background:linear-gradient(90deg,#6bd6a1,#ff963d)}
+html[data-theme=light] .csh-bar.warn i{background:#ff9039}
+html[data-theme=light] .csh-modal{background:rgba(0,0,0,0.733)}
+html[data-theme=light] .csh-sheet{background:#e8d5bb;box-shadow:0 -14px 40px rgba(92,58,24,0.233)}
+html[data-theme=light] .csh-x{color:#51321b}
+html[data-theme=light] .csh-sheet textarea{background:#e7d3b8;border:1px solid #cbb294}
+html[data-theme=light] :focus-visible{outline:3px solid #ec9951!important}
+html[data-theme=light] input:focus-visible,html[data-theme=light] select:focus-visible,html[data-theme=light] textarea:focus-visible{box-shadow:0 0 0 3px rgba(240,201,122,0.35)}
+html[data-theme=light] .mt-block{border:1px dashed #c8ae8e;background:#e7d3b8}
+html[data-theme=light] .mt-hint{color:#4f311a}
+html[data-theme=light] .mt-badge{background:rgba(255,150,61,0.094);border:1px solid rgba(236,153,81,0.251)}
+html[data-theme=light] .mt-rules ul{color:#4f311a}
+html[data-theme=light] .mt-chip{background:#e9d6bd;color:#51321b}
+html[data-theme=light] .mt-chip.on{background:#ff963d;border-color:#ec9951}
+html[data-theme=light] .mt-card{background:linear-gradient(145deg,#ebdbc4,#e9d5bc)}
+html[data-theme=light] .mt-sum{color:#3e2715}
+html[data-theme=light] .mt-card details{background:#e8d3b9}
+html[data-theme=light] .mt-card ol{color:#4f311a}
+html[data-theme=light] .mt-best{color:#4f311a}
+html[data-theme=light] .mt-ex{background:#e7d3b8;border:1px solid #cbb294}
+html[data-theme=light] .mt-warn{color:#9b2727;border:1px solid #d2798a;background:#e9d3d7}
+html[data-theme=light] .tr-method{border:1px solid rgba(236,153,81,0.251);background:rgba(255,150,61,0.071)}
+html[data-theme=light] .home-clock{color:#8b480e}
+html[data-theme=light] .pc{background:#e8d5bb;border:1px solid #cfb89b}
+html[data-theme=light] .pc h4{color:#8b480e}
+html[data-theme=light] .pc-sel label{color:#724726}
+html[data-theme=light] .pc-sel select{background:#e7d3b8;color:#2e1d0f;border:1px solid #cbb294}
+html[data-theme=light] .pc-grid img{border:1px solid #ceb79a;background:#e6d1b4}
+html[data-theme=light] .pc-grid figcaption{color:#4f311a}
+html[data-theme=light] .pc-days{color:#206040}
+html[data-theme=light] #hmClear{border:1px solid #79d2a3;background:#d1eadf;color:#206038}
+html[data-theme=light] #hmMore{color:#8b480e}
+html[data-theme=light] #hmMore small{color:#82512c}
+html[data-theme=light] .hm-fold>.home-panel-head h3::after{color:#8b480e}
+html[data-theme=light] #goalGuide strong::after{color:#8b480e}
+html[data-theme=light] .hm-mfold>h3::after{color:#8b480e}
+html[data-theme=light] #methodsHost .mt-top h3::after{color:#8b480e}
+html[data-theme=light] #onlineSheet .ol-c>b::after{color:#8b480e}
+
+html[data-theme=light]{--bg:#e4cdb1;--panel:#f7e7d0;--panel2:#efd8b8;--line:#d4b48a;--txt:#3b2108;--muted:#7a5a3a;--gold:#ffa552;--gold2:#8a4a12;--green:#2f7a48;--red:#b5382b;--accent-lime:#b8651a;--accent-lime2:#8a4a12;color-scheme:light}
+html[data-theme=light] body{background:radial-gradient(ellipse at 85% -10%,#f1dcc0 0,transparent 45%),#e4cdb1;color:#3b2108}
+html[data-theme=light] .top-v3{background:linear-gradient(135deg,#5c3a18,#7a4a22)!important;border-bottom:1px solid #7a4a22!important}
+html[data-theme=light] .top-v3 .tagline{color:#ffa552!important}
+html[data-theme=light] .top-v3 .wordmark b{color:#ffe9cc!important}
+html[data-theme=light] .top-v3 .wordmark span{color:#f0d8b8!important}
+html[data-theme=light] .top-v3 .coach-btn{color:#3b2108}
+.thm-btn{order:5;flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#ffffff14;color:var(--txt);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+html[data-theme=light] .thm-btn{background:#f7e7d0;border-color:#d4b48a;color:#3b2108}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{color:#3b2108}
+html[data-theme=light] ::placeholder{color:#9a7a58}
+</style><script>(function(){
+function setT(t,save){var d=document.documentElement;if(t==='light')d.dataset.theme='light';else delete d.dataset.theme;
+if(save){try{localStorage.setItem('csh_theme',t)}catch(e){}}
+var b=document.getElementById('thm');if(b)b.textContent=t==='light'?'\u{1F319}':'\u2600\uFE0F';
+var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#5c3a18':'#080b12'}
+var cur='dark';try{if(localStorage.getItem('csh_theme')==='light')cur='light'}catch(e){}
+setT(cur,false);
+var b=document.getElementById('thm');if(b)b.onclick=function(){setT(document.documentElement.dataset.theme==='light'?'dark':'light',true)};
+})();</script>
 </body></html>
