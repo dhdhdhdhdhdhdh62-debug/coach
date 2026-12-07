@@ -4332,4 +4332,33 @@ body:has(.more-sheet.open) #onlineFab{display:none!important}
   new MutationObserver(function(){fold(pr,'.builder>.panel:not(:first-child)',false)}).observe(pr.querySelector('.builder'),{childList:true})}
 })();
 </script>
+<style id="hm-dm-css">
+#page-dashboard .sectionhead .eyebrow,#page-dashboard .sectionhead .muted,#page-methods .sectionhead .eyebrow,#page-methods .sectionhead .muted{display:none}
+#page-dashboard .sectionhead,#page-methods .sectionhead{margin-bottom:10px}
+#page-dashboard>.panel{padding:12px 14px}
+#page-dashboard .builder{gap:10px}
+#page-dashboard .field label{font-size:10.5px;margin-bottom:2px}
+#page-dashboard .builder .controls{grid-template-columns:1fr 1fr;gap:8px}
+#page-dashboard .builder .field input,#page-dashboard .builder .field select{min-height:38px;padding:6px 10px;font-size:13px}
+#methodsHost .mt-card{padding:12px 14px}
+#methodsHost .mt-top{cursor:pointer}
+#methodsHost .mt-top h3::after{content:" ⌄";color:#e2b04e}
+#methodsHost .mt-card.hm-open .mt-top h3::after{content:" ⌃"}
+#methodsHost .mt-tags .tag:nth-child(n+2){display:none}
+#methodsHost .mt-card:not(.hm-open)>details,#methodsHost .mt-card:not(.hm-open)>.mt-best,#methodsHost .mt-card:not(.hm-open)>.mt-warn{display:none}
+</style>
+<script id="hm-dm-js">
+(function(){
+ var d=document.getElementById('page-dashboard'),m=document.getElementById('methodsHost');
+ function fold(){if(!d)return;[].forEach.call(d.querySelectorAll('.builder>.panel'),function(a){
+  if(a.dataset.hm||!a.firstElementChild||a.firstElementChild.tagName!=='H3')return;a.dataset.hm='1';a.classList.add('hm-mfold')})}
+ if(d){fold();var b=d.querySelector('.builder');if(b)new MutationObserver(fold).observe(b,{childList:true});
+  d.addEventListener('click',function(e){var h=e.target.closest&&e.target.closest('.hm-mfold>h3');if(h)h.parentNode.classList.toggle('hm-open')})}
+ function rules(){if(!m)return;[].forEach.call(m.querySelectorAll('.mt-rules:not([data-hm])'),function(r){r.dataset.hm='1';r.classList.add('hm-mfold')})}
+ if(m){rules();new MutationObserver(rules).observe(m,{childList:true,subtree:true});
+  m.addEventListener('click',function(e){
+   var h=e.target.closest&&e.target.closest('.hm-mfold>h3');if(h){h.parentNode.classList.toggle('hm-open');return}
+   var t=e.target.closest&&e.target.closest('.mt-top');if(t&&t.parentNode.classList.contains('mt-card'))t.parentNode.classList.toggle('hm-open')})}
+})();
+</script>
 </body></html>
