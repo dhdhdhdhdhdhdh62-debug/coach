@@ -4373,4 +4373,38 @@ body:has(.more-sheet.open) #onlineFab{display:none!important}
 #page-guide>.panel{padding:14px}
 #page-guide>.panel p{font-size:13.5px;line-height:1.8;margin:0 0 8px}
 </style>
+<style id="hm-online-css">
+#onlineFab{padding:8px 13px!important;font-size:12.5px!important}
+#onlineSheet .ol-box{padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 16px);font-size:14px;line-height:1.5}
+#onlineSheet .ol-b{padding:8px 10px;font-size:13px}
+#onlineSheet .ol-c{padding:9px 11px;margin:8px 0}
+#onlineSheet .ol-c>b{cursor:pointer}
+#onlineSheet .ol-c>b::after{content:" ⌄";color:#e2b04e}
+#onlineSheet .ol-c.hm-open>b::after{content:" ⌃"}
+#onlineSheet .ol-c.hm-og:not(.hm-open)>*:not(b):not(.ol-new){display:none}
+#onlineSheet .ol-c.hm-oc:not(.hm-open)>.hm-sec{display:none}
+</style>
+<script id="hm-online-js">
+(function(){
+ var OPEN={},seen=null;
+ function tidy(sh){
+  [].forEach.call(sh.querySelectorAll('.ol-c'),function(c){
+   var b=c.querySelector(':scope>b');if(!b)return;
+   var sel=c.querySelector('select[id^=olp_]'),btn=c.querySelector('[data-c]');
+   var k=btn?btn.dataset.c:b.textContent;c.dataset.k=k;
+   c.classList.toggle('hm-oc',!!sel);c.classList.toggle('hm-og',!sel);
+   c.classList.toggle('hm-open',!!OPEN[k]);
+   if(sel){var row=sel.closest('.ol-r'),n=row&&row.nextElementSibling;
+    while(n){n.classList.add('hm-sec');n=n.nextElementSibling}}
+  })}
+ function watch(){
+  var sh=document.getElementById('onlineSheet');
+  if(sh&&sh!==seen){seen=sh;new MutationObserver(function(){try{tidy(sh)}catch(e){console.error(e)}}).observe(sh,{childList:true,subtree:true});tidy(sh)}
+ }
+ new MutationObserver(watch).observe(document.body,{childList:true});watch();
+ document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('#onlineSheet .ol-c>b');if(!b)return;
+  var c=b.parentNode,k=c.dataset.k;OPEN[k]=!OPEN[k];c.classList.toggle('hm-open',!!OPEN[k])});
+})();
+</script>
 </body></html>
