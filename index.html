@@ -4407,4 +4407,44 @@ body:has(.more-sheet.open) #onlineFab{display:none!important}
   var c=b.parentNode,k=c.dataset.k;OPEN[k]=!OPEN[k];c.classList.toggle('hm-open',!!OPEN[k])});
 })();
 </script>
+<script id="hm-prog4-js">
+(function(){
+ if(typeof PB==='undefined'||typeof PB.deloadItems!=='function'||typeof PB.deloadHtml!=='function')return;
+ var KEY='coachShshtawyPrograms';
+ function say(m){try{(typeof toast==='function')?toast(m):alert(m)}catch(e){}}
+ function bump(it,week){
+  var n=Math.max(1,Number(it.sets)||1),o=Object.assign({},it,{uid:PB.uid()});
+  var r=Number(it.rirTarget),base=(it.rirTarget===undefined||it.rirTarget===''||!isFinite(r))?3:r;
+  if(week===1){o.rirTarget=3}
+  if(week===2){o.rirTarget=2;o.load=String(it.load||'حسب القدرة')+' (+2.5%)'}
+  if(week===3){o.sets=Math.min(n+1,6);o.rirTarget=1;o.load=String(it.load||'حسب القدرة')+' (+5%)'}
+  return o}
+ var NOTE={
+  1:'أسبوع 1 — تأسيس: الأوزان الأساسية وRIR 3 (سيب 3 تكرارات في الخزان).',
+  2:'أسبوع 2 — زيادة وزن: +2.5% عن أسبوع 1 وRIR 2.',
+  3:'أسبوع 3 — الذروة: +5% وجولة زيادة لكل تمرين وRIR 1.',
+  4:'أسبوع 4 — تخفيف (Deload): جولات ×0.6 وأوزان −10% وRIR أعلى. بعده ابدأ دورة جديدة بأوزان أعلى.'}
+ PB.progress4=function(){
+  var items=PB.items();if(!items.length){say('أضف تمارين للبرنامج الأول');return}
+  var src=($('programName')&&$('programName').value||'').trim()||'برنامج',all=[];
+  try{all=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){all=[]}
+  var t=Date.now(),blk='blk_'+t,out=[];
+  for(var w=1;w<=4;w++){
+   out.push({id:t+w,name:src+' — أسبوع '+w,clientId:($('builderClient')&&$('builderClient').value)||'',
+    goal:($('programGoal')&&$('programGoal').value)||'',level:($('programLevel')&&$('programLevel').value)||'',
+    notes:NOTE[w]+' (من «'+src+'»)',muscles:typeof chosenMuscles!=='undefined'?Array.from(chosenMuscles):[],
+    days:PB.days.map(function(d){return{name:d.name,focus:d.focus||''}}),
+    items:w===4?PB.deloadItems(items,'both'):items.map(function(it){return bump(it,w)}),
+    block:blk,week:w,created:new Date().toLocaleDateString('ar-EG'),updated:new Date().toISOString()})}
+  all=out.concat(all);localStorage.setItem(KEY,JSON.stringify(all));
+  try{var c=$('savedCount');if(c)c.textContent=all.length;if(typeof renderSaved==='function')renderSaved()}catch(e){}
+  say('اتعملت 4 برامج «'+src+' — أسبوع 1 إلى 4» في البرامج المحفوظة — الأصلي زي ما هو')}
+ var old=PB.deloadHtml;
+ PB.deloadHtml=function(){return old()+
+  '<details class="pb-gen pb-p4"><summary>📈 تدرّج 4 أسابيع</summary>'+
+  '<p class="muted" style="font-size:12.5px">من البرنامج الحالي بيتعمل 4 برامج منفصلة: أسبوع 1 تأسيس (RIR 3)، أسبوع 2 (+2.5% وRIR 2)، أسبوع 3 ذروة (+5% وجولة زيادة وRIR 1)، أسبوع 4 تخفيف. الأصلي ما بيتغيّرش وتقدر تعدّل أي أسبوع بعدها.</p>'+
+  '<div><button class="btn primary" onclick="PB.progress4()">إنشاء الـ 4 أسابيع</button></div></details>'};
+ try{if(typeof PB.render==='function'&&document.getElementById('pbTabs'))PB.render()}catch(e){console.error(e)}
+})();
+</script>
 </body></html>
