@@ -615,6 +615,7 @@ input[type=checkbox],input[type=radio]{accent-color:#e2b04e}
  #cshPrintSheet .ex em{display:block;color:#a8641d;font-size:10.5px;font-style:normal}
  #cshPrintSheet .ss{display:inline-block;background:#f2a45c;color:#3b2411;border-radius:4px;font-size:9.5px;font-weight:800;padding:0 5px;margin-inline-start:3px}
  #cshPrintSheet .ps-legend{margin-top:12px;font-size:10.5px;color:#54391d;border-top:1px dashed #b89a6b;padding-top:6px}
+ #cshPrintSheet .ps-ig{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;direction:ltr;unicode-bidi:isolate;color:#7a5428;text-decoration:none;font-weight:700;letter-spacing:.04em}#cshPrintSheet .ps-ig svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2}
  #cshPrintSheet .ps-foot{position:fixed;bottom:0;left:9mm;right:9mm;margin-bottom:5mm;text-align:center;color:#7a5428;font-size:10px;letter-spacing:.08em;border-top:1px solid #cbb294;padding-top:3px;background:#e7d8c3;z-index:2}
 }
 </style>
@@ -3612,7 +3613,7 @@ function printHtml(p){
   +secs
   +'<div class="ps-legend"><b>Tempo:</b> النزول - توقف أسفل - الصعود - توقف أعلى (بالثواني) • <b>RIR:</b> عدد التكرارات اللي تفضل قبل الفشل'+(anySS?' • <b>نفس الحرف (A/B/C):</b> سوبر-ست، نفّذ التمرينين بالتبادل وارتاح بعد الزوج':'')+'</div>'
   +'</div></div></div></div>'
-  +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger</div>';
+  +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a></div>';
 }
 function printProgramSheet(p){
  if(!p||!p.items||!p.items.length){say('أضف تمارين قبل الطباعة');return}
