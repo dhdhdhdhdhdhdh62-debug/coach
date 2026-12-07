@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coach Shshtawi"><link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="Coach Shshtawi"><meta property="og:title" content="Coach Shshtawi"><meta property="og:description" content="صفحتك الخاصة: برنامجك وتمارينك وتقدمك مع الكابتن"><meta property="og:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee.html"><meta name="twitter:card" content="summary"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex,nofollow">
-<script>try{if(localStorage.getItem("csh_theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem("csh_theme");u=localStorage.getItem("csh_theme_user")}catch(e){}if(u&&s)return s;if(s==="light")return s;return window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"};if(cshAuto()==="light")document.documentElement.dataset.theme="light"</script>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style id="csh-splash-css">
 #cshSplash{--sb:#070d18;--sg:#e2b04e;--sg2:#f0c97a;--st:#eef2f8;--sm:#93a1b8;position:fixed;inset:0;z-index:100000;background:var(--sb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;text-align:center;-webkit-tap-highlight-color:transparent}
@@ -234,7 +234,9 @@ html[data-theme=light] .btn,html[data-theme=light] .logo.mono{color:#3b2108}
 <script>/* توقيت مصر: كل التواريخ بتتحسب بتوقيت القاهرة مش UTC (قبل كده بين 12 و2 بعد نص الليل كان بيتسجل تاريخ اليوم اللي فات) */
 window.cairoToday=function(d){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d||new Date())}catch(e){var x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}};
 window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],+p[1]-1,+p[2])};</script>
-</head>
+<style id="csh-skin">
+html:not([data-theme=light]) body .hrow{background:radial-gradient(circle at 0% 0%,#e2b04e45,transparent 55%),linear-gradient(145deg,#1a2a4d,#0a1222)!important;border:1px solid #e2b04e55!important;box-shadow:0 12px 28px #0a122240!important}html:not([data-theme=light]) body .hrow h1{color:#f6d58f!important}html:not([data-theme=light]) body .hrow .sub,html:not([data-theme=light]) body .hrow .clock,html:not([data-theme=light]) body .hrow .clock b,html:not([data-theme=light]) body .hrow .clock small{color:#d5ddec!important}html:not([data-theme=light]) body .hrow .mini{background:#ffffff14!important;color:#fff!important;border-color:#ffffff2b!important}html:not([data-theme=light]) body .ex{border-radius:20px;box-shadow:0 8px 22px #0000001f}html:not([data-theme=light]) button{transition:transform .15s ease}html:not([data-theme=light]) button:active{transform:scale(.97)}
+</style></head>
 <body>
 <div id="cshSplash" aria-hidden="true">
 <img class="cs-logo" src="logo-mark.png" alt="">
@@ -286,8 +288,9 @@ function wakeLbl(){return 'wakeLock' in navigator?'<label class="autor"><input t
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeReq()});
 document.addEventListener('pointerdown',()=>{if(!WL)wakeReq()},{passive:true});
 
-function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('csh_theme',t)}catch(e){}$('thm').textContent=t==='light'?'🌙':'☀️';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#e4cdb1':'#070d18'}
-$('thm').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+function applyTheme(t,save){document.documentElement.dataset.theme=t;if(save){try{localStorage.setItem('csh_theme',t)}catch(e){}}$('thm').textContent=t==='light'?'🌙':'☀️';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#e4cdb1':'#070d18'}
+$('thm').onclick=()=>{try{localStorage.setItem('csh_theme_user','1')}catch(e){}applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light',true)};
+if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: light)');if(mq.addEventListener)mq.addEventListener('change',()=>applyTheme(window.cshAuto()))}
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 let DIP=null;const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone,isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const showInst=()=>{if(!standalone&&(DIP||isIOS))$('inst').classList.remove('hidden')};
