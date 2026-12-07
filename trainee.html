@@ -236,7 +236,41 @@ window.cairoToday=function(d){try{return new Intl.DateTimeFormat('en-CA',{timeZo
 window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],+p[1]-1,+p[2])};</script>
 <style id="csh-skin">
 html:not([data-theme=light]) body .hrow{background:radial-gradient(circle at 0% 0%,#e2b04e45,transparent 55%),linear-gradient(145deg,#1a2a4d,#0a1222)!important;border:1px solid #e2b04e55!important;box-shadow:0 12px 28px #0a122240!important}html:not([data-theme=light]) body .hrow h1{color:#f6d58f!important}html:not([data-theme=light]) body .hrow .sub,html:not([data-theme=light]) body .hrow .clock,html:not([data-theme=light]) body .hrow .clock b,html:not([data-theme=light]) body .hrow .clock small{color:#d5ddec!important}html:not([data-theme=light]) body .hrow .mini{background:#ffffff14!important;color:#fff!important;border-color:#ffffff2b!important}html:not([data-theme=light]) body .ex{border-radius:20px;box-shadow:0 8px 22px #0000001f}html:not([data-theme=light]) button{transition:transform .15s ease}html:not([data-theme=light]) button:active{transform:scale(.97)}
-</style></head>
+</style><style id="v6">
+:root{--lk1:#5a6578;--lk2:#394356}[data-theme=light]{--lk1:#d6c3a0;--lk2:#a99673}
+/* charts */
+.cp .lc-a{animation:lcf .9s ease both}@keyframes lcf{from{opacity:0}to{opacity:1}}
+/* medals */
+.bdg>div{padding:10px 4px 8px}.bdg .md{display:block;width:56px;height:68px;margin:0 auto 4px;overflow:visible}
+.bdg .lk{opacity:1;filter:none}.bdg .lk span{opacity:.72}.bdg .got .md{filter:drop-shadow(0 3px 7px rgba(226,176,78,.5))}
+.bdg .md.off .mi{opacity:.4;filter:grayscale(1)}.bdg .md.on .sh{animation:shn 3.4s ease-in-out infinite}
+@keyframes shn{0%{transform:translateX(0)}55%,100%{transform:translateX(110px)}}
+/* flame */
+.flm{display:flex;align-items:flex-end;gap:14px;margin:4px 0 12px;padding:8px 6px 4px;border-radius:14px;background:linear-gradient(180deg,transparent,rgba(255,106,26,.07))}
+.flm .fl{flex:0 0 96px;height:98px;display:flex;align-items:flex-end;justify-content:center}.cp .flm svg{margin:0;height:auto;max-width:96px;transform-origin:50% 100%}
+.flm .ft b{display:block;font-size:38px;line-height:1;color:var(--gold2)}.flm .ft span{display:block;font-weight:700;font-size:14px;margin-top:2px}.flm .ft small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.flame.lv0{opacity:.55}.flame.lv1{animation:flk 1.8s ease-in-out infinite}.flame.lv2{animation:flk 1.5s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(255,120,30,.5))}
+.flame.lv3,.flame.lv4{animation:flk 1.2s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(255,120,30,.75))}
+.flame .sp{animation:spk 1.6s ease-in infinite;opacity:0}.flame .s2{animation-delay:.5s}.flame .s3{animation-delay:1s}
+@keyframes flk{0%,100%{transform:scale(1,1) rotate(0)}30%{transform:scale(.97,1.05) rotate(-1.5deg)}60%{transform:scale(1.03,.97) rotate(1.2deg)}}
+@keyframes spk{0%{opacity:0;transform:translateY(8px)}30%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+/* share */
+.btn.shr{margin:14px 0 6px;background:transparent;color:var(--gold2);border:1.5px solid var(--gold)}
+.imgov{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.88);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 24px}
+.imgin{max-width:520px;margin:0 auto;text-align:center;color:#eef2f8}.imgin img{width:100%;border-radius:12px;margin:10px 0 0;display:block}.imgin a.btn{display:block;text-decoration:none;text-align:center;margin-top:8px}.imgin p{font-size:14px;color:#93a1b8}
+/* before/after */
+.cmpsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cmpsel label{font-size:13px;color:var(--mut)}.cmpsel select{width:100%;margin-top:4px}
+.cmpbox{position:relative;width:100%;aspect-ratio:3/4;max-height:70vh;margin:10px auto 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#080b12;user-select:none;-webkit-user-select:none}
+.cmpbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.cmpa{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+.cmph{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--gold2);box-shadow:0 0 8px rgba(0,0,0,.6);pointer-events:none}
+.cmph i{position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:var(--gold);box-shadow:0 2px 10px rgba(0,0,0,.55)}
+.cmph i::before,.cmph i::after{content:"";position:absolute;top:50%;margin-top:-5px;border:5px solid transparent}.cmph i::before{left:5px;border-right-color:#1a1405;border-left:0}.cmph i::after{right:5px;border-left-color:#1a1405;border-right:0}
+.cmpbox .tg{position:absolute;top:10px;padding:3px 12px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700}.tg.l{left:10px}.tg.r{right:10px}
+.cmpbox input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.cmpbtns{display:flex;gap:8px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.flame,.flame .sp,.bdg .md.on .sh,.cp .lc-a{animation:none!important}}
+</style>
+</head>
 <body>
 <style id="csh-splash-zap">
 #cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
@@ -358,15 +392,17 @@ function renderProg(){
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
- el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+'</div><div id="dayBar" class="dbar"></div>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
- +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>');
+ +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>')+'<button type="button" class="btn shr" id="shImg">📤 ابعت البرنامج صورة (واتساب)</button>';
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
  el.querySelectorAll('form').forEach(f=>{f.onsubmit=e=>{e.preventDefault();saveWorkout(f)};f.onclick=e=>{const b=e.target.closest('[data-a]');if(b)setsAct(f,b.dataset.a)};f.addEventListener('input',()=>grab(f));f.addEventListener('change',()=>grab(f))});
   el.querySelectorAll('details[data-xd]').forEach(dt=>dt.addEventListener('toggle',()=>{XD[dt.dataset.xd]=dt.open}));
   el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open})}));
+  {const si=$('shImg');if(si)si.onclick=()=>shareProgramImage(si)}
   {const sb=$('setBtn');if(sb)sb.onclick=()=>{SETOPEN=!SETOPEN;$('setPanel').classList.toggle('on',SETOPEN);sb.setAttribute('aria-expanded',SETOPEN?'true':'false')}}
   {const wc=$('wakeCb');if(wc)wc.onchange=()=>{try{localStorage.setItem('csh_wake',wc.checked?'1':'0')}catch(e){}wc.checked?wakeReq():wakeRel()}}
+  {const fc=$('fxCb');if(fc)fc.onchange=()=>{try{localStorage.setItem('csh_fx',fc.checked?'1':'0')}catch(e){}if(fc.checked)fx('set')}}
   {const ar=$('autoRest');if(ar)ar.onchange=()=>{try{localStorage.setItem('csh_autorest',ar.checked?'1':'0')}catch(e){}}}
   updateLast();updCommit();
 }
@@ -502,19 +538,30 @@ function exCard(it,tag,gi0){
 // ===== رسوم بيانية + رقم قياسي =====
 let chartEx='',bodyMetric='weight';
 const BM={weight:['الوزن','كجم'],waist:['الوسط','سم'],chest:['الصدر','سم'],arm:['الذراع','سم'],thigh:['الفخذ','سم']};
+let _gid=0;
 function lineChart(pts,unit){
  if(pts.length<2)return '<div class="empty" style="padding:14px">محتاج تسجيلين على الأقل عشان يظهر الرسم.</div>';
- const W=320,H=150,P=26,vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),rg=(mx-mn)||1;
- const x=i=>P+i*(W-2*P)/(pts.length-1),y=v=>H-P-(v-mn)/rg*(H-2*P);
- const path=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.v).toFixed(1)).join(' ');
- const dots=pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.5" style="fill:var(--gold)"><title>${esc(p.d)}: ${esc(p.v)} ${esc(unit)}</title></circle>`).join('');
- const lab=(txt,px,py,a)=>`<text x="${px}" y="${py}" text-anchor="${a}" font-size="10" style="fill:var(--mut)">${esc(txt)}</text>`;
- const first=pts[0],last=pts[pts.length-1],d=Math.round((last.v-first.v)*10)/10;
- return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="رسم بياني"><line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" style="stroke:var(--line)"/>`
-  +`<path d="${path}" fill="none" stroke-width="2.5" stroke-linejoin="round" style="stroke:var(--gold)"/>${dots}`
-  +lab(String(mx),P-4,y(mx)+4,'end')+lab(String(mn),P-4,y(mn)+4,'end')
+ const W=320,H=184,P=26,TP=42,n=pts.length,vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),rg=(mx-mn)||1;
+ const X=pts.map((p,i)=>P+i*(W-2*P)/(n-1)),Y=pts.map(p=>H-P-(p.v-mn)/rg*(H-P-TP));
+ const dx=[],m=[];for(let i=0;i<n-1;i++){dx.push(X[i+1]-X[i]);m.push((Y[i+1]-Y[i])/dx[i])}
+ const t=[m[0]];for(let i=1;i<n-1;i++)t.push(m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2);t.push(m[n-2]);
+ for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0}else{const a=t[i]/m[i],b=t[i+1]/m[i],q=a*a+b*b;if(q>9){const k=3/Math.sqrt(q);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}}
+ let d='M'+X[0].toFixed(1)+','+Y[0].toFixed(1);
+ for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=' C'+(X[i]+h).toFixed(1)+','+(Y[i]+t[i]*h).toFixed(1)+' '+(X[i+1]-h).toFixed(1)+','+(Y[i+1]-t[i+1]*h).toFixed(1)+' '+X[i+1].toFixed(1)+','+Y[i+1].toFixed(1)}
+ const area=d+' L'+X[n-1].toFixed(1)+','+(H-P)+' L'+X[0].toFixed(1)+','+(H-P)+' Z';
+ let bi=0;vs.forEach((v,i)=>{if(v>=vs[bi])bi=i});
+ const gid='lg'+(++_gid),lab=(txt,px,py,a)=>`<text x="${px}" y="${py}" text-anchor="${a}" font-size="10" style="fill:var(--mut)">${esc(txt)}</text>`;
+ const grid=[0,.5,1].map(f=>{const gy=(H-P-f*(H-P-TP)).toFixed(1);return `<line x1="${P}" y1="${gy}" x2="${W-P}" y2="${gy}" stroke-dasharray="${f?'3 4':'0'}" style="stroke:var(--line)" opacity="${f?.55:1}"/>`}).join('');
+ const dots=pts.map((p,i)=>i===bi?'':`<circle cx="${X[i].toFixed(1)}" cy="${Y[i].toFixed(1)}" r="3" style="fill:var(--gold);stroke:var(--panel)" stroke-width="1.5"><title>${esc(p.d)}: ${esc(p.v)} ${esc(unit)}</title></circle>`).join('');
+ const bx=X[bi],by=Y[bi],txt='🏆 '+mx,bw=14+String(txt).length*6.4,lx=Math.min(W-P+8-bw/2,Math.max(P-8+bw/2,bx));
+ const best=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="12" style="fill:var(--gold)" opacity=".22"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="6.2" style="fill:var(--gold);stroke:var(--panel)" stroke-width="2"><title>${esc(pts[bi].d)}: ${esc(mx)} ${esc(unit)}</title></circle>`
+  +`<rect x="${(lx-bw/2).toFixed(1)}" y="${(by-30).toFixed(1)}" width="${bw.toFixed(1)}" height="17" rx="8.5" style="fill:var(--gold)"/><text x="${lx.toFixed(1)}" y="${(by-18).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:#1a1405">${esc(txt)}</text>`;
+ const first=pts[0],last=pts[n-1],dd=Math.round((last.v-first.v)*10)/10;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="رسم بياني"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></linearGradient></defs>${grid}`
+  +`<path class="lc-a" d="${area}" fill="url(#${gid})"/><path d="${d}" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--gold)"/>${dots}${best}`
+  +lab(String(mx),P-4,Y[vs.indexOf(mx)]+4,'end')+lab(String(mn),P-4,Y[vs.indexOf(mn)]+4,'end')
   +lab(first.d.slice(5),P,H-8,'start')+lab(last.d.slice(5),W-P,H-8,'end')+`</svg>`
-  +`<div class="chg ${d>0?'up':d<0?'dn':''}">${d>0?'▲ +':d<0?'▼ ':'= '}${esc(d)} ${esc(unit)} من ${esc(first.d)}</div>`;
+  +`<div class="chg ${dd>0?'up':dd<0?'dn':''}">${dd>0?'▲ +':dd<0?'▼ ':'= '}${esc(dd)} ${esc(unit)} من ${esc(first.d)} • 🏆 الأعلى ${esc(mx)} ${esc(unit)}</div>`;
 }
 function strengthChart(w){
  if(!w.length)return '';
@@ -546,7 +593,7 @@ function saveWorkout(f){
  const prev=LOGS.filter(l=>l.kind==='workout'&&(exId?Number(l.exerciseId)===exId:l.exercise===exName)).map(l=>Number(l.weight)).filter(v=>Number.isFinite(v)&&v>0);
  const isPR=prev.length>0&&top.weight>Math.max(...prev);
  const _sv=window.__save({kind:'workout',date:today(),exerciseId:exId,exercise:exName,sets:perSet.length,reps:top.reps,weight:top.weight,perSet,rir:String(fd.get('rir')||'').slice(0,10),notes:String(fd.get('notes')||'').slice(0,400)});
- try{navigator.vibrate&&navigator.vibrate(isPR?[60,40,60]:30)}catch(e){}
+ fx(isPR?'pr':(allDayDone(exId)?'':'set'));
  Promise.resolve(_sv).then(r=>{if(r&&r.id)lastLogId=r.id}).catch(()=>{});
  if(allDayDone(exId))setTimeout(askRating,1400);
  let gnote='';
@@ -573,7 +620,7 @@ function markDone(){
  const el=$('prog');if(!el)return;const td=today();let done=0,tot=0;
  el.querySelectorAll('article.ex[data-id]').forEach(a=>{tot++;const ok=LOGS.some(l=>l.kind==='workout'&&l.date===td&&String(l.exerciseId)===a.dataset.id);a.classList.toggle('done',ok);if(ok)done++});
  {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=new Set(LOGS.filter(l=>l.kind==='workout'&&l.date>=ymd(t0)).map(l=>l.date)).size;const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};ring('r1',done,tot);ring('r2',wd,(T&&T.program&&T.program.days&&T.program.days.length)||0)}
- if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen&&window.cshParty)window.cshParty()}
+ if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen){fx('day');if(window.cshParty)window.cshParty()}}
  const bar=$('dayProg');if(!bar)return;
  bar.innerHTML=tot?`<bdi dir="ltr">${done}/${tot}</bdi>${done===tot?' ✓':''}`:'';
  const fb=$('dayBar');if(fb)fb.innerHTML=tot?`<div class="dp-bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>`+(done===tot?'<div class="dp-ok">🎉 برافو، خلصت اليوم!</div>':''):''
@@ -605,16 +652,31 @@ function badgeList(){
  return [B('first','🌱','أول خطوة','سجّلت أول حصة',n,1),B('s10','💪','10 حصص','عشر أيام تمرين',n,10),B('s25','🔥','25 حصة','خمسة وعشرين يوم تمرين',n,25),B('s50','🏆','50 حصة','نص مية يوم تمرين',n,50),
   B('str3','⚡','3 أيام ورا بعض','التزام متتالي',st,3),B('pr','🚀','رقم قياسي','كسرت رقمك السابق',pr?1:0,1),B('ton','🏋️','طن في يوم','١٠٠٠ كجم حجم تدريب في يوم',mv,1000)]
 }
+const BTIER={first:'b',s10:'b',s25:'s',s50:'g',str3:'s',pr:'g',ton:'g'};let _mid=0;
+function medal(x){
+ const tr=x.ok?(BTIER[x.id]||'g'):'x',u='mc'+(++_mid),C=2*Math.PI*26,pg=x.ok?0:Math.min(1,x.p/x.max);
+ const r1=x.ok?'#d9453a':'var(--lk2)',r2=x.ok?'#2f6fd8':'var(--lk1)';
+ return `<svg class="md ${x.ok?'on':'off'}" viewBox="0 0 64 78" aria-hidden="true">`
+  +`<polygon points="17,0 31,0 39,31 25,31" style="fill:${r1}"/><polygon points="47,0 33,0 25,31 39,31" style="fill:${r2}"/>`
+  +(x.ok?'':`<circle cx="32" cy="44" r="26" fill="none" style="stroke:var(--line)" stroke-width="2.5"/>${pg>0?`<circle cx="32" cy="44" r="26" fill="none" style="stroke:var(--gold)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${(C*pg).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 44)"/>`:''}`)
+  +`<circle cx="32" cy="44" r="22" fill="url(#gm-${tr})" style="stroke:rgba(0,0,0,.35)" stroke-width="1"/><circle cx="32" cy="44" r="17.5" fill="none" stroke="rgba(255,255,255,${x.ok?.6:.18})" stroke-width="1.2"/>`
+  +`<text class="mi" x="32" y="51" text-anchor="middle" font-size="19">${x.ic}</text>`
+  +(x.ok?`<clipPath id="${u}"><circle cx="32" cy="44" r="22"/></clipPath><g clip-path="url(#${u})"><g transform="rotate(22 32 44)"><rect class="sh" x="-34" y="10" width="12" height="70" fill="#fff" opacity=".5"/></g></g>`:'')
+  +`</svg>`;
+}
+const MEDAL_DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
+ +[['b','#f6c89a','#c27a2c','#7a4a14'],['s','#ffffff','#b8c2cc','#6f7c8a'],['g','#fff3bf','#e2b04e','#a8741a']].map(a=>`<linearGradient id="gm-${a[0]}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a[1]}"/><stop offset=".55" stop-color="${a[2]}"/><stop offset="1" stop-color="${a[3]}"/></linearGradient>`).join('')
+ +'<linearGradient id="gm-x" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--lk1)"/><stop offset="1" style="stop-color:var(--lk2)"/></linearGradient></defs></svg>';
 function badgeCard(){
  const b=badgeList(),got=b.filter(x=>x.ok).length;
- return `<details class="cp cpd" data-cf="badges"${CF.badges?' open':''}><summary>🏅 إنجازاتك <small><bdi dir="ltr">${got} / ${b.length}</bdi></small></summary><div class="bdg">${b.map(x=>`<div class="${x.ok?'got':'lk'}" title="${esc(x.d)}"><b>${x.ic}</b><span>${esc(x.t)}</span><small>${x.ok?'تمّ ✓':'<bdi dir="ltr">'+x.p+' / '+x.max+'</bdi>'}</small></div>`).join('')}</div></details>`
+ return `<details class="cp cpd" data-cf="badges"${CF.badges?' open':''}><summary>🏅 إنجازاتك <small><bdi dir="ltr">${got} / ${b.length}</bdi></small></summary>${MEDAL_DEFS}<div class="bdg">${b.map(x=>`<div class="${x.ok?'got':'lk'}" title="${esc(x.d)}">${medal(x)}<span>${esc(x.t)}</span><small>${x.ok?'تمّ ✓':'<bdi dir="ltr">'+x.p+' / '+x.max+'</bdi>'}</small></div>`).join('')}</div></details>`
 }
 function checkBadges(){
  const ok=badgeList().filter(b=>b.ok).map(b=>b.id),k='csh_badges_'+tid;let old=null;
  try{old=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
  if(!Array.isArray(old)){try{localStorage.setItem(k,JSON.stringify(LOGS.length?ok:[]))}catch(e){}return}
  const nw=ok.filter(i=>!old.includes(i));
- if(nw.length){try{localStorage.setItem(k,JSON.stringify(ok))}catch(e){}const b=badgeList().find(x=>x.id===nw[0]);if(b&&document.visibilityState==='visible')toast('🏅 إنجاز جديد: '+b.t)}
+ if(nw.length){try{localStorage.setItem(k,JSON.stringify(ok))}catch(e){}const b=badgeList().find(x=>x.id===nw[0]);if(b&&document.visibilityState==='visible'){fx('badge');toast('🏅 إنجاز جديد: '+b.t)}}
 }
 
 // ===== تقييم الحصة =====
@@ -701,10 +763,23 @@ function commitStats(){
  const planned=T&&T.program&&Array.isArray(T.program.days)?T.program.days.length:0;
  return {week,days:week.filter(x=>x.done).length,streak,gap,planned}
 }
+function flameSvg(st){
+ const lv=st<=0?0:st<3?1:st<7?2:st<14?3:4,w=lv?Math.min(92,34+st*3.4):34;
+ const o=lv?'url(#ff-o)':'var(--line)',i=lv?'url(#ff-i)':'var(--panel2)';
+ return `<svg class="flame lv${lv}" viewBox="0 0 64 80" style="width:${w.toFixed(0)}px" role="img" aria-label="سلسلة ${st} يوم"><defs><linearGradient id="ff-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#ff6a1a"/><stop offset="1" stop-color="#d3260a"/></linearGradient><linearGradient id="ff-i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffb100"/></linearGradient></defs>`
+  +`<path d="M32 2C34 18 52 28 52 50C52 66 43 78 32 78C21 78 12 66 12 50C12 40 17 34 21 28C22 36 26 38 28 38C26 26 28 12 32 2Z" style="fill:${o}"/>`
+  +`<path d="M32 34C33 44 42 48 42 58C42 68 37 74 32 74C27 74 22 68 22 58C22 50 28 46 32 34Z" style="fill:${i}"/>`
+  +(lv>=3?'<path d="M32 50C33 56 37 58 37 63C37 68 35 71 32 71C29 71 27 68 27 63C27 59 30 56 32 50Z" fill="#fff"/>':'')
+  +(lv>=4?'<circle class="sp s1" cx="14" cy="30" r="2" fill="#ffd27a"/><circle class="sp s2" cx="50" cy="26" r="2.2" fill="#ffb347"/><circle class="sp s3" cx="40" cy="12" r="1.6" fill="#fff0b0"/>':'')
+  +`</svg>`;
+}
 function commitCard(){
  if(!LOGS.some(l=>l.kind==='workout'))return '';
- const s=commitStats();
- return `<section class="cp"><h3>التزامك</h3><div class="cmgrid"><div><b><bdi dir="ltr">${s.days}${s.planned>1?' / '+s.planned:''}</bdi></b><small>أيام التمرين هذا الأسبوع</small></div><div><b>${s.streak}</b><small>${s.streak===1?'يوم متتالي':'أيام متتالية'}</small></div><div><b>${s.gap===null?'—':s.gap===0?'النهارده':s.gap}</b><small>${s.gap>0?'يوم من آخر تمرين':'آخر تمرين'}</small></div></div><div class="cmweek">${s.week.map((x,i)=>`<span class="${x.done?'on':''}${x.today?' td':''}">${WD[i]}${x.done?' ✓':''}</span>`).join('')}</div></section>`
+ const s=commitStats(),td=(s.week.find(x=>x.today)||{}).done,lv=s.streak<=0?0:s.streak<3?1:s.streak<7?2:s.streak<14?3:4;
+ const nm=['ابدأ شعلتك','شرارة ✨','شعلة','نار مولّعة','نار ما بتطفيش'][lv];
+ const hint=s.streak>0?(td?'تمام النهارده ✓ — كمّل بكرة':'تمرّن النهارده عشان الشعلة ما تنطفيش'):'سجّل تمرين النهارده وولّع أول شعلة';
+ const flame=`<div class="flm lv${lv}"><div class="fl">${flameSvg(s.streak)}</div><div class="ft"><b>${s.streak}</b><span>${s.streak===1?'يوم متتالي':'أيام متتالية'} • ${nm}</span><small>${hint}</small></div></div>`;
+ return `<section class="cp"><h3>التزامك</h3>${flame}<div class="cmgrid"><div><b><bdi dir="ltr">${s.days}${s.planned>1?' / '+s.planned:''}</bdi></b><small>أيام التمرين هذا الأسبوع</small></div><div><b>${s.gap===null?'—':s.gap===0?'النهارده':s.gap}</b><small>${s.gap>0?'يوم من آخر تمرين':'آخر تمرين'}</small></div></div><div class="cmweek">${s.week.map((x,i)=>`<span class="${x.done?'on':''}${x.today?' td':''}">${WD[i]}${x.done?' ✓':''}</span>`).join('')}</div></section>`
 }
 function updCommit(){
  const el=$('cmLine');if(!el)return;
@@ -775,11 +850,88 @@ tickClock();setInterval(tickClock,15000);
 let rtEnd=0,rtInt=null,rtTotal=0;
 function restSecs(t){t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const n=parseFloat(t.replace(',','.'));if(!(n>0))return 90;if(/د|min/i.test(t))return Math.round(n*60);if(/ث|s/i.test(t))return Math.round(n);return n<=5?Math.round(n*60):Math.round(n)}
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext,c=new A(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}}
+// ===== صوت + اهتزاز =====
+const fxOn=()=>{try{return localStorage.getItem('csh_fx')!=='0'}catch(e){return true}};
+function fxLbl(){return '<label class="autor"><input type="checkbox" id="fxCb"'+(fxOn()?' checked':'')+'> 🔊 صوت واهتزاز</label>'}
+let _ac=null;
+function acx(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!_ac)_ac=new A();if(_ac.state==='suspended')_ac.resume();return _ac}catch(e){return null}}
+function tone(f,t0,d,v,ty){const c=acx();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=ty||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.1,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function fx(k){
+ if(!k||!fxOn())return;
+ const vb=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+ if(k==='set'){vb(25);tone(660,0,.12,.09);tone(990,.07,.16,.08)}
+ else if(k==='pr'){vb([60,40,60,40,140]);[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.22,.1,'triangle'))}
+ else if(k==='day'){vb([80,50,80,50,220]);[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.3,.1,'triangle'))}
+ else if(k==='badge'){vb([40,30,40]);tone(880,0,.15,.09);tone(1175,.1,.25,.09)}
+}
 function rtBox(){let b=$('rt');if(!b){b=document.createElement('div');b.id='rt';b.innerHTML='<div class="cx-dial"><div class="t" id="rtT">00:00</div></div><button type="button" id="rt30">+30ث</button><button type="button" id="rtX" aria-label="إغلاق">✕</button>';document.body.appendChild(b);$('rt30').onclick=()=>{rtEnd+=30000;rtTotal+=30000;const x=$('rt');if(x&&x.classList.contains('done')){x.classList.remove('done');clearInterval(rtInt);rtEnd=Date.now()+30000;rtTotal=30000;rtInt=setInterval(rtTick,250)}rtTick()};$('rtX').onclick=rtStop}return b}
 function rtStop(){clearInterval(rtInt);rtInt=null;const b=$('rt');if(b)b.remove()}
 function rtTick(){const left=Math.max(0,Math.round((rtEnd-Date.now())/1000)),b=rtBox();b.style.setProperty('--p',rtTotal?Math.min(100,Math.max(0,(rtEnd-Date.now())/rtTotal*100)):0);$('rtT').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
  if(left<=0&&!b.classList.contains('done')){b.classList.add('done');clearInterval(rtInt);rtInt=null;beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('خلصت الراحة — يلا للجولة الجاية 💪');setTimeout(()=>{if($('rt')&&$('rt').classList.contains('done'))rtStop()},8000)}}
 document.addEventListener('click',e=>{const b=e.target.closest('.rest');if(!b)return;rtStop();rtBox();rtTotal=restSecs(b.dataset.rest)*1000;rtEnd=Date.now()+rtTotal;rtTick();rtInt=setInterval(rtTick,250)});
+
+// ===== صورة البرنامج للمشاركة =====
+const loadImg=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function fitTxt(c,t,maxW,px,wt){t=String(t==null?'':t);let f=px;const F=n=>wt+' '+n+'px Cairo,system-ui,Tahoma,Arial,sans-serif';c.font=F(f);while(c.measureText(t).width>maxW&&f>22){f-=2;c.font=F(f)}
+ if(c.measureText(t).width>maxW){while(t.length>3&&c.measureText(t+'…').width>maxW)t=t.slice(0,-1);t+='…'}return t}
+function buildProgramImages(p,logo){
+ const W=1080,M=56,days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'],rows=[];
+ days.forEach((dn,di)=>{const its=p.items.filter(it=>(Number(it.day)||0)===di);if(!its.length)return;rows.push({t:'day',txt:dn,n:its.length,di});its.forEach(it=>rows.push({t:'ex',it,di}))});
+ const H1=420,H2=190,FT=110,MAXH=2300,hOf=r=>r.t==='day'?104:132,pages=[];let cur=[],h=H1+FT;
+ rows.forEach(r=>{if(h+hOf(r)>MAXH&&cur.length){if(cur[cur.length-1].t==='day'){const mv=cur.pop();pages.push(cur);cur=[mv];h=H2+FT+hOf(mv)}else{pages.push(cur);cur=[];h=H2+FT}
+   if(r.t==='ex'&&!cur.length){const dn=days[r.di];cur.push({t:'day',txt:dn+' (تابع)',n:0,di:r.di});h+=hOf(cur[0])}}
+  cur.push(r);h+=hOf(r)});
+ if(cur.length)pages.push(cur);
+ const out=[];
+ pages.forEach((pg,pi)=>{
+  const hd=pi?H2:H1;let H=hd+FT;pg.forEach(r=>H+=hOf(r));
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0c1830');bg.addColorStop(1,'#060b15');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  const gl=c.createRadialGradient(W/2,150,10,W/2,150,520);gl.addColorStop(0,'rgba(226,176,78,.20)');gl.addColorStop(1,'rgba(226,176,78,0)');c.fillStyle=gl;c.fillRect(0,0,W,700);
+  const gb=c.createLinearGradient(0,0,W,0);gb.addColorStop(0,'#a8741a');gb.addColorStop(.5,'#f0c97a');gb.addColorStop(1,'#a8741a');c.fillStyle=gb;c.fillRect(0,0,W,10);
+  c.direction='rtl';c.textBaseline='middle';
+  const lh=pi?110:210;
+  if(logo){const sc=lh/logo.height,lw=logo.width*sc;c.drawImage(logo,(W-lw)/2,pi?34:36,lw,lh)}else{c.fillStyle='#e2b04e';c.font='800 90px Cairo,system-ui,sans-serif';c.textAlign='center';c.fillText('CS',W/2,pi?90:140)}
+  c.textAlign='center';
+  if(!pi){c.fillStyle='#f0c97a';c.font=fitTxt(c,p.name||'برنامج التمرين',W-2*M,56,'800')&&'800 56px Cairo,system-ui,sans-serif';
+   const tt=fitTxt(c,p.name||'برنامج التمرين',W-2*M,56,'800');c.fillText(tt,W/2,310);
+   const sub=[T&&T.name,p.goal].filter(Boolean).join('  •  ');if(sub){c.fillStyle='#93a1b8';const st=fitTxt(c,sub,W-2*M,32,'600');c.fillText(st,W/2,368)}}
+  else{c.fillStyle='#f0c97a';const tt=fitTxt(c,(p.name||'البرنامج')+'  —  '+(pi+1)+'/'+pages.length,W-2*M,40,'800');c.fillText(tt,W/2,158)}
+  let y=hd;
+  pg.forEach(r=>{
+   if(r.t==='day'){const t=fitTxt(c,r.txt,W-2*M-160,40,'800');c.fillStyle=gb;rr(c,M,y+12,W-2*M,80,40);c.fill();c.fillStyle='#1a1405';c.textAlign='right';c.fillText(t,W-M-34,y+54);
+    if(r.n){c.textAlign='left';c.font='700 30px Cairo,system-ui,sans-serif';c.fillText(r.n+' تمارين',M+34,y+54)}y+=104;return}
+   const it=r.it,nm=it.en||it.ar||'',meta=[it.sets&&it.sets+' جولات',it.reps&&it.reps+' تكرار',it.rest&&'راحة '+it.rest].filter(Boolean).join('   •   ');
+   c.fillStyle='rgba(255,255,255,.055)';rr(c,M,y+6,W-2*M,118,24);c.fill();c.strokeStyle='rgba(226,176,78,.35)';c.lineWidth=2;rr(c,M,y+6,W-2*M,118,24);c.stroke();
+   c.textAlign='right';c.fillStyle='#eef2f8';c.direction=/[\u0600-\u06FF]/.test(nm)?'rtl':'ltr';
+   const nt=fitTxt(c,nm,W-2*M-70-(it.group?170:0),38,'800');c.fillText(nt,W-M-30,y+46);
+   c.direction='rtl';c.fillStyle='#e2b04e';const mt=fitTxt(c,meta,W-2*M-70,28,'600');c.fillText(mt,W-M-30,y+92);
+   if(it.group){c.textAlign='left';c.fillStyle='#7fe0a8';c.font='800 26px Cairo,system-ui,sans-serif';c.direction='ltr';c.fillText('🔗 '+(it.methodName||'Superset')+' '+it.group,M+28,y+46);c.direction='rtl'}
+   y+=hOf(r)});
+  c.fillStyle='rgba(226,176,78,.35)';c.fillRect(M,H-FT+10,W-2*M,2);
+  c.textAlign='center';c.fillStyle='#93a1b8';c.font='700 30px Cairo,system-ui,sans-serif';c.direction='ltr';c.fillText('Coach Shshtawi  •  '+today(),W/2,H-FT/2+14);
+  out.push(new Promise(res=>cv.toBlob(b=>res(b),'image/png')))});
+ return Promise.all(out);
+}
+function showImgs(blobs){
+ const ov=document.createElement('div');ov.className='imgov';const urls=blobs.map(b=>URL.createObjectURL(b));
+ ov.innerHTML='<div class="imgin"><p>دوس مطوّلًا على الصورة واختار «حفظ» أو «مشاركة»</p>'+urls.map((u,i)=>`<img src="${u}" alt="صورة البرنامج ${i+1}"><a class="btn" download="program-${i+1}.png" href="${u}">⬇️ تحميل الصورة ${urls.length>1?i+1:''}</a>`).join('')+'<button type="button" class="btn" id="imgX">إغلاق</button></div>';
+ document.body.appendChild(ov);ov.querySelector('#imgX').onclick=()=>{ov.remove();urls.forEach(u=>URL.revokeObjectURL(u))}}
+async function shareProgramImage(btn){
+ const p=T&&T.program;if(!p||!Array.isArray(p.items)||!p.items.length){toast('مفيش برنامج لسه');return}
+ const old=btn.textContent;btn.disabled=true;btn.textContent='جاري تجهيز الصورة…';
+ try{
+  try{await Promise.all([document.fonts.load('800 40px Cairo'),document.fonts.load('600 30px Cairo')])}catch(e){}
+  const logo=await loadImg('logo-mark.png').catch(()=>null);
+  const blobs=await buildProgramImages(p,logo);
+  const fs=blobs.map((b,i)=>new File([b],'program-'+(i+1)+'.png',{type:'image/png'}));
+  if(navigator.canShare&&navigator.canShare({files:fs})){
+   try{await navigator.share({files:fs,title:p.name||'البرنامج'});fx('set')}catch(e){if(!e||e.name!=='AbortError')showImgs(blobs)}}
+  else showImgs(blobs)
+ }catch(e){console.error(e);toast('تعذر تجهيز الصورة — جرب تاني')}
+ btn.disabled=false;btn.textContent=old;
+}
 
 // ===== صور التقدم =====
 let phData=null,phSent=[];
@@ -790,17 +942,42 @@ function compress(file){return new Promise((res,rej)=>{const url=URL.createObjec
   d.length>440000?rej(new Error('big')):res(d)};
  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('bad'))};im.src=url})}
 function renderThumbs(){$('psent').innerHTML=phSent.length?'<h3 style="margin:16px 0 4px;font-size:15px">اتبعتت في الجلسة دي</h3><div class="thumbs">'+phSent.map(p=>`<figure><img src="${p.src}" alt=""><figcaption>${esc(p.label)} • ${esc(p.time)}</figcaption></figure>`).join('')+'</div>':''}
+// ===== أرشيف الصور على الموبايل + قارن قبل/بعد =====
+function pdb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('csh_photos',1);r.onupgradeneeded=()=>{r.result.createObjectStore('p',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function pAdd(o){const d=await pdb();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(o);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function pAll(){const d=await pdb();return new Promise((res,rej)=>{const q=d.transaction('p').objectStore('p').getAll();q.onsuccess=()=>res((q.result||[]).filter(x=>x.tid===tid).sort((a,b)=>a.ts-b.ts));q.onerror=()=>rej(q.error)})}
+const CMP={a:null,b:null,items:[],dev:{},pick:'a'};
+async function renderCompare(){
+ const el=$('pcmp');if(!el)return;
+ try{CMP.items=await pAll()}catch(e){CMP.items=[]}
+ const it=CMP.items,has=id=>id==='dev'||it.some(x=>x.id===id);
+ if(CMP.a&&!has(CMP.a))CMP.a=null;if(CMP.b&&!has(CMP.b))CMP.b=null;
+ if(!CMP.a&&it.length)CMP.a=it[0].id;if(!CMP.b&&it.length)CMP.b=it[it.length-1].id;
+ const opts=side=>(CMP.dev[side]?`<option value="dev"${CMP[side]==='dev'?' selected':''}>📁 من الجهاز</option>`:'')+it.map(x=>`<option value="${esc(x.id)}"${CMP[side]===x.id?' selected':''}>${esc(x.label)} • ${esc(x.date)}</option>`).join('');
+ const src=side=>CMP[side]==='dev'?CMP.dev[side]:((it.find(x=>x.id===CMP[side])||{}).data||'');
+ const ready=src('a')&&src('b');
+ el.innerHTML=`<section class="cp"><h3>قارن قبل وبعد 🔀</h3><p class="tip">الصور اللي بترفعها بتتحفظ على موبايلك كمان عشان تقارن بيها بنفسك. تقدر تختار صورة قديمة من الجهاز.</p>`
+  +`<div class="cmpsel"><label>قبل<select id="cA">${opts('a')||'<option value="">—</option>'}</select></label><label>بعد<select id="cB">${opts('b')||'<option value="">—</option>'}</select></label></div>`
+  +(ready?`<div class="cmpbox" dir="ltr"><img src="${src('b')}" alt="بعد"><div class="cmpa" id="cTop"><img src="${src('a')}" alt="قبل"></div><div class="cmph" id="cH"><i></i></div><span class="tg l">قبل</span><span class="tg r">بعد</span><input type="range" id="cR" min="0" max="100" value="50" aria-label="اسحب للمقارنة بين قبل وبعد"></div>`:'<div class="empty" style="padding:14px">ارفع صورتين (أو أكتر) أو اختار صور من الجهاز عشان يظهر السلايدر.</div>')
+  +`<div class="cmpbtns"><button type="button" class="chip" id="cDa">📁 قبل من الجهاز</button><button type="button" class="chip" id="cDb">📁 بعد من الجهاز</button></div><input type="file" id="cFile" accept="image/*" hidden></section>`;
+ const R=$('cR');if(R){const up=()=>{const v=R.value;$('cTop').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('cH').style.left=v+'%'};R.oninput=up;up()}
+ $('cA').onchange=e=>{CMP.a=e.target.value||null;renderCompare()};$('cB').onchange=e=>{CMP.b=e.target.value||null;renderCompare()};
+ $('cDa').onclick=()=>{CMP.pick='a';$('cFile').click()};$('cDb').onclick=()=>{CMP.pick='b';$('cFile').click()};
+ $('cFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{CMP.dev[CMP.pick]=await compress(f);CMP[CMP.pick]='dev';renderCompare()}catch(err){toast('الصورة مش مقبولة — جرب صورة تانية')}};
+}
 function renderPhotos(){
  const el=$('photos');if(!el||$('pf'))return;
  el.innerHTML=`<form id="pf" class="ex"><h3>صورة التقدم 📸</h3><p class="tip">ارفع صورة (أمامي / جانبي / خلفي) والكابتن هيحفظها ويقارن بينها وبين صورك القديمة. الصور بتوصل للكابتن بس.</p>
  <label>الوضعية</label><select name="label"><option>أمامي</option><option>جانبي</option><option>خلفي</option><option>أخرى</option></select>
  <label class="pick" for="pfile">📷 اختار صورة أو صوّر دلوقتي</label><input id="pfile" type="file" accept="image/*" hidden>
- <div id="pprev"></div><button class="btn" id="psend" type="submit" disabled>رفع الصورة للكابتن</button></form><div id="psent"></div>`;
+ <div id="pprev"></div><button class="btn" id="psend" type="submit" disabled>رفع الصورة للكابتن</button></form><div id="psent"></div><div id="pcmp"></div>`;
+ renderCompare();
  $('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('psend').disabled=true;$('pprev').innerHTML='<div class="sub">جاري تجهيز الصورة…</div>';
   try{phData=await compress(f);$('pprev').innerHTML=`<img class="pprev" src="${phData}" alt="معاينة الصورة">`;$('psend').disabled=false}
   catch(err){phData=null;$('pprev').innerHTML='';toast('الصورة مش مقبولة — جرب صورة تانية')}};
  $('pf').onsubmit=e=>{e.preventDefault();if(!phData||!window.__savePhoto)return;const label=new FormData($('pf')).get('label')||'صورة';
   window.__savePhoto({date:today(),label:String(label).slice(0,40),data:phData});
+   pAdd({id:Date.now()+'_'+Math.random().toString(36).slice(2,6),tid,ts:Date.now(),date:today(),label:String(label).slice(0,40),data:phData}).then(()=>{CMP.b=null;return renderCompare()}).catch(()=>{});
   phSent.unshift({src:phData,label:String(label),time:new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})});
   phData=null;$('pfile').value='';$('pprev').innerHTML='';$('psend').disabled=true;renderThumbs();toast('اتبعتت للكابتن ✓')};
 }
