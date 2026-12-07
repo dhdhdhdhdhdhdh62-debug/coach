@@ -7,6 +7,22 @@
 <meta name="robots" content="noindex,nofollow">
 <script>try{if(localStorage.getItem("csh_theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style id="csh-splash-css">
+#cshSplash{--sb:#070d18;--sg:#e2b04e;--sg2:#f0c97a;--st:#eef2f8;--sm:#93a1b8;position:fixed;inset:0;z-index:100000;background:var(--sb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;text-align:center;-webkit-tap-highlight-color:transparent}
+html[data-theme=light] #cshSplash{--sb:#f4f6fb;--sg:#c8901f;--sg2:#8a5d06;--st:#142033;--sm:#5a6a85}
+#cshSplash.cs-out{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+#cshSplash svg{width:min(62vw,260px);height:auto;overflow:visible}
+#cshSplash .cs-bar{stroke:var(--sg);stroke-width:4;stroke-linecap:round;fill:none;stroke-dasharray:192;stroke-dashoffset:192;animation:cs-draw .6s cubic-bezier(.3,.7,.2,1) .1s forwards}
+#cshSplash .cs-pl{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:cs-plate .45s cubic-bezier(.2,1.3,.4,1) forwards}
+#cshSplash .cs-in{fill:var(--sg2);animation-delay:.55s}
+#cshSplash .cs-ou{fill:var(--sg);animation-delay:.7s}
+#cshSplash .cs-name{margin:0;font-size:26px;font-weight:800;letter-spacing:.5px;color:var(--st);direction:ltr;opacity:0;animation:cs-rise .5s ease .95s forwards}
+#cshSplash .cs-sub{margin:-12px 0 0;font-size:14px;color:var(--sm);opacity:0;animation:cs-rise .5s ease 1.1s forwards}
+@keyframes cs-draw{to{stroke-dashoffset:0}}
+@keyframes cs-plate{to{transform:scaleY(1)}}
+@keyframes cs-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media print{#cshSplash{display:none!important}}
+</style>
 <title>Coach Shshtawi | صفحة المتدرب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
@@ -196,6 +212,21 @@ window.cairoToday=function(d){try{return new Intl.DateTimeFormat('en-CA',{timeZo
 window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],+p[1]-1,+p[2])};</script>
 </head>
 <body>
+<div id="cshSplash" aria-hidden="true">
+<svg viewBox="0 0 240 80" focusable="false"><line class="cs-bar" x1="24" y1="40" x2="216" y2="40"/><rect class="cs-pl cs-in" x="64" y="12" width="10" height="56" rx="3"/><rect class="cs-pl cs-in" x="166" y="12" width="10" height="56" rx="3"/><rect class="cs-pl cs-ou" x="49" y="22" width="10" height="36" rx="3"/><rect class="cs-pl cs-ou" x="181" y="22" width="10" height="36" rx="3"/></svg>
+<p class="cs-name" id="cshSplashName">Coach Shshtawi</p>
+<p class="cs-sub" id="cshSplashSub">صفحتك مع الكابتن</p>
+</div>
+<script>(function(){var el=document.getElementById('cshSplash');if(!el)return;
+function kill(){if(el&&el.parentNode)el.parentNode.removeChild(el);el=null}
+try{if(sessionStorage.getItem('csh_splash_v1')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){kill();return}sessionStorage.setItem('csh_splash_v1','1')}catch(e){}
+var t0=Date.now(),done=false;
+function out(){if(done||!el)return;done=true;el.classList.add('cs-out');setTimeout(kill,450)}
+function ready(){setTimeout(out,Math.max(0,1500-(Date.now()-t0)))}
+if(document.readyState==='complete')ready();else addEventListener('load',ready);
+setTimeout(out,4000);el.addEventListener('click',out);
+})();</script>
+
 <header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo mono',textContent:'CS'}))"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div></div><span class="status pend" id="sync">جاري الاتصال…</span><span class="hbtns"><button type="button" class="mini hidden" id="inst">📲 ثبّت التطبيق</button><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span></header>
 <nav id="tabs" class="hidden">
 <button class="on" data-t="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>برنامجي</span></button><button data-t="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>سجلّي</span></button><button data-t="body"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M9.5 21l2.5-6 2.5 6"/></svg><span>قياساتي</span></button><button data-t="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>صوري</span></button>
