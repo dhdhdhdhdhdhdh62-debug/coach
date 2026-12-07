@@ -660,7 +660,15 @@ async function pull0(cid,opt){
     if(e&&e.message&&/تخزين/.test(e.message))throw e;
   }
   if(n||np){try{window.renderProgress&&window.renderProgress()}catch(e){}try{window.renderDashboard&&window.renderDashboard()}catch(e){}}
-  return n+np;
+  let nr=0;
+  try{
+    const RK='cshx_rep_pull_'+l.tid,lastR=Number(LS.getItem(RK))||0,wr2=S.api.where;
+    const rs=await getDocs(query(collection(S.db,'trainees',l.tid,'replies'),wr2('createdAt','>',lastR),orderBy('createdAt','asc')));
+    if(!rs.empty){const arr=jget('cshx_replies_'+cid,[]);let mx=lastR;
+      rs.forEach(d=>{const x=d.data();mx=Math.max(mx,Number(x.createdAt)||0);if(arr.some(q=>q.id===d.id))return;arr.push({id:d.id,kind:x.kind,ref:x.ref,text:x.text,at:Number(x.createdAt)||0});nr++});
+      jset('cshx_replies_'+cid,arr.slice(-60));LS.setItem(RK,String(mx))}
+  }catch(e){console.error(e)}
+  return n+np+nr;
 }
 
 
@@ -840,7 +848,7 @@ async function rotate(cid){
   await pull(cid);
   const {collection,getDocs,deleteDoc,doc,getDoc,updateDoc}=S.api;
   const old=await getDoc(doc(S.db,'trainees',l.tid)),od=old.exists()?old.data():{},prog=od.program||null,fbk=od.feedback||null;
-  for(const sub of ['logs','photos']){const sn=await getDocs(collection(S.db,'trainees',l.tid,sub));for(const d of sn.docs)await deleteDoc(d.ref)}
+  for(const sub of ['logs','photos','replies']){const sn=await getDocs(collection(S.db,'trainees',l.tid,sub));for(const d of sn.docs)await deleteDoc(d.ref)}
   await deleteDoc(doc(S.db,'trainees',l.tid));
   try{localStorage.removeItem('csh_photo_pull_'+l.tid)}catch(e){}
   delete S.links[cid];jset(LINK_KEY,S.links);
@@ -890,6 +898,9 @@ function cmPanel(cid){
   const logs=jget('csh_logs_v1',[]).filter(x=>x.clientId===cid&&x.source==='trainee'&&/^fb_/.test(String(x.id))).slice(0,6);
   const dis=S.busy?'disabled':'';
   let h=`<details class="ol-cm" data-cm="${c}"${S.cm.has(cid)?' open':''}><summary>💬 تواصل مع المتدرب</summary>`;
+  const ctx=r=>r.kind==='general'?'الملاحظة العامة':r.kind==='ex'?nm(String(r.ref).slice(1)):(()=>{const q=jget('csh_logs_v1',[]).find(x=>x.id==='fb_'+r.ref);return q?(q.exercise+' • '+q.date):'أداء'})();
+  const reps=jget('cshx_replies_'+cid,[]).slice(-5).reverse();
+  if(reps.length)h+='<div class="ol-s">↩ ردود المتدرب:</div>'+reps.map(r=>`<div class="ol-lg"><span class="ol-s">${esc(ctx(r))} • ${esc(fmtT(r.at))}</span><div>${esc(r.text)}</div></div>`).join('');
   h+=`<div class="ol-s">ملاحظة عامة على البرنامج (بتظهر فوق برنامجه)</div><textarea id="olg_${c}" rows="2" maxlength="600" placeholder="مثال: ركّز الأسبوع ده على التحكم في النزول">${esc(g)}</textarea><div class="ol-r"><button class="ol-b" data-a="fb_gen" data-c="${c}" ${dis}>${g?'تحديث':'إرسال'} الملاحظة</button>${g?`<button class="ol-b ol-g" data-a="fb_gen_del" data-c="${c}" ${dis}>مسح</button>`:''}</div>`;
   h+=`<div class="ol-s" style="margin-top:8px">تعليق على تمرين</div>`;
   if(!exs.length)h+='<div class="ol-s">ابعت له برنامج الأول عشان تختار منه التمرين.</div>';
