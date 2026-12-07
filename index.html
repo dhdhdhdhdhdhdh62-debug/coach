@@ -4215,4 +4215,27 @@ function renderPhotoCompare(photos){
  if(pg){new MutationObserver(shut).observe(pg,{childList:true,subtree:true});shut()}
 })();
 </script>
+<style id="hm-lib-css">
+#page-library .sectionhead .eyebrow,#page-library .sectionhead .muted,#page-library .sectionhead .pill{display:none}
+#page-library .sectionhead{margin-bottom:10px}
+#page-library .controls{gap:6px 8px}
+#page-library .controls .field label{font-size:10.5px;margin-bottom:2px}
+#page-library .controls .field input,#page-library .controls .field select{min-height:38px;padding:6px 10px;font-size:13px}
+#exerciseList .exc{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 10px;padding:11px;align-items:start}
+#exerciseList .exc-anat{grid-column:1;grid-row:1/3;width:78px;max-width:78px;padding:3px;min-height:0;height:auto}
+#exerciseList .exc-anat .anat-pair{display:block}
+#exerciseList .exc-anat .anat-pair figure+figure,#exerciseList .exc-anat figcaption{display:none}
+#exerciseList .exc-anat figure{margin:0}
+#exerciseList .exc-anat .anat-box{width:100%;height:auto}
+#exerciseList .exc-anat svg{width:100%;height:auto;max-height:110px}
+#exerciseList .exc-body{display:contents}
+#exerciseList .exc-body>h3{grid-column:2;grid-row:1;margin:0;font-size:15px;align-self:end}
+#exerciseList .exc-body>small{grid-column:2;grid-row:2;align-self:start;font-size:11.5px}
+#exerciseList .exc-tags,#exerciseList .exc-mus,#exerciseList .exercise-actions{grid-column:1/-1}
+#exerciseList .exc-tags .tg:not([class*=" t-"]):not([class*=" d-"]):not(.eq),#exerciseList .exc-tags .eq~.eq{display:none}
+#exerciseList .exc-mus{font-size:12px;margin:0}
+#exerciseList .exercise-actions{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:4px}
+#exerciseList .exercise-actions>*{min-height:38px;padding:6px 8px;font-size:12.5px}
+#exerciseList .exercise-actions>button:nth-child(2){display:none}
+</style>
 </body></html>
