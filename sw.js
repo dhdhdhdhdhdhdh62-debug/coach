@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker: يخلّي التطبيق يفتح أوفلاين */
-const V='csh-v20';
+const V='csh-v21';
 const SHELL=['./','./index.html','./trainee.html','./exercises.js','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-mark.png','./icon-maskable-192.png','./icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 // النسخة الجديدة بتستنى لحد ما المستخدم يضغط "تحديث" في الصفحة
