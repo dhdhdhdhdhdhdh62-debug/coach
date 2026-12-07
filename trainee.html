@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem("csh_theme");u=localStorage.getItem("csh_theme_user")}catch(e){}if(u&&s)return s;if(s==="light")return s;return window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"};if(cshAuto()==="light")document.documentElement.dataset.theme="light"</script>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<style id="csh-splash-css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="csh-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style id="csh-splash-css">
 #cshSplash{--sb:#070d18;--sg:#e2b04e;--sg2:#f0c97a;--st:#eef2f8;--sm:#93a1b8;position:fixed;inset:0;z-index:100000;background:var(--sb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;text-align:center;-webkit-tap-highlight-color:transparent}
 html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#3b2108;--sm:#7a5a3a}
 #cshSplash.cs-out{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
@@ -553,9 +553,10 @@ function saveWorkout(f){
  if(autoRest()){const its=((T&&T.program&&T.program.items)||[]),it=its.find(x=>String(x.id)===String(exId)&&(Number(x.day)||0)===day)||its.find(x=>String(x.id)===String(exId));
   if(it){const gi=grpInfo(it);
    if(gi&&!gi.last){gnote=' — كمّل على التمرين اللي بعده من غير راحة';}
-   else{const rs=gi?gi.rest:it.rest;if(rs){rtStop();rtBox();rtEnd=Date.now()+restSecs(rs)*1000;rtTick();rtInt=setInterval(rtTick,250)}}}}
+   else{const rs=gi?gi.rest:it.rest;if(rs){rtStop();rtBox();rtTotal=restSecs(rs)*1000;rtEnd=Date.now()+rtTotal;rtTick();rtInt=setInterval(rtTick,250)}}}}
  toast((isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':'اتسجل ✓')+gnote);
  delete DRAFT[f.dataset.ex];renderProg();
+ if(isPR&&window.cshRecord)setTimeout(()=>window.cshRecord({exercise:exName,weight:top.weight,reps:top.reps,name:(T&&T.name)||'',date:today()}),900);
 }
 function updateLast(){
  document.querySelectorAll('.last[data-ex]').forEach(el=>{const l=lastLogOf(el.dataset.ex);
@@ -888,4 +889,78 @@ window.cshParty=function(){
  var m=document.createElement('div');m.textContent='🎉 برافو! خلصت تمرين اليوم';w.appendChild(m);
  document.body.appendChild(w);setTimeout(function(){w.remove()},3400);
 };
+</script><style id="csh-five">
+html:root body,html:root body button,html:root body input,html:root body select,html:root body textarea,html:root body .ol-box,html:root body .ol-b,html:root body #onlineFab,html:root body #cshSplash,html:root body .cx-party div,html:root body .ui-cta,html:root body .qk button{font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif!important}
+.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes cx-page{from{opacity:0;transform:translateY(14px)}}
+@keyframes cx-slide{from{opacity:0;transform:translateX(-26px)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+main#prog:not(.hidden),main#hist:not(.hidden),main#body:not(.hidden),main#photos:not(.hidden){animation:cx-page .3s ease}
+#prog.cx-day .ex,#prog.cx-day .sgrp{animation:cx-slide .32s ease}
+
+#prCard{position:fixed;inset:0;z-index:99980;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
+#prCard .box{background:var(--u-card);color:var(--u-ink);border:1px solid var(--u-dash);border-radius:24px;padding:14px;width:min(330px,100%);text-align:center}
+#prCard img{width:auto;max-width:100%;max-height:60vh;border-radius:16px;display:block;margin:0 auto 10px}
+#prCard button{width:100%;border-radius:99px;min-height:44px;margin-top:6px;font-weight:700;border:1px solid var(--u-dash);background:transparent;color:var(--u-ink)}
+#prCard button.go{background:var(--u-ac);color:var(--u-acink);border-color:var(--u-ac)}
+</style><script id="csh-five-js">
+(function(){
+ var P={'⚙':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
+ 'ℹ':'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+ '🌐':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ '☀':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+ '🌙':'<path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.5 10.500z"/>',
+ '⏱':'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+ '📲':'<path d="M7 2h10v20H7zM12 7v7M9 11l3 3 3-3"/>',
+ '📸':'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ '📊':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ '🏅':'<circle cx="12" cy="15" r="6"/><path d="M8.500 10L5 3h5l2 5 2-5h5l-3.500 7"/>',
+ '🔥':'<path d="M12 22c4 0 7-2.700 7-6.500 0-5-5-7-4.500-13C10 5 9 9 10 12c-2 0-3-1.500-3-3-1.500 2-2 4-2 6.500C5 19.300 8 22 12 22z"/>',
+ '☁':'<path d="M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-11.500-1A4.500 4.500 0 0 0 7 18z"/>'};
+ var RE=new RegExp('('+Object.keys(P).join('|')+')\\uFE0F?','g');
+ var WHERE='button,summary,h2,h3,label,.cmline,#onlineSheet b';
+ function one(t){
+  var el=t.parentElement;if(!el||!el.closest(WHERE)||el.closest('option,select,textarea,script,style,svg'))return;
+  var s=t.nodeValue;RE.lastIndex=0;if(!RE.test(s))return;
+  var f=document.createDocumentFragment(),last=0;
+  s.replace(RE,function(m,k,i){f.appendChild(document.createTextNode(s.slice(last,i)));var x=document.createElement('span');x.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+P[k]+'</svg>';f.appendChild(x.firstChild);last=i+m.length;return m});
+  f.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(f,t)}
+ function walk(n){if(n.nodeType===3)return one(n);if(n.nodeType!==1)return;var w=document.createTreeWalker(n,4),a=[],x;while((x=w.nextNode()))a.push(x);a.forEach(one)}
+ new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')one(m.target);else [].forEach.call(m.addedNodes,walk)})}).observe(document.body,{subtree:true,childList:true,characterData:true});
+ walk(document.body);
+})();
+
+window.cshRecord=function(r){
+ var W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
+ var F='Cairo, system-ui, Tahoma, Arial';
+ function draw(logo){
+  var bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#17264a');bg.addColorStop(.6,'#070d18');bg.addColorStop(1,'#04070f');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  var gl=g.createRadialGradient(W/2,520,40,W/2,520,620);gl.addColorStop(0,'rgba(226,176,78,.35)');gl.addColorStop(1,'rgba(226,176,78,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  g.strokeStyle='#e2b04e';g.lineWidth=6;g.strokeRect(45,45,W-90,H-90);
+  if(logo){var lw=600,lh=lw*logo.height/logo.width;g.drawImage(logo,(W-lw)/2,170,lw,lh)}
+  g.textAlign='center';g.direction='rtl';
+  function text(t,y,size,color,weight){g.fillStyle=color;var s=size;do{g.font=(weight||800)+' '+s+'px '+F;s-=4}while(g.measureText(t).width>W-170&&s>24);g.fillText(t,W/2,y)}
+  text('رقم قياسي جديد',810,92,'#f0c97a');
+  g.direction='ltr';text(r.exercise,950,70,'#ffffff',700);
+  text(String(r.weight),1260,300,'#e2b04e');g.direction='rtl';
+  text('كجم × '+r.reps+' تكرار',1380,66,'#ffffff',700);
+  if(r.name)text(r.name,1580,76,'#ffffff');
+  text(r.date,1670,44,'#93a1b8',600);
+  g.direction='ltr';text('COACH SHSHTAWI',1810,48,'#f0c97a');
+ }
+ function show(){
+  var url;try{url=cv.toDataURL('image/png')}catch(e){draw(null);url=cv.toDataURL('image/png')}
+  var old=document.getElementById('prCard');if(old)old.remove();
+  var d=document.createElement('div');d.id='prCard';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.innerHTML='<div class="box"><img alt="كارت الإنجاز"><button type="button" class="go">شارك أو نزّل الصورة</button><button type="button">إغلاق</button></div>';
+  d.querySelector('img').src=url;var b=d.querySelectorAll('button');b[1].onclick=function(){d.remove()};
+  function save(){var a=document.createElement('a');a.href=url;a.download='record.png';document.body.appendChild(a);a.click();a.remove()}
+  var file=null;cv.toBlob(function(bl){if(bl)try{file=new File([bl],'record.png',{type:'image/png'})}catch(e){}});
+  b[0].onclick=function(){if(file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(function(e){if(!e||e.name!=='AbortError')save()});else save()};
+  document.body.appendChild(d)}
+ var im=new Image();
+ var fonts=document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('800 80px Cairo','رقم'),document.fonts.load('800 80px Cairo','A1')]),new Promise(function(ok){setTimeout(ok,1500)})]).catch(function(){}):Promise.resolve();
+ im.onload=function(){fonts.then(function(){draw(im);show()})};im.onerror=function(){fonts.then(function(){draw(null);show()})};im.src='logo-mark.png';
+};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.days button, .days .chip');if(!b)return;var p=document.getElementById('prog');p.classList.add('cx-day');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('cx-day')},450)},true);
 </script></body></html>
