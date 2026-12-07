@@ -4238,4 +4238,27 @@ function renderPhotoCompare(photos){
 #exerciseList .exercise-actions>*{min-height:38px;padding:6px 8px;font-size:12.5px}
 #exerciseList .exercise-actions>button:nth-child(2){display:none}
 </style>
+<style id="hm-clients-css">
+#page-clients .sectionhead .eyebrow,#page-clients .sectionhead .muted{display:none}
+#page-clients .sectionhead{margin-bottom:10px}
+#page-clients .builder{display:flex;flex-direction:column;gap:12px}
+#page-clients .builder>.panel:first-child{order:0}
+#page-clients .builder>.panel:first-child:not(.hm-open){display:none}
+#page-clients .builder>.panel:last-child{order:1}
+#hmAddClient{width:100%;margin-bottom:12px;min-height:46px}
+#clientList .btn,#clientList button{min-height:38px;padding:6px 12px;font-size:12.5px}
+</style>
+<script id="hm-clients-js">
+(function(){
+ var pg=document.getElementById('page-clients'),b=pg&&pg.querySelector('.builder');if(!b)return;
+ var form=b.querySelector('.panel'),btn=document.createElement('button');
+ btn.type='button';btn.id='hmAddClient';btn.className='btn primary';b.parentNode.insertBefore(btn,b);
+ function set(o){form.classList.toggle('hm-open',o);btn.textContent=o?'✕ إغلاق الفورم':'＋ إضافة متدرب'}
+ btn.addEventListener('click',function(){set(!form.classList.contains('hm-open'))});
+ function wrap(n,f){var o=window[n];if(typeof o!=='function')return;window[n]=function(){var r=o.apply(this,arguments);try{f()}catch(e){console.error(e)}return r}}
+ wrap('editClient',function(){set(true);form.scrollIntoView({behavior:'smooth',block:'start'})});
+ wrap('saveClient',function(){var n=document.getElementById('clientName');if(n&&!n.value)set(false)});
+ set(false);
+})();
+</script>
 </body></html>
