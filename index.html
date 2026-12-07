@@ -4261,4 +4261,29 @@ function renderPhotoCompare(photos){
  set(false);
 })();
 </script>
+<style id="hm-member-css">
+#page-membership .sectionhead .eyebrow,#page-membership .sectionhead .muted{display:none}
+#page-membership .sectionhead{margin-bottom:10px}
+#page-membership>.panel{padding:12px 14px}
+#page-membership>.panel .controls{grid-template-columns:1fr 1fr;gap:8px}
+#page-membership>.panel .field label{font-size:10.5px;margin-bottom:2px}
+#membershipAlerts{padding:10px 14px;margin:10px 0!important}
+#membershipAlerts h3{font-size:13px;margin:0 0 6px}
+#page-membership .profile-grid{gap:10px}
+.hm-mfold>h3{cursor:pointer;margin:0}
+.hm-mfold>h3::after{content:" ⌄";color:#e2b04e}
+.hm-mfold.hm-open>h3{margin-bottom:12px}
+.hm-mfold.hm-open>h3::after{content:" ⌃"}
+.hm-mfold:not(.hm-open)>*:not(h3){display:none}
+.hm-mfold:not(.hm-open){padding-block:13px}
+</style>
+<script id="hm-member-js">
+(function(){
+ var pg=document.getElementById('page-membership');if(!pg)return;
+ var a=pg.querySelectorAll('.profile-grid>article');
+ [].forEach.call(a,function(x,i){x.classList.add('hm-mfold');if(i===0)x.classList.add('hm-open')});
+ pg.addEventListener('click',function(e){
+  var h=e.target.closest&&e.target.closest('.hm-mfold>h3');if(h)h.parentNode.classList.toggle('hm-open')});
+})();
+</script>
 </body></html>
