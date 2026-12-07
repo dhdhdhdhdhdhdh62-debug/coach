@@ -74,6 +74,11 @@ select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);p
 .sets{display:grid;gap:6px;margin-top:8px}.srow{display:flex;align-items:center;gap:8px}.srow input{flex:1;min-width:0;width:auto;text-align:center}.sn{width:22px;text-align:center;color:var(--mut);font-size:13px}.srow .x{color:var(--mut)}
 .sbtns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mini{background:#16233b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
 .log{flex-wrap:wrap}.lx{flex:0 0 100%;font-size:13px;color:var(--mut)}.lx.cn{color:#bff0cf}
+.myrep{margin-top:6px;font-size:13px;color:var(--gold2)}
+.rpbox{display:flex;gap:6px;margin-top:6px}.rpbox input{flex:1;min-width:0;padding:8px}
+.coachbox .mini,.lx .mini{margin-top:6px}
+.newp{background:var(--gold);color:#1a1405;border-radius:99px;padding:0 8px;font-size:11px;font-weight:700;margin-inline-start:6px}
+nav button.has-new::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6b6b;margin-inline-start:6px}
 </style></head>
 <body>
 <header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div></div><span class="status" id="sync">جاري الاتصال…</span></header>
@@ -119,19 +124,23 @@ function start(){
   onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(80)),{includeMetadataChanges:true},s=>{
    LOGS=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites}));
    const p=LOGS.some(l=>l.pending);if(p){$('sync').textContent='في سجلات مستنية المزامنة…';$('sync').className='status pend'}
-   renderHist();renderBody();updateLast()},e=>console.error(e));
+   renderHist();renderBody();updateLast();updBadges()},e=>console.error(e));
+   onSnapshot(query(collection(db,'trainees',tid,'replies'),orderBy('createdAt','desc'),limit(100)),{includeMetadataChanges:true},s=>{
+    REPLIES=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).reverse();
+    if(T){renderProg();renderHist()}},e=>console.error(e));
  }).catch(e=>{console.error(e);msg('<div class="empty">تعذر الاتصال. تأكد من الإنترنت وجرب تاني.</div>')});
  window.__savePhoto=(o)=>addDoc(collection(db,'trainees',tid,'photos'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر رفع الصورة — حاول تاني')});
-  window.__save=(data)=>addDoc(collection(db,'trainees',tid,'logs'),{...data,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر الحفظ — حاول تاني')});
+  window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
+   window.__save=(data)=>addDoc(collection(db,'trainees',tid,'logs'),{...data,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر الحفظ — حاول تاني')});
 }
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;showTab()});
-function showTab(){['prog','hist','body','photos'].forEach(i=>$(i).classList.toggle('hidden',i!==tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+function showTab(){['prog','hist','body','photos'].forEach(i=>$(i).classList.toggle('hidden',i!==tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));updBadges()}
 function renderAll(){
  $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
- {const k=JSON.stringify([T.program,T.feedback]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();
+ {const k=JSON.stringify([T.program,T.feedback]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();updBadges();
 }
 function renderProg(){
  const p=T&&T.program,el=$('prog');
@@ -151,8 +160,8 @@ function renderProg(){
 // ===== تسجيل كل جولة + تعليقات الكابتن =====
 const DRAFT={};let progKey='';
 const fbOf=()=>(T&&T.feedback)||{};
-function genFb(){const g=fbOf().general;return g&&g.t?`<div class="coachbox gen">💬 <b>ملاحظة الكابتن على البرنامج:</b> ${esc(g.t)}</div>`:''}
-function exFb(it){const f=(fbOf().ex||{})['e'+it.id];return f&&f.t?`<div class="coachbox">💬 <b>الكابتن:</b> ${esc(f.t)}</div>`:''}
+function genFb(){const g=fbOf().general;return g&&g.t?`<div class="coachbox gen">💬 <b>ملاحظة الكابتن على البرنامج:</b>${nw('prog',g.at)} ${esc(g.t)}${repBox('general','general')}</div>`:''}
+function exFb(it){const f=(fbOf().ex||{})['e'+it.id];return f&&f.t?`<div class="coachbox">💬 <b>الكابتن:</b>${nw('prog',f.at)} ${esc(f.t)}${repBox('ex','e'+it.id)}</div>`:''}
 function setRow(i,w,r){return `<div class="srow"><span class="sn">${i+1}</span><input name="w" type="number" inputmode="decimal" min="0" max="1500" step="0.5" placeholder="كجم" value="${esc(w)}" aria-label="وزن الجولة ${i+1}"><span class="x">×</span><input name="r" type="number" inputmode="numeric" min="1" max="1000" placeholder="تكرار" value="${esc(r)}" aria-label="تكرارات الجولة ${i+1}"></div>`}
 function setsForm(it){
  const id=String(it.id),d=DRAFT[id]||{},n=d.w?d.w.length:Math.max(1,Math.min(20,parseInt(it.sets)||3));
@@ -175,6 +184,43 @@ function setsAct(f,a){
  grab(f);updateLast()}
 const lastLogOf=id=>LOGS.find(x=>x.kind==='workout'&&String(x.exerciseId)===String(id));
 const fmtSets=l=>Array.isArray(l.perSet)&&l.perSet.length?l.perSet.map(s=>s.weight+'×'+s.reps).join(' • ')+' كجم':`${l.sets}×${l.reps} بوزن ${l.weight} كجم`;
+// ===== علامة "جديد" على التابات =====
+const seenK=t=>'csh_seen_'+t+'_'+tid;
+const getSeen=t=>{try{return Number(localStorage.getItem(seenK(t)))||0}catch(e){return 0}};
+const SEEN0={prog:getSeen('prog'),hist:getSeen('hist')};
+const nw=(t,at)=>Number(at)>SEEN0[t]?'<span class="newp">جديد</span>':'';
+function fbTimes(t){
+ if(t==='prog'){const f=fbOf();return [f.general&&f.general.at].concat(Object.values(f.ex||{}).map(x=>x&&x.at)).map(Number).filter(n=>n>0)}
+ return LOGS.map(l=>l.coachNote&&l.coachNote.at).map(Number).filter(n=>n>0)}
+function updBadges(){
+ ['prog','hist'].forEach(t=>{
+  const b=document.querySelector('#tabs button[data-t="'+t+'"]');if(!b)return;
+  const ts=fbTimes(t);
+  if(tab===t&&document.visibilityState==='visible'&&ts.length){try{localStorage.setItem(seenK(t),String(Math.max(...ts,getSeen(t))))}catch(e){}}
+  const s=getSeen(t);b.classList.toggle('has-new',ts.some(x=>x>s))})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updBadges()});
+
+// ===== ردود المتدرب =====
+let REPLIES=[];const RP={open:{},txt:{}};
+const rk=(k,r)=>k+':'+r;
+function repBox(kind,ref){
+ const key=rk(kind,ref),mine=REPLIES.filter(x=>x.kind===kind&&x.ref===ref).slice(-2),at=`data-kind="${esc(kind)}" data-ref="${esc(ref)}"`;
+ return mine.map(x=>`<div class="myrep">↩ ردّك: ${esc(x.text)}${x.pending?' • بانتظار المزامنة':''}</div>`).join('')
+  +(RP.open[key]?`<div class="rpbox"><input class="rpin" data-key="${esc(key)}" maxlength="400" placeholder="اكتب ردك للكابتن" value="${esc(RP.txt[key]||'')}"><button type="button" class="mini" data-rp="send" ${at}>إرسال</button><button type="button" class="mini" data-rp="x" ${at}>إلغاء</button></div>`
+   :`<button type="button" class="mini" data-rp="open" ${at}>↩ رد</button>`)}
+function rerenderRep(){renderProg();renderHist()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-rp]');if(!b)return;
+ const kind=b.dataset.kind,ref=b.dataset.ref,key=rk(kind,ref),a=b.dataset.rp;
+ if(a==='open'){RP.open[key]=1;rerenderRep()}
+ else if(a==='x'){delete RP.open[key];delete RP.txt[key];rerenderRep()}
+ else if(a==='send'){
+  const inp=b.parentElement.querySelector('.rpin'),t=((inp&&inp.value)||'').trim().slice(0,400);
+  if(!t){toast('اكتب الرد الأول');return}
+  if(!window.__reply)return;
+  window.__reply({kind,ref:String(ref).slice(0,60),text:t});
+  delete RP.open[key];delete RP.txt[key];toast('اتبعت الرد ✓');rerenderRep()}});
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('.rpin');if(i)RP.txt[i.dataset.key]=i.value});
 function exCard(it){
  const m=[it.sets&&`${esc(it.sets)} جولات`,it.reps&&`${esc(it.reps)} تكرار`,it.rest&&`راحة ${esc(it.rest)}`,it.load&&it.load!=='حسب القدرة'&&`حمل ${esc(it.load)}`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
  return `<article class="ex"><h3 dir="auto">${esc(it.en||it.ar)}</h3>${(it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>${it.methodAr?`<p class="tip">${esc(it.methodAr)}</p>`:''}`:''}${(()=>{const M=window.MM||{},i=(window.EXMM||{})[it.id],src=M[i!=null?i:14];return src?`<img class="exv" src="${src}" alt="العضلة المستهدفة" loading="lazy">`:''})()}${(()=>{const k=(window.EXMQ||{})[it.id],q=k&&(window.MQT||{})[k];return q?`<div class="mqg"><figure>${q.start}<figcaption>البداية</figcaption></figure><figure>${q.end}<figcaption>النهاية</figcaption></figure></div>`:''})()}
@@ -243,7 +289,7 @@ function updateLast(){
 }
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=strengthChart(w)+(w.length?w.map(l=>`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن: ${esc(l.coachNote.t)}</div>`:''}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ $('hist').innerHTML=strengthChart(w)+(w.length?w.map(l=>`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
  const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
 }
 function renderBody(){
