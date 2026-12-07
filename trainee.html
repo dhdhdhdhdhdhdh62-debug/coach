@@ -79,6 +79,10 @@ select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);p
 .coachbox .mini,.lx .mini{margin-top:6px}
 .newp{background:var(--gold);color:#1a1405;border-radius:99px;padding:0 8px;font-size:11px;font-weight:700;margin-inline-start:6px}
 nav button.has-new::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6b6b;margin-inline-start:6px}
+.cmline{background:#16233b;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px;color:var(--gold2)}.cmline:empty{display:none}
+.cmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.cmgrid b{display:block;font-size:22px;color:var(--gold2)}.cmgrid small{color:var(--mut);font-size:12px}
+.cmweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}.cmweek span{border:1px solid var(--line);border-radius:10px;padding:6px 0;font-size:12px;color:var(--mut)}.cmweek span.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}.cmweek span.td{outline:2px solid var(--gold2)}
+.edf select{margin-top:8px}.edf .btn{margin-top:10px}
 </style></head>
 <body>
 <header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div></div><span class="status" id="sync">جاري الاتصال…</span></header>
@@ -96,7 +100,7 @@ nav button.has-new::after{content:"";display:inline-block;width:8px;height:8px;b
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,doc,collection,onSnapshot,addDoc,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,doc,collection,onSnapshot,addDoc,updateDoc,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -121,10 +125,10 @@ function start(){
    $('sync').textContent=s.metadata.fromCache?'غير متصل — بتشتغل من آخر نسخة':'متصل ✓';$('sync').className='status'+(s.metadata.fromCache?' pend':'');
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
    T=s.data();renderAll()});
-  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(80)),{includeMetadataChanges:true},s=>{
-   LOGS=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites}));
+  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(300)),{includeMetadataChanges:true},s=>{
+   LOGS=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
    const p=LOGS.some(l=>l.pending);if(p){$('sync').textContent='في سجلات مستنية المزامنة…';$('sync').className='status pend'}
-   renderHist();renderBody();updateLast();updBadges()},e=>console.error(e));
+   renderHist();renderBody();updateLast();updBadges();updCommit()},e=>console.error(e));
    onSnapshot(query(collection(db,'trainees',tid,'replies'),orderBy('createdAt','desc'),limit(100)),{includeMetadataChanges:true},s=>{
     REPLIES=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).reverse();
     if(T){renderProg();renderHist()}},e=>console.error(e));
@@ -132,6 +136,7 @@ function start(){
  window.__savePhoto=(o)=>addDoc(collection(db,'trainees',tid,'photos'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر رفع الصورة — حاول تاني')});
   window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
    window.__save=(data)=>addDoc(collection(db,'trainees',tid,'logs'),{...data,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر الحفظ — حاول تاني')});
+   window.__upd=(lid,data)=>updateDoc(doc(db,'trainees',tid,'logs',lid),data).catch(e=>{console.error(e);toast('تعذر التعديل — ممكن وقت التعديل خلص')});
 }
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;showTab()});
@@ -148,13 +153,13 @@ function renderProg(){
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
- el.innerHTML=genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML='<div id="cmLine" class="cmline"></div>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?items.map(exCard).join(''):'<div class="empty">مفيش تمارين في اليوم ده.</div>');
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
  el.querySelectorAll('form').forEach(f=>{f.onsubmit=e=>{e.preventDefault();saveWorkout(f)};f.onclick=e=>{const b=e.target.closest('[data-a]');if(b)setsAct(f,b.dataset.a)};f.addEventListener('input',()=>grab(f));f.addEventListener('change',()=>grab(f))});
   el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open})}));
-  updateLast();
+  updateLast();updCommit();
 }
 
 // ===== تسجيل كل جولة + تعليقات الكابتن =====
@@ -289,7 +294,7 @@ function updateLast(){
 }
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=strengthChart(w)+(w.length?w.map(l=>`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ $('hist').innerHTML=commitCard()+strengthChart(w)+(w.length?w.map(l=>EDIT&&EDIT.id===l.id?editForm(l):`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}${editBar(l)}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
  const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
 }
 function renderBody(){
@@ -310,6 +315,87 @@ function renderBody(){
   if(!any){toast('اكتب قياس واحد على الأقل');return}
   window.__save(o);toast('اتسجل ✓');f.reset()};
 }
+
+// ===== الالتزام =====
+const pd=s=>{const p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const WD=['س','ح','ن','ث','ر','خ','ج'];
+function commitStats(){
+ const set=new Set(LOGS.filter(l=>l.kind==='workout'&&/^\d{4}-\d{2}-\d{2}$/.test(l.date||'')).map(l=>l.date));
+ const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),ws=new Date(t0);
+ ws.setDate(t0.getDate()-(t0.getDay()+1)%7); // الأسبوع بيبدأ السبت
+ const week=[];for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const k=ymd(d);week.push({k,done:set.has(k),today:k===ymd(t0)})}
+ const c=new Date(t0);if(!set.has(ymd(c)))c.setDate(c.getDate()-1);
+ let streak=0;while(set.has(ymd(c))){streak++;c.setDate(c.getDate()-1)}
+ const last=[...set].sort().pop(),gap=last?Math.round((t0-pd(last))/864e5):null;
+ const planned=T&&T.program&&Array.isArray(T.program.days)?T.program.days.length:0;
+ return {week,days:week.filter(x=>x.done).length,streak,gap,planned}
+}
+function commitCard(){
+ if(!LOGS.some(l=>l.kind==='workout'))return '';
+ const s=commitStats();
+ return `<section class="cp"><h3>التزامك</h3><div class="cmgrid"><div><b>${s.days}${s.planned>1?' / '+s.planned:''}</b><small>أيام التمرين هذا الأسبوع</small></div><div><b>${s.streak}</b><small>${s.streak===1?'يوم متتالي':'أيام متتالية'}</small></div><div><b>${s.gap===null?'—':s.gap===0?'النهارده':s.gap}</b><small>${s.gap>0?'يوم من آخر تمرين':'آخر تمرين'}</small></div></div><div class="cmweek">${s.week.map((x,i)=>`<span class="${x.done?'on':''}${x.today?' td':''}">${WD[i]}${x.done?' ✓':''}</span>`).join('')}</div></section>`
+}
+function updCommit(){
+ const el=$('cmLine');if(!el)return;
+ if(!LOGS.some(l=>l.kind==='workout')){el.innerHTML='';return}
+ const s=commitStats();
+ el.textContent=(s.streak>0?'🔥 '+s.streak+(s.streak===1?' يوم':' أيام')+' متتالية':'ابدأ سلسلة جديدة النهارده 💪')+' • '+s.days+(s.planned>1?' من '+s.planned:'')+' أيام هذا الأسبوع'
+}
+
+// ===== تعديل / حذف تسجيل غلط (خلال ساعة من الحفظ) =====
+const EDIT_MS=55*60*1000,RIRS=['','0','1','2','3','4','5+'];let EDIT=null;
+const canEdit=l=>l.kind==='workout'&&Number(l.createdAt)>0&&Date.now()-l.createdAt<EDIT_MS;
+function editBar(l){
+ if(!canEdit(l))return '';
+ const left=Math.max(1,Math.ceil((EDIT_MS-(Date.now()-l.createdAt))/60000));
+ return `<div class="lx"><button type="button" class="mini" data-ed="edit" data-id="${esc(l.id)}">✏️ تعديل</button> <button type="button" class="mini" data-ed="del" data-id="${esc(l.id)}">🗑 حذف</button> <small>متاح لسه ${left} د</small></div>`
+}
+function editForm(l){
+ const ps=Array.isArray(l.perSet)&&l.perSet.length?l.perSet:[{weight:l.weight,reps:l.reps}];
+ const W=EDIT.w||ps.map(s=>s.weight),R=EDIT.r||ps.map(s=>s.reps),rir=EDIT.rir!==undefined?EDIT.rir:(l.rir||''),nt=EDIT.notes!==undefined?EDIT.notes:(l.notes||'');
+ let rows='';for(let i=0;i<W.length;i++)rows+=setRow(i,W[i],R[i]);
+ return `<div class="log"><form class="edf" data-id="${esc(l.id)}" style="width:100%"><b>${esc(l.exercise)}</b><small style="color:var(--mut)"> • ${esc(l.date)} • تعديل</small><div class="sets">${rows}</div>
+ <div class="sbtns"><button type="button" class="mini" data-ed="add">＋ جولة</button><button type="button" class="mini" data-ed="rm">− جولة</button></div>
+ <label>RIR</label><select name="rir">${RIRS.map(v=>`<option value="${v}"${rir===v?' selected':''}>${v===''?'مش محدد':v}</option>`).join('')}</select>
+ <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(nt)}</textarea>
+ <button class="btn" type="submit">حفظ التعديل</button><button type="button" class="mini" data-ed="cancel" style="margin-top:8px">إلغاء</button></form></div>`
+}
+function grabEdit(f){
+ const rows=[...f.querySelectorAll('.srow')];
+ EDIT.w=rows.map(r=>r.querySelector('[name=w]').value);EDIT.r=rows.map(r=>r.querySelector('[name=r]').value);
+ EDIT.rir=f.elements.rir.value;EDIT.notes=f.elements.notes.value
+}
+function saveEdit(f){
+ const l=LOGS.find(x=>x.id===f.dataset.id);
+ if(!l||!canEdit(l)){toast('وقت التعديل خلص');EDIT=null;renderHist();return}
+ grabEdit(f);const perSet=[];
+ for(let i=0;i<EDIT.w.length;i++){
+  const ws=String(EDIT.w[i]).trim(),rs=String(EDIT.r[i]).trim();if(ws===''&&rs==='')continue;
+  const w=num(ws),r=num(rs);
+  if(!(Number.isFinite(w)&&w>=0&&w<=1500&&Number.isFinite(r)&&r>=1&&r<=1000)){toast('راجع أرقام الجولة '+(i+1));return}
+  perSet.push({weight:w,reps:Math.round(r)})}
+ if(!perSet.length){toast('سجّل جولة واحدة على الأقل — أو احذف التسجيل');return}
+ const top=perSet.reduce((a,b)=>(b.weight>a.weight||(b.weight===a.weight&&b.reps>a.reps))?b:a,perSet[0]);
+ window.__upd&&window.__upd(l.id,{perSet,sets:perSet.length,reps:top.reps,weight:top.weight,rir:String(EDIT.rir||'').slice(0,10),notes:String(EDIT.notes||'').slice(0,400),editedAt:Date.now()});
+ EDIT=null;toast('اتعدّل ✓');renderHist()
+}
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('.edf');if(f&&EDIT)grabEdit(f)});
+document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('.edf');if(!f)return;e.preventDefault();saveEdit(f)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-ed]');if(!b)return;const a=b.dataset.ed;
+ if(a==='edit'){EDIT={id:b.dataset.id};renderHist();return}
+ if(a==='cancel'){EDIT=null;renderHist();return}
+ if(a==='add'||a==='rm'){const f=b.closest('.edf');if(!f||!EDIT)return;grabEdit(f);
+  if(a==='add'&&EDIT.w.length<20){EDIT.w.push('');EDIT.r.push('')}
+  if(a==='rm'&&EDIT.w.length>1){EDIT.w.pop();EDIT.r.pop()}
+  renderHist();return}
+ if(a==='del'){const l=LOGS.find(x=>x.id===b.dataset.id);
+  if(!l||!canEdit(l)){toast('وقت الحذف خلص');renderHist();return}
+  if(!confirm('حذف تسجيل «'+l.exercise+'»؟'))return;
+  window.__upd&&window.__upd(l.id,{deleted:true,editedAt:Date.now()});toast('اتحذف ✓')}
+});
+setInterval(()=>{if(!EDIT&&LOGS.some(canEdit))renderHist()},60000); // يخفي الأزرار لما الوقت يخلص
 
 // ===== الوقت =====
 function tickClock(){const d=new Date();$('clockT').textContent=d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});$('clockD').textContent=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}

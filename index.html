@@ -631,17 +631,21 @@ async function pull0(cid,opt){
   const lc=collection(S.db,'trainees',l.tid,'logs');
   const snap=await getDocs(opt.inc&&lastL?query(lc,wh('createdAt','>',lastL-3*864e5),orderBy('createdAt','asc')):query(lc,orderBy('createdAt','asc')));
   const logs=jget('csh_logs_v1',[]),ms=jget('csh_measurements_v1',[]),ex=(typeof EXERCISES!=='undefined')?EXERCISES:[];
-  const haveL=new Set(logs.map(x=>x.id)),haveM=new Set(ms.map(x=>x.id));let n=0;
+  const haveL=new Set(logs.map(x=>x.id)),haveM=new Set(ms.map(x=>x.id));let n=0,ch=0;
   snap.forEach(d=>{const x=d.data();mxL=Math.max(mxL,Number(x.createdAt)||0);
-    if(x.kind==='workout'){const id='fb_'+d.id;if(haveL.has(id))return;const e=ex.find(q=>Number(q.id)===Number(x.exerciseId))||{};
+    if(x.kind==='workout'){const id='fb_'+d.id,li=haveL.has(id)?logs.findIndex(q=>q.id===id):-1;
+      if(li>=0&&x.deleted){logs.splice(li,1);haveL.delete(id);ch++;return}
+      if(li>=0&&!(Number(x.editedAt)>Number(logs[li].editedAt||0)))return;
+      if(li<0&&x.deleted)return;const e=ex.find(q=>Number(q.id)===Number(x.exerciseId))||{};
       const ps=Array.isArray(x.perSet)?x.perSet.map(q=>({weight:Number(q&&q.weight),reps:Number(q&&q.reps)})).filter(q=>Number.isFinite(q.weight)&&q.weight>=0&&Number.isFinite(q.reps)&&q.reps>=1):[];
       let sets=Number(x.sets)||0,reps=Number(x.reps)||0,weight=Number(x.weight)||0;
       if(ps.length){const top=ps.reduce((a,b)=>(b.weight>a.weight||(b.weight===a.weight&&b.reps>a.reps))?b:a,ps[0]);sets=ps.length;reps=top.reps;weight=top.weight}
       const vol=ps.length?ps.reduce((n,q)=>n+q.weight*q.reps,0):sets*reps*weight;
-      logs.unshift({id,clientId:cid,exerciseId:Number(x.exerciseId)||0,exercise:e.ar||x.exercise,section:e.section||'',primary:e.primary||'',secondary:e.secondary||'',date:x.date,sets,reps,weight,perSet:ps,volume:vol,rir:String(x.rir||''),rpe:'',tempo:'',quality:'',notes:x.notes||'',source:'trainee'});n++}
+      if(li>=0){Object.assign(logs[li],{sets,reps,weight,perSet:ps,volume:vol,rir:String(x.rir||''),notes:x.notes||'',editedAt:Number(x.editedAt)||0});ch++}
+      else{logs.unshift({id,clientId:cid,exerciseId:Number(x.exerciseId)||0,exercise:e.ar||x.exercise,section:e.section||'',primary:e.primary||'',secondary:e.secondary||'',date:x.date,sets,reps,weight,perSet:ps,volume:vol,rir:String(x.rir||''),rpe:'',tempo:'',quality:'',notes:x.notes||'',source:'trainee',editedAt:Number(x.editedAt)||0});n++}}
     else if(x.kind==='body'){const id='fbm_'+d.id;if(haveM.has(id))return;
       ms.unshift({id,clientId:cid,date:x.date,weight:x.weight!=null?String(x.weight):'',waist:x.waist!=null?String(x.waist):'',chest:x.chest!=null?String(x.chest):'',arm:x.arm!=null?String(x.arm):'',thigh:x.thigh!=null?String(x.thigh):'',notes:x.notes||''});n++}});
-  if(n){if(!(jset('csh_logs_v1',logs)&&jset('csh_measurements_v1',ms)))throw new Error('مساحة تخزين الجهاز ممتلئة — خد نسخة احتياطية وامسح صور قديمة')}
+  if(n||ch){if(!(jset('csh_logs_v1',logs)&&jset('csh_measurements_v1',ms)))throw new Error('مساحة تخزين الجهاز ممتلئة — خد نسخة احتياطية وامسح صور قديمة')}
   if(mxL>lastL){try{LS.setItem(lk,String(mxL))}catch(e){}}
   let np=0;
   try{
@@ -659,7 +663,7 @@ async function pull0(cid,opt){
     if(e&&e.code==='permission-denied')throw new Error('الصور محتاجة تحديث قواعد Firebase (انسخ ملف firestore.rules الجديد في Rules وانشر)');
     if(e&&e.message&&/تخزين/.test(e.message))throw e;
   }
-  if(n||np){try{window.renderProgress&&window.renderProgress()}catch(e){}try{window.renderDashboard&&window.renderDashboard()}catch(e){}}
+  if(n||np||ch){try{window.renderProgress&&window.renderProgress()}catch(e){}try{window.renderDashboard&&window.renderDashboard()}catch(e){}}
   let nr=0;
   try{
     const RK='cshx_rep_pull_'+l.tid,lastR=Number(LS.getItem(RK))||0,wr2=S.api.where;
@@ -1435,7 +1439,7 @@ function renderHomeDashboard(){
  // attention: memberships + idle clients
  const memAlerts=clients.map(c=>({c,s:membershipState(c)})).filter(x=>x.s.cls==='expired'||x.s.cls==='soon').sort((a,b)=>(a.s.left??0)-(b.s.left??0));
  const lastLog={};logs.forEach(l=>{if(l.clientId&&(!lastLog[l.clientId]||l.date>lastLog[l.clientId]))lastLog[l.clientId]=l.date});
- const idle=clients.map(c=>{const d=lastLog[c.id];const gap=d?Math.floor((new Date(todayKey)-new Date(d))/86400000):null;return {c,gap}}).filter(x=>x.gap!==null&&x.gap>=5).sort((a,b)=>b.gap-a.gap);
+ const idle=clients.map(c=>{const d=lastLog[c.id];const gap=d?Math.floor((new Date(todayKey)-new Date(d))/86400000):null;return {c,gap}}).filter(x=>x.gap!==null&&x.gap>5).sort((a,b)=>b.gap-a.gap);
  const attn=[...memAlerts.map(x=>`<div class="home-item ${x.s.cls}"><div><strong>${esc(x.c.name)}</strong><small>${x.s.left===null?'':x.s.left<0?'الاشتراك منتهي منذ '+num(Math.abs(x.s.left))+' يوم':'باقي '+num(x.s.left)+' يوم على انتهاء الاشتراك'}</small></div><button class="btn" onclick="openMembership('${esc(x.c.id)}')">فتح</button></div>`),
   ...idle.slice(0,6).map(x=>`<div class="home-item idle"><div><strong>${esc(x.c.name)}</strong><small>آخر أداء مسجل من ${num(x.gap)} يوم</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`)];
  if(el('homeAttention'))el('homeAttention').innerHTML=attn.length?attn.slice(0,6).join(''):`<div class="empty">${clients.length?'كله تمام — مفيش اشتراكات منتهية ولا متدربين غايبين.':'ضيف أول متدرب عشان تبدأ المتابعة هنا.'}</div>`;
@@ -3573,6 +3577,49 @@ function renderPhotoCompare(photos){
   if($('builderClient'))$('builderClient').value='';
   toast('بقى برنامج جديد — اختار المتدرب وعدّل واضغط "حفظ وإرسال للمتدرب"');
  };
+})();
+</script>
+<script id="csh-commit-v1">
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var E=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function pd(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+ /* الالتزام: أيام تمرين الأسبوع (بيبدأ السبت)، السلسلة المتتالية، الغياب، ومتوسط آخر 4 أسابيع */
+ window.cshCommit=function(cid){
+  var set={},all=readStore(STORE.logs).filter(function(x){return x.clientId===cid&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')});
+  all.forEach(function(x){set[x.date]=1});
+  var n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),ws=new Date(t0);
+  ws.setDate(t0.getDate()-(t0.getDay()+1)%7);
+  var week=[],i,d;
+  for(i=0;i<7;i++){d=new Date(ws);d.setDate(ws.getDate()+i);var k=ymd(d);week.push({k:k,done:!!set[k],today:k===ymd(t0)})}
+  var c=new Date(t0);if(!set[ymd(c)])c.setDate(c.getDate()-1);
+  var streak=0;while(set[ymd(c)]){streak++;c.setDate(c.getDate()-1)}
+  var dates=Object.keys(set).sort(),last=dates.length?dates[dates.length-1]:null,gap=last?Math.round((t0-pd(last))/864e5):null;
+  var cut=new Date(t0);cut.setDate(t0.getDate()-27);var ck=ymd(cut),n28=dates.filter(function(x){return x>=ck}).length;
+  var planned=readStore(STORE.schedule).filter(function(x){return x.clientId===cid}).length;
+  return {week:week,days:week.filter(function(x){return x.done}).length,streak:streak,last:last,gap:gap,avg:Math.round(n28/4*10)/10,planned:planned,total:dates.length};
+ };
+ function inject(){
+  var root=$('clientProfileContent'),cid=(typeof activeProfileClientId!=='undefined')?activeProfileClientId:'';
+  if(!root||!cid||root.querySelector('#cshCommit'))return;
+  var g=root.querySelector('.profile-stat-grid');if(!g)return;
+  var c=window.cshCommit(cid),st=function(l,v,s){return '<div class="profile-stat"><small>'+l+'</small><strong>'+v+'</strong><em>'+s+'</em></div>'};
+  var h='<div class="profile-panel" id="cshCommit" style="margin:12px 0"><h3>الالتزام</h3>';
+  if(!c.total){h+='<div class="profile-empty">لسه مفيش تسجيلات أداء للمتدرب ده — الالتزام هيظهر أول ما يسجّل.</div></div>'}
+  else{
+   if(c.gap>5)h+='<div class="ops-alert">⚠️ غايب من '+c.gap+' يوم — آخر تمرين '+E(c.last)+'</div>';
+   h+='<div class="profile-stat-grid" style="margin:0 0 10px">'
+    +st('أيام هذا الأسبوع',c.days+(c.planned>1?' <em>/ '+c.planned+'</em>':''),c.planned>1?'من الجدول الأسبوعي':'أيام فيها تسجيل')
+    +st('السلسلة الحالية',c.streak,c.streak===1?'يوم متتالي':'أيام متتالية')
+    +st('آخر تمرين',c.gap===0?'النهارده':c.gap+' <em>يوم</em>',E(c.last))
+    +st('متوسط آخر 4 أسابيع',c.avg,'أيام في الأسبوع')+'</div>'
+    +'<div class="profile-week">'+c.week.map(function(x,i){return '<div class="profile-week-day'+(x.done?' active':'')+'"'+(x.today?' style="outline:2px solid #f0cc87"':'')+'><b>'+E(DAYS[i])+'</b><span>'+(x.done?'✓':'—')+'</span></div>'}).join('')+'</div></div>';
+  }
+  g.insertAdjacentHTML('afterend',h);
+ }
+ var o=window.renderClientProfile;
+ if(typeof o==='function'){window.renderClientProfile=function(){var r=o.apply(this,arguments);try{inject()}catch(e){console.error(e)}return r}}
 })();
 </script>
 </body></html>
