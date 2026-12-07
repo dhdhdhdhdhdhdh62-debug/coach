@@ -136,6 +136,7 @@ main:not(.hidden){animation:fin .28s var(--ease) both}
 .coachbox{border-radius:14px;line-height:1.7}
 .cmline{border-radius:14px;font-weight:600}
 .dprog{margin:0 0 10px}.dprog:empty{display:none}
+details.more{margin:4px 0 8px}details.more>summary{font-size:13px;color:var(--mut);padding:6px 0}details.xd .mh{margin:6px 0;padding-inline-start:20px}details.xd>summary{font-size:14px}
 .tbar{display:flex;align-items:center;gap:8px;margin:0 0 8px}.tbar .cmline{flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbar .cmline:empty{display:block;visibility:hidden}.tbar .mini{flex:none;font-size:18px;padding:8px 12px;margin-inline-start:auto}.setp{display:none}.setp.on{display:block;margin:0 0 8px}.setp .autor{margin:0 0 6px}
 .dp-top{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:5px}.dp-top b{color:var(--gold2)}
 .dp-bar{height:8px;background:#16233b;border-radius:99px;overflow:hidden}
@@ -322,11 +323,12 @@ function renderProg(){
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
- el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+'</div><div id="goalBox">'+goalHtml()+'</div><div id="dayProg" class="dprog"></div>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+'</div><div id="dayProg" class="dprog"></div>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>');
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
  el.querySelectorAll('form').forEach(f=>{f.onsubmit=e=>{e.preventDefault();saveWorkout(f)};f.onclick=e=>{const b=e.target.closest('[data-a]');if(b)setsAct(f,b.dataset.a)};f.addEventListener('input',()=>grab(f));f.addEventListener('change',()=>grab(f))});
+  el.querySelectorAll('details[data-xd]').forEach(dt=>dt.addEventListener('toggle',()=>{XD[dt.dataset.xd]=dt.open}));
   el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open})}));
   {const sb=$('setBtn');if(sb)sb.onclick=()=>{SETOPEN=!SETOPEN;$('setPanel').classList.toggle('on',SETOPEN);sb.setAttribute('aria-expanded',SETOPEN?'true':'false')}}
   {const wc=$('wakeCb');if(wc)wc.onchange=()=>{try{localStorage.setItem('csh_wake',wc.checked?'1':'0')}catch(e){}wc.checked?wakeReq():wakeRel()}}
@@ -346,10 +348,12 @@ function setsForm(it){
  const rirs=['','0','1','2','3','4','5+'];
  return `<details data-ex="${esc(id)}"${d.open?' open':''}><summary>＋ سجّل أدائك</summary>
  <form data-ex="${esc(id)}" data-name="${esc(it.en||it.ar)}"><div class="sets">${rows}</div>
- <div class="sbtns"><button type="button" class="mini" data-a="add">＋ جولة</button><button type="button" class="mini" data-a="del">− جولة</button><button type="button" class="mini" data-a="copy">انسخ الجولة ١ للباقي</button>${extraBtn(it)}</div>
+ <div class="sbtns"><button type="button" class="mini" data-a="add">＋ جولة</button><button type="button" class="mini" data-a="del">− جولة</button></div>
+ <details class="more"${(d.rir||d.notes)?' open':''}><summary>⚙️ خيارات إضافية</summary>
+ <div class="sbtns"><button type="button" class="mini" data-a="copy">انسخ الجولة ١ للباقي</button>${extraBtn(it)}</div>
  <label>RIR — كام تكرار كان لسه ممكن تعملهم في آخر جولة؟</label>
  <select name="rir">${rirs.map(v=>`<option value="${v}"${(d.rir||'')===v?' selected':''}>${v===''?'مش محدد':v}</option>`).join('')}</select>
- <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(d.notes||'')}</textarea>
+ <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(d.notes||'')}</textarea></details>
  <button class="btn" type="submit">حفظ</button></form></details>`}
 function grab(f){const id=f.dataset.ex,rows=[...f.querySelectorAll('.srow')],g=(r,n)=>r.querySelector('[name='+n+']').value;
  DRAFT[id]=Object.assign(DRAFT[id]||{},{w:rows.map(r=>g(r,'w')),r:rows.map(r=>g(r,'r')),rir:f.elements.rir.value,notes:f.elements.notes.value})}
@@ -438,13 +442,23 @@ function extraBtn(it){
  if(k==='rest_pause'||k==='myo'||k==='cluster')return '<button type="button" class="mini" data-a="mini">＋ Mini-set (نفس الوزن)</button>';
  return '';
 }
+function xdInner(it){
+ const M=METH[it.method],i=(window.EXMM||{})[it.id],src=(window.MM||{})[i!=null?i:14],k=(window.EXMQ||{})[it.id],q=k&&(window.MQT||{})[k];
+ const how=M&&M.how?`<p class="tip">📖 إزاي أنفّذ ${esc(M.en)}</p><ol class="mh">${M.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${M.warn?`<p class="note">⚠️ ${esc(M.warn)}</p>`:''}`:'';
+ return (it.methodAr?`<p class="tip">${esc(it.methodAr)}</p>`:'')+how
+  +(src?`<img class="exv" src="${src}" alt="العضلة المستهدفة" loading="lazy">`:'')
+  +(q?`<div class="mqg"><figure>${q.start}<figcaption>البداية</figcaption></figure><figure>${q.end}<figcaption>النهاية</figcaption></figure></div>`:'')
+  +(it.primary?`<div class="sub">العضلة: ${esc(it.primary)}</div>`:'')
+  +(it.tip?`<p class="tip">💡 ${esc(it.tip)}</p>`:'')+(it.notes?`<p class="note">📝 ${esc(it.notes)}</p>`:'');
+}
+const XD={};
 function exCard(it,tag,gi0){
  const gi=gi0||grpInfo(it);
  const m=[it.sets&&`${esc(it.sets)} جولات`,it.reps&&`${esc(it.reps)} تكرار`,it.rest&&`راحة ${esc(it.rest)}`,it.load&&it.load!=='حسب القدرة'&&`حمل ${esc(it.load)}`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
- return `<article class="ex" data-id="${esc(it.id)}"><h3 dir="auto">${esc(it.en||it.ar)}</h3>${(it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${tag?' ['+esc(tag)+']':(it.group?' ['+esc(it.group)+']':'')}</div>${it.methodAr?`<p class="tip">${esc(it.methodAr)}</p>`:''}`:''}${howBlock(it)}<details class="how"><summary>👁 شوف العضلة والأداء</summary>${(()=>{const M=window.MM||{},i=(window.EXMM||{})[it.id],src=M[i!=null?i:14];return src?`<img class="exv" src="${src}" alt="العضلة المستهدفة" loading="lazy">`:''})()}${(()=>{const k=(window.EXMQ||{})[it.id],q=k&&(window.MQT||{})[k];return q?`<div class="mqg"><figure>${q.start}<figcaption>البداية</figcaption></figure><figure>${q.end}<figcaption>النهاية</figcaption></figure></div>`:''})()}</details>
- <div class="meta">${m}</div>${restBtn(it,gi)}${it.primary?`<div class="sub">العضلة: ${esc(it.primary)}</div>`:''}
- ${it.tip?`<p class="tip">💡 ${esc(it.tip)}</p>`:''}${it.notes?`<p class="note">📝 ${esc(it.notes)}</p>`:''}
- ${exFb(it)}<div class="last" data-ex="${esc(it.id)}"></div>
+ const inner=xdInner(it),id=esc(it.id);
+ return `<article class="ex" data-id="${id}"><h3 dir="auto">${esc(it.en||it.ar)}</h3>${(it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${tag?' ['+esc(tag)+']':(it.group?' ['+esc(it.group)+']':'')}</div>`:''}
+ <div class="meta">${m}</div>${inner?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${inner}</details>`:''}${restBtn(it,gi)}
+ ${exFb(it)}<div class="last" data-ex="${id}"></div>
  ${setsForm(it)}</article>`;
 }
 
