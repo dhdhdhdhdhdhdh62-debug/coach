@@ -136,6 +136,11 @@ main:not(.hidden){animation:fin .28s var(--ease) both}
 .coachbox{border-radius:14px;line-height:1.7}
 .cmline{border-radius:14px;font-weight:600}
 .dprog{margin:0 0 10px}.dprog:empty{display:none}
+.cpd{padding:0 14px}.cpd>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;font-size:15px;font-weight:700;color:var(--gold2)}.cpd>summary small{color:var(--mut);font-weight:400;font-size:13px}.cpd[open]{padding-bottom:12px}.cpd[open]>summary{padding-bottom:8px}
+details.dg{margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:0 10px}details.dg>summary{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;color:var(--txt)}details.dg>summary small{color:var(--mut);font-size:13px}details.dg[open]>summary{border-bottom:1px solid var(--line);margin-bottom:4px}
+.gt{display:inline-block;background:#d7ad6222;color:var(--gold2);border-radius:8px;padding:0 7px;font-size:13px;margin-inline-end:4px}
+.status:not(.pend){display:none}
+header{padding:10px 16px 4px}.hrow{padding:8px 12px;gap:10px}.hrow .logo{width:36px;height:36px}h1{font-size:17px}.clock b{font-size:15px}.hrow .hbtns{margin:0}.hrow .hbtns .mini{margin:0}
 details.more{margin:4px 0 8px}details.more>summary{font-size:13px;color:var(--mut);padding:6px 0}details.xd .mh{margin:6px 0;padding-inline-start:20px}details.xd>summary{font-size:14px}
 .tbar{display:flex;align-items:center;gap:8px;margin:0 0 8px}.tbar .cmline{flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbar .cmline:empty{display:block;visibility:hidden}.tbar .mini{flex:none;font-size:18px;padding:8px 12px;margin-inline-start:auto}.setp{display:none}.setp.on{display:block;margin:0 0 8px}.setp .autor{margin:0 0 6px}
 .dp-top{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:5px}.dp-top b{color:var(--gold2)}
@@ -229,7 +234,7 @@ if(document.readyState==='complete')ready();else addEventListener('load',ready);
 setTimeout(out,4000);el.addEventListener('click',out);
 })();</script>
 
-<header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo mono',textContent:'CS'}))"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div></div><span class="status pend" id="sync">جاري الاتصال…</span><span class="hbtns"><button type="button" class="mini hidden" id="inst">📲 ثبّت التطبيق</button><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span></header>
+<header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo mono',textContent:'CS'}))"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div><span class="hbtns"><button type="button" class="mini hidden" id="inst">📲 ثبّت</button><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span></div><span class="status pend" id="sync">جاري الاتصال…</span></header>
 <nav id="tabs" class="hidden">
 <button class="on" data-t="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>برنامجي</span></button><button data-t="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>سجلّي</span></button><button data-t="body"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M9.5 21l2.5-6 2.5 6"/></svg><span>قياساتي</span></button><button data-t="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>صوري</span></button>
 </nav>
@@ -423,12 +428,12 @@ function renderItems(items){
   if(mem.length<2){out.push(exCard(it));return}
   const mk=(mem.find(x=>x.method&&METH[x.method])||{}).method,m=mk?METH[mk]:null;
   const rest=mem[mem.length-1].rest||(mem.find(x=>x.rest)||{}).rest||'';
-  out.push(`<section class="sgrp"><div class="sgh" dir="ltr">🔗 ${esc(m?m.en:'Superset')} — Group ${esc(g)}</div><p class="sgs">اعمل التمارين دي ورا بعض من غير راحة بينهم${rest?'، وارتاح <b>'+esc(rest)+'</b> بعد آخر تمرين':''}.</p>`+mem.map((x,i)=>exCard(x,g+(i+1),{last:i===mem.length-1,rest})).join('')+'</section>');
+  out.push(`<section class="sgrp"><div class="sgh" dir="ltr">🔗 ${esc(m?m.en:'Superset')} — Group ${esc(g)}</div><p class="sgs">ورا بعض من غير راحة${rest?' • وبعد الأخير ارتاح <b>'+esc(rest)+'</b>':''}</p>`+mem.map((x,i)=>exCard(x,g+(i+1),{last:i===mem.length-1,rest})).join('')+'</section>');
  });
  return out.join('');
 }
 function restBtn(it,gi){
- if(gi){return gi.last?(gi.rest?`<button type="button" class="rest" data-rest="${esc(gi.rest)}">⏱ ابدأ الراحة بعد الجولة (${esc(gi.rest)})</button>`:''):'<div class="sgn">⬇ كمّل على التمرين اللي بعده من غير راحة</div>'}
+ if(gi){return gi.last?(gi.rest?`<button type="button" class="rest" data-rest="${esc(gi.rest)}">⏱ ابدأ الراحة بعد الجولة (${esc(gi.rest)})</button>`:''):'<div class="sgn">⬇ كمّل على اللي بعده</div>'}
  return it.rest?`<button type="button" class="rest" data-rest="${esc(it.rest)}">⏱ ابدأ الراحة (${esc(it.rest)})</button>`:'';
 }
 function howBlock(it){
@@ -455,9 +460,11 @@ const XD={};
 function exCard(it,tag,gi0){
  const gi=gi0||grpInfo(it);
  const m=[it.sets&&`${esc(it.sets)} جولات`,it.reps&&`${esc(it.reps)} تكرار`,it.rest&&`راحة ${esc(it.rest)}`,it.load&&it.load!=='حسب القدرة'&&`حمل ${esc(it.load)}`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
- const inner=xdInner(it),id=esc(it.id);
- return `<article class="ex" data-id="${id}"><h3 dir="auto">${esc(it.en||it.ar)}</h3>${(it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${tag?' ['+esc(tag)+']':(it.group?' ['+esc(it.group)+']':'')}</div>`:''}
- <div class="meta">${m}</div>${inner?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${inner}</details>`:''}${restBtn(it,gi)}
+ const rb=restBtn(it,gi),isNote=rb.startsWith('<div'),inner=xdInner(it),id=esc(it.id);
+ const body=(isNote?'':rb)+inner;
+ const mtb=tag?(it.methodNote?`<div class="mtb" dir="ltr">${esc(it.methodNote)}</div>`:''):((it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>`:'');
+ return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(it.en||it.ar)}</h3>${mtb}
+ <div class="meta">${m}</div>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${body}</details>`:''}
  ${exFb(it)}<div class="last" data-ex="${id}"></div>
  ${setsForm(it)}</article>`;
 }
@@ -566,7 +573,7 @@ function badgeList(){
 }
 function badgeCard(){
  const b=badgeList(),got=b.filter(x=>x.ok).length;
- return `<section class="cp"><h3>🏅 إنجازاتك <small style="color:var(--mut);font-weight:400"><bdi dir="ltr">${got} / ${b.length}</bdi></small></h3><div class="bdg">${b.map(x=>`<div class="${x.ok?'got':'lk'}" title="${esc(x.d)}"><b>${x.ic}</b><span>${esc(x.t)}</span><small>${x.ok?'تمّ ✓':'<bdi dir="ltr">'+x.p+' / '+x.max+'</bdi>'}</small></div>`).join('')}</div></section>`
+ return `<details class="cp cpd" data-cf="badges"${CF.badges?' open':''}><summary>🏅 إنجازاتك <small><bdi dir="ltr">${got} / ${b.length}</bdi></small></summary><div class="bdg">${b.map(x=>`<div class="${x.ok?'got':'lk'}" title="${esc(x.d)}"><b>${x.ic}</b><span>${esc(x.t)}</span><small>${x.ok?'تمّ ✓':'<bdi dir="ltr">'+x.p+' / '+x.max+'</bdi>'}</small></div>`).join('')}</div></details>`
 }
 function checkBadges(){
  const ok=badgeList().filter(b=>b.ok).map(b=>b.id),k='csh_badges_'+tid;let old=null;
@@ -609,12 +616,22 @@ function weekCard(w){
  const key=l=>String(l.exerciseId||l.exercise),pr={};
  cur.forEach(l=>{const prev=Math.max(0,...w.filter(x=>x.date<ws&&key(x)===key(l)).map(x=>Number(x.weight)||0)),wt=Number(l.weight)||0;if(prev>0&&wt>prev&&(!pr[key(l)]||wt>pr[key(l)].w))pr[key(l)]={n:l.exercise,w:wt}});
  const prs=Object.values(pr);
- return `<section class="cp"><h3>ملخص الأسبوع</h3><div class="cmgrid"><div><b>${days}</b><small>أيام تمرين</small></div><div><b>${sets}</b><small>جولة</small></div><div><b>${v>=1000?(v/1000).toFixed(1)+' طن':v+' كجم'}</b><small>حجم التدريب</small></div></div>${prs.length?`<div class="chg up">🏆 أرقام قياسية: ${prs.slice(0,3).map(p=>esc(p.n)+' '+esc(p.w)+' كجم').join('، ')}</div>`:''}</section>`
+ return `<details class="cp cpd" data-cf="week"${CF.week?' open':''}><summary>📊 ملخص الأسبوع <small><bdi dir="ltr">${days} أيام • ${sets} جولة</bdi></small></summary><div class="cmgrid"><div><b>${days}</b><small>أيام تمرين</small></div><div><b>${sets}</b><small>جولة</small></div><div><b>${v>=1000?(v/1000).toFixed(1)+' طن':v+' كجم'}</b><small>حجم التدريب</small></div></div>${prs.length?`<div class="chg up">🏆 أرقام قياسية: ${prs.slice(0,3).map(p=>esc(p.n)+' '+esc(p.w)+' كجم').join('، ')}</div>`:''}</details>`
 }
+const CF={},HD={};
+function logHtml(l){return EDIT&&EDIT.id===l.id?editForm(l):`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}${editBar(l)}</div>`}
+function histDays(w){
+ const g=[],ix={};
+ w.forEach(l=>{const d=String(l.date||'');if(!(d in ix)){ix[d]=g.length;g.push({d,a:[]})}g[ix[d]].a.push(l)});
+ return g.map((x,i)=>{
+  const open=EDIT&&x.a.some(l=>l.id===EDIT.id)?true:(x.d in HD?HD[x.d]:i===0),cn=x.a.some(l=>l.coachNote&&l.coachNote.t);
+  return `<details class="dg" data-hd="${esc(x.d)}"${open?' open':''}><summary><b>${esc(x.d)}</b><small>${x.a.length} تمرين${cn?' • 💬':''}</small></summary>${x.a.map(logHtml).join('')}</details>`}).join('')}
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=commitCard()+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?w.map(l=>EDIT&&EDIT.id===l.id?editForm(l):`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}${editBar(l)}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ $('hist').innerHTML=commitCard()+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?histDays(w):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
  const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
+ $('hist').querySelectorAll('details[data-cf]').forEach(d=>d.addEventListener('toggle',()=>{CF[d.dataset.cf]=d.open}));
+ $('hist').querySelectorAll('details[data-hd]').forEach(d=>d.addEventListener('toggle',()=>{HD[d.dataset.hd]=d.open}));
 }
 function renderBody(){
  const oldF=$('bf'),keep=oldF?[...oldF.elements].map(x=>x.value):null;
