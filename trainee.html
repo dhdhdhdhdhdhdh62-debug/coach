@@ -62,7 +62,7 @@ select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);p
 .thumbs figure{margin:0;text-align:center}.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .thumbs figcaption{font-size:11px;color:var(--mut)}
 .btn[disabled]{opacity:.45}
-</style></head>
+.mtb{margin:8px 0;padding:6px 11px;border-radius:12px;border:1px solid #d7ad6240;background:#d7ad6212;color:#f0cc87;font-size:13px;font-weight:700;text-align:left}</style></head>
 <body>
 <header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div></div><span class="status" id="sync">جاري الاتصال…</span></header>
 <nav id="tabs" class="hidden">
@@ -135,12 +135,12 @@ function renderProg(){
 }
 function exCard(it){
  const m=[it.sets&&`${esc(it.sets)} جولات`,it.reps&&`${esc(it.reps)} تكرار`,it.rest&&`راحة ${esc(it.rest)}`,it.load&&it.load!=='حسب القدرة'&&`حمل ${esc(it.load)}`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
- return `<article class="ex"><h3>${esc(it.ar)}</h3><small dir="ltr">${esc(it.en||'')}</small>${(()=>{const M=window.MM||{},i=(window.EXMM||{})[it.id],src=M[i!=null?i:14];return src?`<img class="exv" src="${src}" alt="العضلة المستهدفة" loading="lazy">`:''})()}${(()=>{const k=(window.EXMQ||{})[it.id],q=k&&(window.MQT||{})[k];return q?`<div class="mqg"><figure>${q.start}<figcaption>البداية</figcaption></figure><figure>${q.end}<figcaption>النهاية</figcaption></figure></div>`:''})()}
+ return `<article class="ex"><h3 dir="auto">${esc(it.en||it.ar)}</h3>${(it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>${it.methodAr?`<p class="tip">${esc(it.methodAr)}</p>`:''}`:''}${(()=>{const M=window.MM||{},i=(window.EXMM||{})[it.id],src=M[i!=null?i:14];return src?`<img class="exv" src="${src}" alt="العضلة المستهدفة" loading="lazy">`:''})()}${(()=>{const k=(window.EXMQ||{})[it.id],q=k&&(window.MQT||{})[k];return q?`<div class="mqg"><figure>${q.start}<figcaption>البداية</figcaption></figure><figure>${q.end}<figcaption>النهاية</figcaption></figure></div>`:''})()}
  <div class="meta">${m}</div>${it.rest?`<button type="button" class="rest" data-rest="${esc(it.rest)}">⏱ ابدأ الراحة (${esc(it.rest)})</button>`:''}${it.primary?`<div class="sub">العضلة: ${esc(it.primary)}</div>`:''}
  ${it.tip?`<p class="tip">💡 ${esc(it.tip)}</p>`:''}${it.notes?`<p class="note">📝 ${esc(it.notes)}</p>`:''}
  <div class="last" data-ex="${esc(it.id)}"></div>
  <details><summary>＋ سجّل أدائك</summary>
- <form data-ex="${esc(it.id)}" data-name="${esc(it.ar)}"><div class="row">
+ <form data-ex="${esc(it.id)}" data-name="${esc(it.en||it.ar)}"><div class="row">
  <div><label>الجولات</label><input name="sets" type="number" inputmode="numeric" min="1" max="30" value="${esc(parseInt(it.sets)||3)}" required></div>
  <div><label>التكرارات</label><input name="reps" type="number" inputmode="numeric" min="1" max="500" required></div>
  <div><label>الوزن (كجم)</label><input name="weight" type="number" inputmode="decimal" min="0" max="1000" step="0.5" required></div></div>
