@@ -577,36 +577,45 @@ input[type=checkbox],input[type=radio]{accent-color:#e2b04e}
 @media(min-width:761px){.csh-modal{align-items:center}.csh-sheet{border-radius:22px}}
 #cshPrintSheet{display:none}
 @media print{
- @page{size:A4;margin:9mm 9mm 13mm}
+ @page{size:A4;margin:0}
  body.csh-printing>*:not(#cshPrintSheet){display:none!important}
- body.csh-printing{background:#fff!important;color:#111!important}
- body.csh-printing #cshPrintSheet{display:block;direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#1a1a1a;background:#fff;line-height:1.5;padding-bottom:9mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #cshPrintSheet .ps-head{display:flex;align-items:center;gap:12px;background:#0d131d;color:#fff;border-radius:12px;padding:12px 16px;border-bottom:4px solid #d7ad62}
- #cshPrintSheet .ps-logo{width:46px;height:46px;flex:none;border-radius:12px;background:linear-gradient(135deg,#f2d59b,#9a6c2c);color:#0d131d;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;direction:ltr}
- #cshPrintSheet .ps-bt b{display:block;font-size:17px;letter-spacing:.12em;direction:ltr;text-align:right}
- #cshPrintSheet .ps-bt small{color:#d7ad62;font-size:11px}
- #cshPrintSheet .ps-title{margin-inline-start:auto;font-size:18px;font-weight:800;color:#f0cc87;max-width:55%;text-align:left}
+ html.csh-printing,body.csh-printing{background:#e7d8c3!important;color:#3b2411!important}
+ body.csh-printing #cshPrintSheet{display:block;direction:rtl;font-family:Cairo,Tahoma,Arial,sans-serif;color:#3b2411;background:transparent;line-height:1.5;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #cshPrintSheet .ps-bg{position:fixed;inset:0;background:#e7d8c3;z-index:-1}
+ #cshPrintSheet .ps-page{display:table;width:100%;table-layout:fixed;position:relative;z-index:1}
+ #cshPrintSheet .ps-th{display:table-header-group}#cshPrintSheet .ps-tf{display:table-footer-group}#cshPrintSheet .ps-tb{display:table-row-group}
+ #cshPrintSheet .ps-tr{display:table-row}#cshPrintSheet .ps-tc{display:table-cell;padding:0 9mm}
+ #cshPrintSheet .ps-sp{display:block;height:9mm}#cshPrintSheet .ps-sp2{display:block;height:15mm}
+ #cshPrintSheet .ps-wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:150mm;text-align:center;opacity:.26;z-index:3;mix-blend-mode:multiply;pointer-events:none}
+ #cshPrintSheet .ps-wm img{display:block;width:100%;height:auto}
+ #cshPrintSheet .ps-wm b{display:block;margin-top:2mm;font-size:26px;letter-spacing:.34em;direction:ltr;color:#593e23;font-weight:900}
+ #cshPrintSheet .ps-head,#cshPrintSheet .ps-info,#cshPrintSheet .ps-notes,#cshPrintSheet .ps-day,#cshPrintSheet .ps-legend{position:relative;z-index:1}
+ #cshPrintSheet .ps-head{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#593e23,#46301a);color:#f3e6d0;border-radius:14px;padding:10px 16px;border-bottom:4px solid #f2a45c}
+ #cshPrintSheet .ps-logo{width:54px;height:42px;flex:none;object-fit:contain}
+ #cshPrintSheet .ps-bt b{display:block;font-size:17px;letter-spacing:.12em;direction:ltr;text-align:right;color:#f3e6d0}
+ #cshPrintSheet .ps-bt small{color:#ddb55e;font-size:11px}
+ #cshPrintSheet .ps-title{margin-inline-start:auto;font-size:18px;font-weight:800;color:#f6c58c;max-width:55%;text-align:left}
  #cshPrintSheet .ps-info{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
- #cshPrintSheet .ps-info div{flex:1 1 110px;border:1px solid #e2d6b8;background:#fbf7ec;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}
- #cshPrintSheet .ps-info span{display:block;color:#8a6420;font-size:10.5px;font-weight:700}
- #cshPrintSheet .ps-notes{margin-top:8px;padding:8px 12px;border:1px solid #e2d6b8;border-right:5px solid #c9a050;border-radius:8px;background:#fffdf7;font-size:12.5px}
+ #cshPrintSheet .ps-info div{flex:1 1 110px;border:1px solid #cbb294;background:rgba(234,217,193,.82);border-radius:10px;padding:5px 10px;font-size:12.5px;font-weight:700;color:#3b2411}
+ #cshPrintSheet .ps-info span{display:block;color:#a8641d;font-size:10.5px;font-weight:700}
+ #cshPrintSheet .ps-notes{margin-top:8px;padding:8px 12px;border:1px solid #cbb294;border-right:5px solid #f2a45c;border-radius:10px;background:rgba(240,228,208,.78);font-size:12.5px}
  #cshPrintSheet .ps-day{break-inside:avoid;margin-top:13px}
- #cshPrintSheet .ps-dh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f0e3c2;border-right:5px solid #c9a050;border-radius:6px;padding:6px 10px;font-weight:800;font-size:14px;margin-bottom:5px}
- #cshPrintSheet .ps-dh small{font-weight:500;color:#5b4a22;font-size:11.5px}
+ #cshPrintSheet .ps-dh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f2a45c;border-right:6px solid #593e23;border-radius:8px;padding:6px 12px;font-weight:800;font-size:14px;margin-bottom:5px;color:#3b2411}
+ #cshPrintSheet .ps-dh small{font-weight:600;color:#5a381e;font-size:11.5px}
  #cshPrintSheet table{border-collapse:collapse;width:100%}
- #cshPrintSheet th{background:#0d131d;color:#f0cc87;font-size:11px;padding:5px 4px;border:1px solid #0d131d;text-align:center}
- #cshPrintSheet td{border:1px solid #d9d2bd;padding:3px 6px;font-size:12px;text-align:center;vertical-align:middle}
+ #cshPrintSheet th{background:#593e23;color:#f3dcb8;font-size:11px;padding:5px 4px;border:1px solid #593e23;text-align:center}
+ #cshPrintSheet td{border:1px solid #c4a982;padding:3px 6px;font-size:12px;text-align:center;vertical-align:middle;background:rgba(236,221,198,.62)}
  #cshPrintSheet td.ex{text-align:right}
  #cshPrintSheet tr{break-inside:avoid}
- #cshPrintSheet tbody tr:nth-child(even){background:#faf7ef}
- #cshPrintSheet td.n{width:34px;font-weight:800;color:#8a6420}
+ #cshPrintSheet tbody tr:nth-child(even) td{background:rgba(250,242,228,.55)}
+ #cshPrintSheet td.n{width:34px;font-weight:800;color:#b8671f}
  #cshPrintSheet td.w{width:72px}
- #cshPrintSheet .ex b{display:block;font-size:12.5px;unicode-bidi:plaintext}
- #cshPrintSheet .ex small{display:block;color:#6b6b6b;font-size:10.5px}
- #cshPrintSheet .ex em{display:block;color:#7a5a14;font-size:10.5px;font-style:normal}
- #cshPrintSheet .ss{display:inline-block;background:#d7ad62;color:#0d131d;border-radius:4px;font-size:9.5px;font-weight:800;padding:0 5px;margin-inline-start:3px}
- #cshPrintSheet .ps-legend{margin-top:12px;font-size:10.5px;color:#555;border-top:1px dashed #cdbf98;padding-top:6px}
- #cshPrintSheet .ps-foot{position:fixed;bottom:0;left:0;right:0;text-align:center;color:#8a6420;font-size:10px;letter-spacing:.08em;border-top:1px solid #e2d6b8;padding-top:3px;background:#fff}
+ #cshPrintSheet .ex b{display:block;font-size:12.5px;unicode-bidi:plaintext;color:#2e1d0f}
+ #cshPrintSheet .ex small{display:block;color:#6e5538;font-size:10.5px}
+ #cshPrintSheet .ex em{display:block;color:#a8641d;font-size:10.5px;font-style:normal}
+ #cshPrintSheet .ss{display:inline-block;background:#f2a45c;color:#3b2411;border-radius:4px;font-size:9.5px;font-weight:800;padding:0 5px;margin-inline-start:3px}
+ #cshPrintSheet .ps-legend{margin-top:12px;font-size:10.5px;color:#54391d;border-top:1px dashed #b89a6b;padding-top:6px}
+ #cshPrintSheet .ps-foot{position:fixed;bottom:0;left:9mm;right:9mm;margin-bottom:5mm;text-align:center;color:#7a5428;font-size:10px;letter-spacing:.08em;border-top:1px solid #cbb294;padding-top:3px;background:#e7d8c3;z-index:2}
 }
 </style>
 <link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Coach Shshtawi"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style id="a11y-v8">
@@ -3597,19 +3606,20 @@ function printHtml(p){
   var mm=mins(li);
   return '<section class="ps-day"><div class="ps-dh"><span>'+E(d.name)+(d.focus?' — '+E(d.focus):'')+'</span><small>'+li.length+' تمارين'+(mm?' • ≈ '+mm+' دقيقة':'')+'</small></div>'
    +'<table><thead><tr><th>#</th><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الراحة</th><th>Tempo</th><th>RIR</th><th>الوزن (كجم)</th></tr></thead><tbody>'+rows+'</tbody></table></section>'}).join('');
- return '<div class="ps-head"><div class="ps-logo">CS</div><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(coach!=='Coach Shshtawi'?E(coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+E(p.name||'برنامج تدريبي')+'</div></div>'
+ return '<div class="ps-bg"></div><div class="ps-wm"><img src="logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb"><div class="ps-tr"><div class="ps-tc"><div class="ps-head"><img class="ps-logo" src="logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(coach!=='Coach Shshtawi'?E(coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+E(p.name||'برنامج تدريبي')+'</div></div>'
   +'<div class="ps-info">'+info+'</div>'
   +(p.notes&&String(p.notes).trim()?'<div class="ps-notes"><b>ملاحظات المدرب:</b> '+E(String(p.notes).trim()).replace(/\n/g,'<br>')+'</div>':'')
   +secs
   +'<div class="ps-legend"><b>Tempo:</b> النزول - توقف أسفل - الصعود - توقف أعلى (بالثواني) • <b>RIR:</b> عدد التكرارات اللي تفضل قبل الفشل'+(anySS?' • <b>نفس الحرف (A/B/C):</b> سوبر-ست، نفّذ التمرينين بالتبادل وارتاح بعد الزوج':'')+'</div>'
+  +'</div></div></div></div>'
   +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger</div>';
 }
 function printProgramSheet(p){
  if(!p||!p.items||!p.items.length){say('أضف تمارين قبل الطباعة');return}
  var d=$('cshPrintSheet');if(!d){d=document.createElement('div');d.id='cshPrintSheet';document.body.appendChild(d)}
- d.innerHTML=printHtml(p);document.body.classList.add('csh-printing');
+ d.innerHTML=printHtml(p);document.body.classList.add('csh-printing');document.documentElement.classList.add('csh-printing');
  var t=document.title;document.title='COACH SHSHTAWI - '+(p.name||'برنامج');
- var done=function(){document.body.classList.remove('csh-printing');document.title=t;window.removeEventListener('afterprint',done)};
+ var done=function(){document.body.classList.remove('csh-printing');document.documentElement.classList.remove('csh-printing');document.title=t;window.removeEventListener('afterprint',done)};
  window.addEventListener('afterprint',done);setTimeout(done,120000);
  setTimeout(function(){window.print()},80);
 }
