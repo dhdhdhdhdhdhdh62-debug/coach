@@ -662,6 +662,23 @@ async function rotate(cid){
   await createLink(cid);
   if(prog){await updateDoc(doc(S.db,'trainees',S.links[cid].tid),{program:prog,updatedAt:Date.now()});S.links[cid].program=prog.name||'';jset(LINK_KEY,S.links)}
 }
+async function restore(){
+  const {collection,getDocs}=S.api;
+  const snap=await getDocs(collection(S.db,'trainees'));
+  const cl=jget('csh_clients_v1',[]),pr=jget('coachShshtawyPrograms',[]);let nc=0,np=0;
+  snap.forEach(d=>{const x=d.data();if(!x||!x.clientId)return;
+    if(!cl.some(c=>c.id===x.clientId)){cl.unshift({id:x.clientId,name:x.name||'متدرب',age:'',height:'',weight:'',notes:'استُرجع من Firebase',updated:new Date().toISOString()});nc++}
+    const p=x.program;
+    if(p&&Array.isArray(p.items)&&p.items.length&&!pr.some(q=>q.clientId===x.clientId&&q.name===p.name)){
+      pr.unshift({id:Date.now()+np,name:p.name||'برنامج',goal:p.goal||'',level:'',notes:p.notes||'',muscles:[],
+        days:(Array.isArray(p.days)?p.days:[]).map(n=>({name:typeof n==='string'?n:((n&&n.name)||'يوم'),focus:''})),
+        items:p.items.map(it=>({id:it.id,sets:it.sets,reps:it.reps,rest:it.rest,load:it.load,notes:it.notes||'',day:Number(it.day)||0})),
+        clientId:x.clientId,created:new Date().toLocaleDateString('ar-EG'),updated:new Date().toISOString()});np++}});
+  jset('csh_clients_v1',cl);jset('coachShshtawyPrograms',pr);
+  await syncLinks();
+  let nl=0;for(const c of cl){if(S.links[c.id])nl+=await pull(c.id)}
+  return {nc,np,nl};
+}
 function sheet(){let s=$('onlineSheet');if(!s){s=document.createElement('div');s.id='onlineSheet';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');document.body.appendChild(s)}return s}
 function close(){const s=$('onlineSheet');if(s)s.remove()}
 async function act(fn,okMsg){S.busy=true;render();try{const r=await fn();S.msg=okMsg?okMsg(r):''}catch(e){console.error(e);S.msg='حصل خطأ: '+(e&&e.code?e.code:(e&&e.message)||e)}S.busy=false;render()}
@@ -674,6 +691,7 @@ function render(){
   else{
     const cl=clients(),pr=programs();
     h+=`<p class="ol-s">${esc(S.user.email||'')} <button class="ol-l" data-a="logout">خروج</button></p>`;
+    h+=`<div class="ol-c"><b>استرجاع البيانات</b><div class="ol-s">لو بيانات التطبيق اتمسحت: بيرجّع المتدربين وبرامجهم وسجلاتهم وصورهم من Firebase.</div><button class="ol-b" data-a="restore" ${S.busy?'disabled':''}>استرجاع بياناتي من Firebase</button></div>`;
     if(!cl.length)h+='<p>مفيش متدربين. أضف متدرب من صفحة المتدربين الأول.</p>';
     cl.forEach(x=>{const l=S.links[x.id];h+=`<div class="ol-c"><b>${esc(x.name)}</b>`;
       if(!l)h+=`<button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء رابط للمتدرب</button>`;
@@ -695,6 +713,7 @@ document.addEventListener('click',async e=>{
   if(a==='send')return act(()=>sendProgram(cid,$('olp_'+cid).value),()=>'تم إرسال البرنامج — هيظهر عند المتدرب فورًا');
   if(a==='pull')return act(()=>pull(cid),n=>n?`اتضاف ${n} سجل جديد لملف المتدرب`:'مفيش سجلات جديدة');
   if(a==='rotate'){if(!confirm('هيتلغي الرابط القديم لهذا المتدرب وهيتعمل رابط جديد. سجلاته وصوره هتتسحب عندك الأول وبرنامجه هيتنقل للرابط الجديد. متأكد؟'))return;return act(()=>rotate(cid),()=>'تم إلغاء الرابط القديم وعمل رابط جديد — ابعته للمتدرب (إرسال الرابط واتساب)')}
+  if(a==='restore'){await act(restore,r=>`اتسترجع ${r.nc} متدرب و${r.np} برنامج و${r.nl} سجل/صورة — التطبيق هيتحدث دلوقتي`);if(/اتسترجع/.test(S.msg))setTimeout(()=>location.reload(),2500);return}
   if(a==='copy'){try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}}
   if(a==='wa'){const c=clients().find(x=>x.id===cid),u=linkFor(cid);const t=`*Coach Shshtawi* 🏋️\nأهلًا ${c?c.name:''} 👋\nده رابط صفحتك الخاصة: ${u}\nافتحه وسجّل تمارينك وقياساتك أول بأول، وبرنامجك هيظهر لك فيه.`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
 });
