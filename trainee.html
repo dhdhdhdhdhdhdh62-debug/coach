@@ -164,6 +164,21 @@ html[data-theme=light] .sk{background:linear-gradient(100deg,#e8edf6 30%,#f6f8fc
 html[data-theme=light] .ex>details[data-ex][open]>summary{background:#eaf0fa}
 html[data-theme=light] .meta span{background:var(--panel2)}
 html[data-theme=light] .mtb{background:#fff4dc;color:#7a5200;border-color:#e0b24d}
+
+.goal{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 10px}
+.goal .dp-bar{height:10px}.goal-n{font-size:12.5px;color:var(--mut);margin-top:6px}
+.bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.bdg>div{text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.bdg b{display:block;font-size:26px;line-height:1.2}.bdg span{display:block;font-size:12.5px;font-weight:700}.bdg small{font-size:11px;color:var(--mut)}
+.bdg .lk{opacity:.5;filter:grayscale(1)}.bdg .got{border-color:var(--gold);background:#e2b04e14}
+.rate-ov{position:fixed;inset:0;background:#000b;z-index:99998;display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:fin .25s var(--ease)}
+.rate-box{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--gold);border-radius:20px;padding:16px}
+.rate-box h3{margin:0;color:var(--gold2)}.rate-q{margin:12px 0 6px;font-size:14px;color:var(--mut)}
+.rate-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.rate-row button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:8px 0;font-size:22px;line-height:1.2}
+.rate-row button small{display:block;font-size:11px;color:var(--mut)}
+.rate-row button.on{border-color:var(--gold);background:#e2b04e26}
+.rate-bt{display:flex;gap:8px;margin-top:14px}.rate-bt .btn{margin:0}.rate-bt .btn.g{background:var(--panel2);color:var(--txt);border:1px solid var(--line);box-shadow:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -200,6 +215,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;showInst()})
 addEventListener('appinstalled',()=>$('inst').classList.add('hidden'));
 $('inst').onclick=async()=>{if(DIP){DIP.prompt();try{await DIP.userChoice}catch(e){}DIP=null;$('inst').classList.add('hidden')}else toast('من Safari: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»')};
 showInst();
+let lastLogId='';
 const autoRest=()=>{try{return localStorage.getItem('csh_autorest')!=='0'}catch(e){return true}};
 
 let tid=(location.hash||'').slice(1).trim();
@@ -240,7 +256,7 @@ function renderAll(){
  $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
- {const k=JSON.stringify([T.program,T.feedback]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();updBadges();
+ {const k=JSON.stringify([T.program,T.feedback,T.goal]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();updBadges();
 }
 function renderProg(){
  const p=T&&T.program,el=$('prog');
@@ -248,7 +264,7 @@ function renderProg(){
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
- el.innerHTML='<div id="cmLine" class="cmline"></div><div id="dayProg" class="dprog"></div><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي بعد حفظ كل تمرين</label>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML='<div id="cmLine" class="cmline"></div><div id="goalBox">'+goalHtml()+'</div><div id="dayProg" class="dprog"></div><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي بعد حفظ كل تمرين</label>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?items.map(exCard).join(''):'<div class="empty">مفيش تمارين في اليوم ده.</div>');
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
@@ -377,8 +393,10 @@ function saveWorkout(f){
  const fd=new FormData(f),exId=Number(f.dataset.ex)||0,exName=String(f.dataset.name).slice(0,120);
  const prev=LOGS.filter(l=>l.kind==='workout'&&(exId?Number(l.exerciseId)===exId:l.exercise===exName)).map(l=>Number(l.weight)).filter(v=>Number.isFinite(v)&&v>0);
  const isPR=prev.length>0&&top.weight>Math.max(...prev);
- window.__save({kind:'workout',date:today(),exerciseId:exId,exercise:exName,sets:perSet.length,reps:top.reps,weight:top.weight,perSet,rir:String(fd.get('rir')||'').slice(0,10),notes:String(fd.get('notes')||'').slice(0,400)});
+ const _sv=window.__save({kind:'workout',date:today(),exerciseId:exId,exercise:exName,sets:perSet.length,reps:top.reps,weight:top.weight,perSet,rir:String(fd.get('rir')||'').slice(0,10),notes:String(fd.get('notes')||'').slice(0,400)});
  try{navigator.vibrate&&navigator.vibrate(isPR?[60,40,60]:30)}catch(e){}
+ Promise.resolve(_sv).then(r=>{if(r&&r.id)lastLogId=r.id}).catch(()=>{});
+ if(allDayDone(exId))setTimeout(askRating,1400);
  if(autoRest()){const it=((T&&T.program&&T.program.items)||[]).find(x=>String(x.id)===String(exId));if(it&&it.rest){rtStop();rtBox();rtEnd=Date.now()+restSecs(it.rest)*1000;rtTick();rtInt=setInterval(rtTick,250)}}
  toast(isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':'اتسجل ✓');
  delete DRAFT[f.dataset.ex];renderProg();
@@ -393,10 +411,76 @@ function updateLast(){
  markDone();
 }
 function markDone(){
+ {const gb=$('goalBox');if(gb)gb.innerHTML=goalHtml()}
+ try{checkBadges()}catch(e){console.error(e)}
  const el=$('prog');if(!el)return;const td=today();let done=0,tot=0;
  el.querySelectorAll('article.ex[data-id]').forEach(a=>{tot++;const ok=LOGS.some(l=>l.kind==='workout'&&l.date===td&&String(l.exerciseId)===a.dataset.id);a.classList.toggle('done',ok);if(ok)done++});
  const bar=$('dayProg');if(!bar)return;
  bar.innerHTML=tot?`<div class="dp-top"><span>اتسجّل النهارده</span><b><bdi dir="ltr">${done} / ${tot}</bdi></b></div><div class="dp-bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>`+(done===tot?'<div class="dp-ok">🎉 خلصت تمارين اليوم — برافو!</div>':''):'';
+}
+
+// ===== شريط الهدف =====
+function goalParts(){
+ const g=T&&T.goal;if(!g||!(Number(g.target)>0))return null;
+ const bw=LOGS.filter(l=>l.kind==='body'&&Number(l.weight)>0).sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.createdAt||0)-(b.createdAt||0));
+ const start=Number(g.start)||(bw.length?Number(bw[0].weight):0),cur=bw.length?Number(bw[bw.length-1].weight):start,tgt=Number(g.target);
+ if(!(start>0))return null;
+ const total=start-tgt,pct=total===0?100:Math.max(0,Math.min(100,Math.round((start-cur)/total*100)));
+ return {start,cur,tgt,pct,left:Math.round(Math.abs(cur-tgt)*10)/10,reached:total>0?cur<=tgt:total<0?cur>=tgt:true}
+}
+function goalHtml(){
+ const g=goalParts();if(!g)return '';
+ return `<section class="goal"><div class="dp-top"><span>🎯 هدفك: ${esc(g.start)} ← ${esc(g.tgt)} كجم</span><b><bdi dir="ltr">${g.pct}%</bdi></b></div><div class="dp-bar"><i style="width:${g.pct}%"></i></div><div class="goal-n">${g.reached?'🎉 وصلت لهدفك! كلّم الكابتن عن الهدف الجاي':'وزنك دلوقتي '+esc(g.cur)+' كجم • باقي '+esc(g.left)+' كجم'}</div></section>`
+}
+
+// ===== الشارات والإنجازات =====
+function badgeList(){
+ const w=LOGS.filter(l=>l.kind==='workout'),n=new Set(w.map(l=>l.date)).size;
+ const g={},dv={};let pr=false;
+ w.forEach(l=>{const k=String(l.exerciseId||l.exercise),wt=Number(l.weight)||0;if(wt>0)(g[k]=g[k]||{})[l.date]=Math.max((g[k][l.date]||0),wt);
+  const v=Array.isArray(l.perSet)&&l.perSet.length?l.perSet.reduce((a,x)=>a+x.weight*x.reps,0):(Number(l.sets)||0)*(Number(l.reps)||0)*wt;dv[l.date]=(dv[l.date]||0)+v});
+ Object.values(g).forEach(m=>{let mx=0;Object.keys(m).sort().forEach(d=>{if(mx>0&&m[d]>mx)pr=true;mx=Math.max(mx,m[d])})});
+ const mv=Math.round(Math.max(0,...Object.values(dv))),st=n?commitStats().streak:0;
+ const B=(id,ic,t,d,have,max)=>({id,ic,t,d,ok:have>=max,p:Math.min(have,max),max});
+ return [B('first','🌱','أول خطوة','سجّلت أول حصة',n,1),B('s10','💪','10 حصص','عشر أيام تمرين',n,10),B('s25','🔥','25 حصة','خمسة وعشرين يوم تمرين',n,25),B('s50','🏆','50 حصة','نص مية يوم تمرين',n,50),
+  B('str3','⚡','3 أيام ورا بعض','التزام متتالي',st,3),B('pr','🚀','رقم قياسي','كسرت رقمك السابق',pr?1:0,1),B('ton','🏋️','طن في يوم','١٠٠٠ كجم حجم تدريب في يوم',mv,1000)]
+}
+function badgeCard(){
+ const b=badgeList(),got=b.filter(x=>x.ok).length;
+ return `<section class="cp"><h3>🏅 إنجازاتك <small style="color:var(--mut);font-weight:400"><bdi dir="ltr">${got} / ${b.length}</bdi></small></h3><div class="bdg">${b.map(x=>`<div class="${x.ok?'got':'lk'}" title="${esc(x.d)}"><b>${x.ic}</b><span>${esc(x.t)}</span><small>${x.ok?'تمّ ✓':'<bdi dir="ltr">'+x.p+' / '+x.max+'</bdi>'}</small></div>`).join('')}</div></section>`
+}
+function checkBadges(){
+ const ok=badgeList().filter(b=>b.ok).map(b=>b.id),k='csh_badges_'+tid;let old=null;
+ try{old=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
+ if(!Array.isArray(old)){try{localStorage.setItem(k,JSON.stringify(LOGS.length?ok:[]))}catch(e){}return}
+ const nw=ok.filter(i=>!old.includes(i));
+ if(nw.length){try{localStorage.setItem(k,JSON.stringify(ok))}catch(e){}const b=badgeList().find(x=>x.id===nw[0]);if(b&&document.visibilityState==='visible')toast('🏅 إنجاز جديد: '+b.t)}
+}
+
+// ===== تقييم الحصة =====
+function allDayDone(exId){
+ const p=T&&T.program;if(!p||!Array.isArray(p.items))return false;
+ const its=p.items.filter(it=>(Number(it.day)||0)===day);if(!its.length)return false;
+ const have=new Set(LOGS.filter(l=>l.kind==='workout'&&l.date===today()).map(l=>String(l.exerciseId)));have.add(String(exId));
+ return its.every(it=>have.has(String(it.id)))
+}
+const ratedK=()=>'csh_rated_'+today()+'_'+tid;
+function askRating(){
+ try{if(localStorage.getItem(ratedK()))return}catch(e){}
+ const old=$('rate');if(old)old.remove();
+ const row=(q,em)=>`<div class="rate-row" data-q="${q}">${em.map((e,i)=>`<button type="button" data-v="${i+1}">${e}<small>${i+1}</small></button>`).join('')}</div>`;
+ const b=document.createElement('div');b.id='rate';b.className='rate-ov';
+ b.innerHTML=`<div class="rate-box" role="dialog" aria-modal="true"><h3>خلصت تمارين النهارده 🎉</h3><p class="sub">قيّم حصتك عشان الكابتن يضبط الحمل عليك</p><div class="rate-q">مستوى التعب</div>${row('effort',['😌','🙂','😐','😓','🥵'])}<div class="rate-q">نومك إمبارح</div>${row('sleep',['😵','🥱','😐','🙂','😊'])}<div class="rate-bt"><button type="button" class="btn" id="rateOk">إرسال للكابتن</button><button type="button" class="btn g" id="rateNo">مش دلوقتي</button></div></div>`;
+ document.body.appendChild(b);
+ const val={};
+ b.addEventListener('click',e=>{const x=e.target.closest('.rate-row button');if(x){const r=x.parentElement;r.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));val[r.dataset.q]=x.dataset.v}});
+ $('rateNo').onclick=()=>b.remove();
+ $('rateOk').onclick=()=>{
+  if(!val.effort&&!val.sleep){toast('اختار تقييم واحد على الأقل');return}
+  const t='⭐ تقييم الحصة'+(val.effort?' — التعب '+val.effort+'/5':'')+(val.sleep?' • النوم '+val.sleep+'/5':'');
+  if(window.__reply)window.__reply({kind:lastLogId?'log':'general',ref:lastLogId||'general',text:t});
+  try{localStorage.setItem(ratedK(),'1')}catch(e){}
+  b.remove();toast('اتبعت للكابتن ✓')}
 }
 function weekCard(w){
  const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const ws=ymd(t0);
@@ -410,13 +494,13 @@ function weekCard(w){
 }
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=commitCard()+weekCard(w)+strengthChart(w)+(w.length?w.map(l=>EDIT&&EDIT.id===l.id?editForm(l):`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}${editBar(l)}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ $('hist').innerHTML=commitCard()+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?w.map(l=>EDIT&&EDIT.id===l.id?editForm(l):`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}${editBar(l)}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
  const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
 }
 function renderBody(){
  const oldF=$('bf'),keep=oldF?[...oldF.elements].map(x=>x.value):null;
  const b=LOGS.filter(l=>l.kind==='body');
- $('body').innerHTML=`<form id="bf" class="ex"><h3>سجّل قياساتك</h3><div class="row">
+ $('body').innerHTML=goalHtml()+`<form id="bf" class="ex"><h3>سجّل قياساتك</h3><div class="row">
  <div><label>الوزن (كجم)</label><input name="weight" type="number" inputmode="decimal" step="0.1" min="20" max="400"></div>
  <div><label>الوسط (سم)</label><input name="waist" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
  <div><label>الصدر (سم)</label><input name="chest" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
