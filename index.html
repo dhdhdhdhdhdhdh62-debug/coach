@@ -561,19 +561,36 @@ input[type=checkbox],input[type=radio]{accent-color:#e2b04e}
 @media(min-width:761px){.csh-modal{align-items:center}.csh-sheet{border-radius:22px}}
 #cshPrintSheet{display:none}
 @media print{
+ @page{size:A4;margin:9mm 9mm 13mm}
  body.csh-printing>*:not(#cshPrintSheet){display:none!important}
  body.csh-printing{background:#fff!important;color:#111!important}
- body.csh-printing #cshPrintSheet{display:block;direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#111;background:#fff;padding:14px;line-height:1.6}
- #cshPrintSheet .ps-brand{font-weight:900;letter-spacing:.14em;color:#8a6420;font-size:13px}
- #cshPrintSheet h1{font-size:24px;margin:4px 0 6px;border-bottom:2px solid #333;padding-bottom:8px}
- #cshPrintSheet .ps-meta{font-size:13px;color:#333;margin-bottom:12px}
+ body.csh-printing #cshPrintSheet{display:block;direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#1a1a1a;background:#fff;line-height:1.5;padding-bottom:9mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #cshPrintSheet .ps-head{display:flex;align-items:center;gap:12px;background:#0d131d;color:#fff;border-radius:12px;padding:12px 16px;border-bottom:4px solid #d7ad62}
+ #cshPrintSheet .ps-logo{width:46px;height:46px;flex:none;border-radius:12px;background:linear-gradient(135deg,#f2d59b,#9a6c2c);color:#0d131d;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;direction:ltr}
+ #cshPrintSheet .ps-bt b{display:block;font-size:17px;letter-spacing:.12em;direction:ltr;text-align:right}
+ #cshPrintSheet .ps-bt small{color:#d7ad62;font-size:11px}
+ #cshPrintSheet .ps-title{margin-inline-start:auto;font-size:18px;font-weight:800;color:#f0cc87;max-width:55%;text-align:left}
+ #cshPrintSheet .ps-info{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+ #cshPrintSheet .ps-info div{flex:1 1 110px;border:1px solid #e2d6b8;background:#fbf7ec;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700}
+ #cshPrintSheet .ps-info span{display:block;color:#8a6420;font-size:10.5px;font-weight:700}
+ #cshPrintSheet .ps-notes{margin-top:8px;padding:8px 12px;border:1px solid #e2d6b8;border-right:5px solid #c9a050;border-radius:8px;background:#fffdf7;font-size:12.5px}
+ #cshPrintSheet .ps-day{break-inside:avoid;margin-top:13px}
+ #cshPrintSheet .ps-dh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f0e3c2;border-right:5px solid #c9a050;border-radius:6px;padding:6px 10px;font-weight:800;font-size:14px;margin-bottom:5px}
+ #cshPrintSheet .ps-dh small{font-weight:500;color:#5b4a22;font-size:11.5px}
  #cshPrintSheet table{border-collapse:collapse;width:100%}
- #cshPrintSheet th,#cshPrintSheet td{border:1px solid #999;padding:7px 8px;text-align:right;font-size:12.5px;vertical-align:top}
- #cshPrintSheet th{background:#eee}
+ #cshPrintSheet th{background:#0d131d;color:#f0cc87;font-size:11px;padding:5px 4px;border:1px solid #0d131d;text-align:center}
+ #cshPrintSheet td{border:1px solid #d9d2bd;padding:3px 6px;font-size:12px;text-align:center;vertical-align:middle}
+ #cshPrintSheet td.ex{text-align:right}
  #cshPrintSheet tr{break-inside:avoid}
- #cshPrintSheet small{color:#555}
- #cshPrintSheet .ps-notes{margin-top:14px;padding:10px;border:1px solid #bbb;border-radius:6px;font-size:13px}
- #cshPrintSheet .ps-foot{margin-top:18px;text-align:center;color:#777;font-size:11px;letter-spacing:.1em}
+ #cshPrintSheet tbody tr:nth-child(even){background:#faf7ef}
+ #cshPrintSheet td.n{width:34px;font-weight:800;color:#8a6420}
+ #cshPrintSheet td.w{width:72px}
+ #cshPrintSheet .ex b{display:block;font-size:12.5px;unicode-bidi:plaintext}
+ #cshPrintSheet .ex small{display:block;color:#6b6b6b;font-size:10.5px}
+ #cshPrintSheet .ex em{display:block;color:#7a5a14;font-size:10.5px;font-style:normal}
+ #cshPrintSheet .ss{display:inline-block;background:#d7ad62;color:#0d131d;border-radius:4px;font-size:9.5px;font-weight:800;padding:0 5px;margin-inline-start:3px}
+ #cshPrintSheet .ps-legend{margin-top:12px;font-size:10.5px;color:#555;border-top:1px dashed #cdbf98;padding-top:6px}
+ #cshPrintSheet .ps-foot{position:fixed;bottom:0;left:0;right:0;text-align:center;color:#8a6420;font-size:10px;letter-spacing:.08em;border-top:1px solid #e2d6b8;padding-top:3px;background:#fff}
 }
 </style>
 <link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Coach Shshtawi"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style id="a11y-v8">
@@ -3144,12 +3161,7 @@ function wrap(){
   return r};
  const _rb=window.resetBuilder;
  if(typeof _rb==='function')window.resetBuilder=function(){const n=PB.items().length;const r=_rb.apply(this,arguments);if(PB.items().length===0&&n>0)PB.reset();PB.render();return r};
- window.printProgram=function(){
-  PB.ensure();const items=PB.items();if(!items.length){say('أضف تمارين قبل الطباعة');return}
-  const name=esc($('programName')?.value||'برنامج تدريبي'),tbl=d=>{const li=items.filter(x=>x.day===d);if(!li.length)return '';
-   return `<h2>${esc(PB.days[d].name)}${PB.days[d].focus?' — '+esc(PB.days[d].focus):''} <small>(${li.length} تمارين • ≈ ${PB.minutes(li)} د)</small></h2><table><tr><th>#</th><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الراحة</th><th>Tempo</th><th>RIR</th><th>RPE</th><th>الحمل</th><th>ملاحظات</th></tr>${li.map((x,i)=>{const r=rec(x.id);return `<tr><td>${i+1}${x.superset?' <b>'+esc(x.superset)+'</b>':''}</td><td>${esc(r?r.name_en:'—')}${cshMethodText(x)?'<br><small>⚡ '+esc(cshMethodText(x))+'</small>':''}</td><td>${esc(x.sets)}</td><td>${esc(x.reps)}</td><td>${esc(x.rest)}</td><td dir="ltr">${esc(x.tempo||'')}</td><td>${esc(x.rirTarget??'')}</td><td>${esc(x.rpeTarget??'')}</td><td>${esc(x.load)}</td><td>${esc(x.notes)}</td></tr>`}).join('')}</table>`};
-  const content=`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>${name}</title><style>body{font-family:Tahoma,Arial;padding:25px;line-height:1.7}h1{border-bottom:2px solid #333;padding-bottom:10px}h2{margin-top:22px}table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border:1px solid #aaa;padding:6px;text-align:right;font-size:13px}th{background:#eee}@media print{h2{break-after:avoid}table{break-inside:avoid}}</style><h1>COACH SHSHTAWI — ${name}</h1><p>الهدف: ${esc($('programGoal')?.value||'')} | المستوى: ${esc($('programLevel')?.value||'')}</p><p>${esc($('programNotes')?.value||'')}</p>${PB.days.map((_,d)=>tbl(d)).join('')}<p style="font-size:12px;color:#555">Tempo: النزول-توقف أسفل-الصعود-توقف أعلى (بالثواني). RIR: عدد التكرارات المتبقية قبل الفشل.</p></html>`;
-  const w=window.open('','_blank');if(!w){say('اسمح بفتح نافذة الطباعة من المتصفح');return}w.document.write(content);w.document.close();w.focus();w.print()};
+ /* الطباعة اتنقلت لنسخة الورقة المُبرّندة (printProgramSheet) */
 }
 function boot(){
  Core.migrate();Anatomy.ensureDefs();installFilterPanel();installBackup();wrap();
@@ -3478,8 +3490,8 @@ function itemLine(x){
  if(x.reps)p.push('التكرارات '+x.reps);
  if(x.rest)p.push('الراحة '+x.rest);
  if(x.load)p.push('الحمل: '+x.load);
- if(x.rir!==''&&x.rir!=null)p.push('RIR '+x.rir);
- if(x.rpe)p.push('RPE '+x.rpe);
+ var rr=(x.rirTarget!=null&&x.rirTarget!=='')?x.rirTarget:x.rir;if(rr!==''&&rr!=null)p.push('RIR '+rr);
+ if(x.rpeTarget||x.rpe)p.push('RPE '+(x.rpeTarget||x.rpe));
  if(x.tempo)p.push('الإيقاع '+x.tempo);
  return p.join(' • ');
 }
@@ -3489,19 +3501,20 @@ function programText(p){
  var L=['*COACH SHSHTAWI*','*البرنامج:* '+(p.name||'برنامج تدريبي')],cl=clientName(p);
  if(cl)L.push('*المتدرب:* '+cl);
  var meta=[p.goal&&('الهدف: '+p.goal),p.level&&('المستوى: '+p.level)].filter(Boolean).join(' | ');if(meta)L.push(meta);
- L.push('','*التمارين*');
- (p.items||[]).forEach(function(x,i){var e=exOf(x.id);
-  L.push((i+1)+') '+(e.en||e.ar||'تمرين')+(cshMethodText(x)?'  ⚡ '+cshMethodText(x):''));
+ var dys=(Array.isArray(p.days)&&p.days.length>1)?p.days:null;
+ function pushItems(list){list.forEach(function(x,i){var e=exOf(x.id);
+  L.push((i+1)+') '+(e.en||e.ar||'تمرين')+(x.superset?' [سوبر-ست '+x.superset+']':'')+(cshMethodText(x)?'  ⚡ '+cshMethodText(x):''));
   var d=itemLine(x);if(d)L.push('   '+d);
-  if(x.notes)L.push('   ملاحظة: '+x.notes);
- });
+  if(x.notes)L.push('   ملاحظة: '+x.notes)})}
+ if(dys){dys.forEach(function(d,di){var li=(p.items||[]).filter(function(x){return (Number.isInteger(x.day)?x.day:0)===di});if(!li.length)return;L.push('','*'+d.name+(d.focus?' — '+d.focus:'')+'*');pushItems(li)})}
+ else{L.push('','*التمارين*');pushItems(p.items||[])}
  if(p.notes&&String(p.notes).trim())L.push('','*ملاحظات المدرب:*',String(p.notes).trim());
  return L.join('\n');
 }
 function builderProgram(){
  var g=function(id){var e=$(id);return e?e.value:''};
  var nm='';try{nm=clean(g('programName'))}catch(e){nm=g('programName')}
- return {id:null,name:nm,clientId:g('builderClient'),goal:g('programGoal'),level:g('programLevel'),notes:g('programNotes'),items:(typeof currentItems!=='undefined'?currentItems:[]).slice()};
+ return {id:null,name:nm,clientId:g('builderClient'),goal:g('programGoal'),level:g('programLevel'),notes:g('programNotes'),items:(typeof currentItems!=='undefined'?currentItems:[]).slice(),days:(typeof PB!=='undefined'&&PB.days)?PB.days.map(function(d){return {name:d.name,focus:d.focus||''}}):null};
 }
 function closeShare(){var w=$('cshShare');if(w)w.remove()}
 function copyText(t){
@@ -3521,13 +3534,31 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeShare()
 
 /* ---------- طباعة / PDF بدون نافذة منبثقة ---------- */
 function printHtml(p){
- var cl=clientName(p),meta=[cl&&('المتدرب: '+cl),p.goal&&('الهدف: '+p.goal),p.level&&('المستوى: '+p.level)].filter(Boolean).map(E).join(' &nbsp;|&nbsp; ');
- var rows=(p.items||[]).map(function(x,i){var e=exOf(x.id);
-  return '<tr><td>'+(i+1)+'</td><td><b>'+E(e.en||e.ar||'')+'</b>'+(cshMethodText(x)?'<br><small>⚡ '+E(cshMethodText(x))+'</small>':'')+'</td><td>'+E(x.sets)+'</td><td>'+E(x.reps)+'</td><td>'+E(x.rest)+'</td><td>'+E(x.load)+(x.rir!==''&&x.rir!=null?'<br><small>RIR '+E(x.rir)+'</small>':'')+'</td><td>'+E(x.notes)+'</td></tr>'}).join('');
- return '<div class="ps-brand">COACH SHSHTAWI</div><h1>'+E(p.name||'برنامج تدريبي')+'</h1><div class="ps-meta">'+meta+'</div>'
-  +'<table><thead><tr><th>#</th><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الراحة</th><th>الحمل</th><th>ملاحظات</th></tr></thead><tbody>'+rows+'</tbody></table>'
-  +(p.notes&&String(p.notes).trim()?'<div class="ps-notes"><b>ملاحظات المدرب</b><br>'+E(String(p.notes).trim()).replace(/\n/g,'<br>')+'</div>':'')
-  +'<div class="ps-foot">Train Smart .. Get Stronger</div>';
+ var items=p.items||[],days=(Array.isArray(p.days)&&p.days.length)?p.days:[{name:'التمارين',focus:''}];
+ var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
+ var coach=prof.name||'Coach Shshtawi',cl=clientName(p),R=null;try{R=window.CSH_ENC._internals}catch(e){}
+ var date=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
+ function mus(id){try{var r=R.rec(id);return r?r.primary_muscles.map(function(k){return R.MUSCLES[k]?R.MUSCLES[k][0]:k}).join('، '):''}catch(e){return ''}}
+ function mins(li){try{return window.PB.minutes(li)}catch(e){return 0}}
+ var info=[['المتدرب',cl],['الهدف',p.goal],['المستوى',p.level],['الأيام',days.length>1?days.length+' أيام':''],['التاريخ',date]].filter(function(i){return i[1]})
+  .map(function(i){return '<div><span>'+E(i[0])+'</span>'+E(i[1])+'</div>'}).join('');
+ var anySS=false;
+ var secs=days.map(function(d,di){
+  var li=days.length===1?items:items.filter(function(x){return (Number.isInteger(x.day)?x.day:0)===di});
+  if(!li.length)return '';
+  var rows=li.map(function(x,i){var e=exOf(x.id),m=mus(x.id),meth=(typeof cshMethodText==='function'&&cshMethodText(x))||'',rir=(x.rirTarget!=null&&x.rirTarget!=='')?x.rirTarget:x.rir;
+   if(x.superset)anySS=true;
+   var load=(x.load&&String(x.load).indexOf('حسب')!==0)?'الحمل: '+x.load:'';
+   return '<tr><td class="n">'+(i+1)+(x.superset?'<span class="ss">'+E(x.superset)+'</span>':'')+'</td><td class="ex"><b>'+E(e.en||e.ar||'')+'</b>'+(m?'<small>'+E(m)+'</small>':'')+(meth?'<em>⚡ '+E(meth)+'</em>':'')+(load?'<em>'+E(load)+'</em>':'')+(x.notes?'<em>'+E(x.notes)+'</em>':'')+'</td><td>'+E(x.sets)+'</td><td dir="ltr">'+E(x.reps)+'</td><td>'+E(x.rest)+'</td><td dir="ltr">'+E(x.tempo||'')+'</td><td>'+E(rir==null?'':rir)+'</td><td class="w"></td></tr>'}).join('');
+  var mm=mins(li);
+  return '<section class="ps-day"><div class="ps-dh"><span>'+E(d.name)+(d.focus?' — '+E(d.focus):'')+'</span><small>'+li.length+' تمارين'+(mm?' • ≈ '+mm+' دقيقة':'')+'</small></div>'
+   +'<table><thead><tr><th>#</th><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الراحة</th><th>Tempo</th><th>RIR</th><th>الوزن (كجم)</th></tr></thead><tbody>'+rows+'</tbody></table></section>'}).join('');
+ return '<div class="ps-head"><div class="ps-logo">CS</div><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(coach!=='Coach Shshtawi'?E(coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+E(p.name||'برنامج تدريبي')+'</div></div>'
+  +'<div class="ps-info">'+info+'</div>'
+  +(p.notes&&String(p.notes).trim()?'<div class="ps-notes"><b>ملاحظات المدرب:</b> '+E(String(p.notes).trim()).replace(/\n/g,'<br>')+'</div>':'')
+  +secs
+  +'<div class="ps-legend"><b>Tempo:</b> النزول - توقف أسفل - الصعود - توقف أعلى (بالثواني) • <b>RIR:</b> عدد التكرارات اللي تفضل قبل الفشل'+(anySS?' • <b>نفس الحرف (A/B/C):</b> سوبر-ست، نفّذ التمرينين بالتبادل وارتاح بعد الزوج':'')+'</div>'
+  +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger</div>';
 }
 function printProgramSheet(p){
  if(!p||!p.items||!p.items.length){say('أضف تمارين قبل الطباعة');return}
