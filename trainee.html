@@ -136,6 +136,7 @@ main:not(.hidden){animation:fin .28s var(--ease) both}
 .coachbox{border-radius:14px;line-height:1.7}
 .cmline{border-radius:14px;font-weight:600}
 .dprog{margin:0 0 10px}.dprog:empty{display:none}
+.tbar{display:flex;align-items:center;gap:8px;margin:0 0 8px}.tbar .cmline{flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbar .cmline:empty{display:block;visibility:hidden}.tbar .mini{flex:none;font-size:18px;padding:8px 12px;margin-inline-start:auto}.setp{display:none}.setp.on{display:block;margin:0 0 8px}.setp .autor{margin:0 0 6px}
 .dp-top{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:5px}.dp-top b{color:var(--gold2)}
 .dp-bar{height:8px;background:#16233b;border-radius:99px;overflow:hidden}
 .dp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width .5s var(--ease)}
@@ -258,7 +259,7 @@ async function wakeReq(){
  try{const l=await navigator.wakeLock.request('screen');WL=l;l.addEventListener('release',()=>{if(WL===l)WL=null})}catch(e){WL=null}
 }
 function wakeRel(){if(WL){try{WL.release()}catch(e){}WL=null}}
-function wakeLbl(){return 'wakeLock' in navigator?'<label class="autor"><input type="checkbox" id="wakeCb"'+(wakeOn()?' checked':'')+'> 🔆 خلّي الشاشة شغّالة أثناء التمرين</label>':''}
+function wakeLbl(){return 'wakeLock' in navigator?'<label class="autor"><input type="checkbox" id="wakeCb"'+(wakeOn()?' checked':'')+'> 🔆 الشاشة تفضل شغّالة</label>':''}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeReq()});
 document.addEventListener('pointerdown',()=>{if(!WL)wakeReq()},{passive:true});
 
@@ -314,18 +315,20 @@ function renderAll(){
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
  {const k=JSON.stringify([T.program,T.feedback,T.goal]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();updBadges();
 }
+let SETOPEN=false;
 function renderProg(){
  const p=T&&T.program,el=$('prog');
  if(!p||!Array.isArray(p.items)||!p.items.length){el.innerHTML='<div class="empty">لسه الكابتن مأضفلكش برنامج. هيظهر هنا أول ما يتبعت.</div>';return}
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
- el.innerHTML='<div id="cmLine" class="cmline"></div><div id="goalBox">'+goalHtml()+'</div><div id="dayProg" class="dprog"></div><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي بعد حفظ كل تمرين</label>'+wakeLbl()+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+'</div><div id="goalBox">'+goalHtml()+'</div><div id="dayProg" class="dprog"></div>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>');
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
  el.querySelectorAll('form').forEach(f=>{f.onsubmit=e=>{e.preventDefault();saveWorkout(f)};f.onclick=e=>{const b=e.target.closest('[data-a]');if(b)setsAct(f,b.dataset.a)};f.addEventListener('input',()=>grab(f));f.addEventListener('change',()=>grab(f))});
   el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open})}));
+  {const sb=$('setBtn');if(sb)sb.onclick=()=>{SETOPEN=!SETOPEN;$('setPanel').classList.toggle('on',SETOPEN);sb.setAttribute('aria-expanded',SETOPEN?'true':'false')}}
   {const wc=$('wakeCb');if(wc)wc.onchange=()=>{try{localStorage.setItem('csh_wake',wc.checked?'1':'0')}catch(e){}wc.checked?wakeReq():wakeRel()}}
   {const ar=$('autoRest');if(ar)ar.onchange=()=>{try{localStorage.setItem('csh_autorest',ar.checked?'1':'0')}catch(e){}}}
   updateLast();updCommit();
@@ -518,7 +521,7 @@ function markDone(){
  const el=$('prog');if(!el)return;const td=today();let done=0,tot=0;
  el.querySelectorAll('article.ex[data-id]').forEach(a=>{tot++;const ok=LOGS.some(l=>l.kind==='workout'&&l.date===td&&String(l.exerciseId)===a.dataset.id);a.classList.toggle('done',ok);if(ok)done++});
  const bar=$('dayProg');if(!bar)return;
- bar.innerHTML=tot?`<div class="dp-top"><span>اتسجّل النهارده</span><b><bdi dir="ltr">${done} / ${tot}</bdi></b></div><div class="dp-bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>`+(done===tot?'<div class="dp-ok">🎉 خلصت تمارين اليوم — برافو!</div>':''):'';
+ bar.innerHTML=tot?`<div class="dp-top"><span>النهارده</span><b><bdi dir="ltr">${done} / ${tot}</bdi></b></div><div class="dp-bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>`+(done===tot?'<div class="dp-ok">🎉 برافو، خلصت اليوم!</div>':''):'';
 }
 
 // ===== شريط الهدف =====
@@ -642,7 +645,7 @@ function updCommit(){
  const el=$('cmLine');if(!el)return;
  if(!LOGS.some(l=>l.kind==='workout')){el.innerHTML='';return}
  const s=commitStats();
- el.textContent=(s.streak>0?'🔥 '+s.streak+(s.streak===1?' يوم':' أيام')+' متتالية':'ابدأ سلسلة جديدة النهارده 💪')+' • '+s.days+(s.planned>1?' من '+s.planned:'')+' أيام هذا الأسبوع'
+ el.textContent=(s.streak>0?'🔥 '+s.streak:'💪 ابدأ النهارده')+' • '+s.days+(s.planned>1?'/'+s.planned:'')+' هذا الأسبوع'
 }
 
 // ===== تعديل / حذف تسجيل غلط (خلال ساعة من الحفظ) =====
