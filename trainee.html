@@ -238,8 +238,17 @@ window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],
 html:not([data-theme=light]) body .hrow{background:radial-gradient(circle at 0% 0%,#e2b04e45,transparent 55%),linear-gradient(145deg,#1a2a4d,#0a1222)!important;border:1px solid #e2b04e55!important;box-shadow:0 12px 28px #0a122240!important}html:not([data-theme=light]) body .hrow h1{color:#f6d58f!important}html:not([data-theme=light]) body .hrow .sub,html:not([data-theme=light]) body .hrow .clock,html:not([data-theme=light]) body .hrow .clock b,html:not([data-theme=light]) body .hrow .clock small{color:#d5ddec!important}html:not([data-theme=light]) body .hrow .mini{background:#ffffff14!important;color:#fff!important;border-color:#ffffff2b!important}html:not([data-theme=light]) body .ex{border-radius:20px;box-shadow:0 8px 22px #0000001f}html:not([data-theme=light]) button{transition:transform .15s ease}html:not([data-theme=light]) button:active{transform:scale(.97)}
 </style></head>
 <body>
-<div id="cshSplash" aria-hidden="true">
-<img class="cs-logo" src="logo-mark.png" alt="">
+<style id="csh-splash-zap">
+#cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
+#cshSplash .cs-wrap .cs-logo{display:block;width:100%;opacity:0;transform:scale(.5) rotate(-25deg);animation:cx-in .75s cubic-bezier(.2,1.4,.35,1) .05s forwards}
+#cshSplash .cs-wrap:before{content:"";position:absolute;left:50%;top:44%;width:90%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,#ffd77acc,#ffb02e55 45%,transparent);opacity:0;animation:cx-flash .8s ease .75s}
+#cshSplash .cs-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#fff 50%,transparent 60%) 150% 0/250% 100% no-repeat;-webkit-mask:url(logo-mark.png) center/100% 100% no-repeat;mask:url(logo-mark.png) center/100% 100% no-repeat;animation:cx-shine .8s ease 1s forwards}
+@keyframes cx-in{to{opacity:1;transform:none}}
+@keyframes cx-flash{30%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+@keyframes cx-zap{0%,44%,56%,100%{filter:none}48%{filter:brightness(1.9) drop-shadow(0 0 18px #ffc24d)}52%{filter:brightness(1)}54%{filter:brightness(1.6) drop-shadow(0 0 12px #ffc24d)}}
+@keyframes cx-shine{to{background-position:-50% 0}}
+</style><div id="cshSplash" aria-hidden="true">
+<div class="cs-wrap"><img class="cs-logo" src="logo-mark.png" alt=""><span class="cs-shine"></span></div>
 <p class="cs-name" id="cshSplashName">Coach Shshtawi</p>
 <p class="cs-sub" id="cshSplashSub">صفحتك مع الكابتن</p>
 </div>
@@ -248,7 +257,7 @@ function kill(){if(el&&el.parentNode)el.parentNode.removeChild(el);el=null}
 try{if(sessionStorage.getItem('csh_splash_v1')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){kill();return}sessionStorage.setItem('csh_splash_v1','1')}catch(e){}
 var t0=Date.now(),done=false;
 function out(){if(done||!el)return;done=true;el.classList.add('cs-out');setTimeout(kill,450)}
-function ready(){setTimeout(out,Math.max(0,1500-(Date.now()-t0)))}
+function ready(){setTimeout(out,Math.max(0,2100-(Date.now()-t0)))}
 if(document.readyState==='complete')ready();else addEventListener('load',ready);
 setTimeout(out,4000);el.addEventListener('click',out);
 })();</script>
@@ -563,6 +572,7 @@ function markDone(){
  const el=$('prog');if(!el)return;const td=today();let done=0,tot=0;
  el.querySelectorAll('article.ex[data-id]').forEach(a=>{tot++;const ok=LOGS.some(l=>l.kind==='workout'&&l.date===td&&String(l.exerciseId)===a.dataset.id);a.classList.toggle('done',ok);if(ok)done++});
  {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=new Set(LOGS.filter(l=>l.kind==='workout'&&l.date>=ymd(t0)).map(l=>l.date)).size;const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};ring('r1',done,tot);ring('r2',wd,(T&&T.program&&T.program.days&&T.program.days.length)||0)}
+ if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen&&window.cshParty)window.cshParty()}
  const bar=$('dayProg');if(!bar)return;
  bar.innerHTML=tot?`<bdi dir="ltr">${done}/${tot}</bdi>${done===tot?' ✓':''}`:'';
  const fb=$('dayBar');if(fb)fb.innerHTML=tot?`<div class="dp-bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>`+(done===tot?'<div class="dp-ok">🎉 برافو، خلصت اليوم!</div>':''):''
@@ -761,14 +771,14 @@ function tickClock(){const d=new Date();$('clockT').textContent=d.toLocaleTimeSt
 tickClock();setInterval(tickClock,15000);
 
 // ===== تايمر الراحة =====
-let rtEnd=0,rtInt=null;
+let rtEnd=0,rtInt=null,rtTotal=0;
 function restSecs(t){t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const n=parseFloat(t.replace(',','.'));if(!(n>0))return 90;if(/د|min/i.test(t))return Math.round(n*60);if(/ث|s/i.test(t))return Math.round(n);return n<=5?Math.round(n*60):Math.round(n)}
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext,c=new A(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}}
-function rtBox(){let b=$('rt');if(!b){b=document.createElement('div');b.id='rt';b.innerHTML='<div class="t" id="rtT">00:00</div><button type="button" id="rt30">+30ث</button><button type="button" id="rtX" aria-label="إغلاق">✕</button>';document.body.appendChild(b);$('rt30').onclick=()=>{rtEnd+=30000;rtTick()};$('rtX').onclick=rtStop}return b}
+function rtBox(){let b=$('rt');if(!b){b=document.createElement('div');b.id='rt';b.innerHTML='<div class="cx-dial"><div class="t" id="rtT">00:00</div></div><button type="button" id="rt30">+30ث</button><button type="button" id="rtX" aria-label="إغلاق">✕</button>';document.body.appendChild(b);$('rt30').onclick=()=>{rtEnd+=30000;rtTotal+=30000;const x=$('rt');if(x&&x.classList.contains('done')){x.classList.remove('done');clearInterval(rtInt);rtEnd=Date.now()+30000;rtTotal=30000;rtInt=setInterval(rtTick,250)}rtTick()};$('rtX').onclick=rtStop}return b}
 function rtStop(){clearInterval(rtInt);rtInt=null;const b=$('rt');if(b)b.remove()}
-function rtTick(){const left=Math.max(0,Math.round((rtEnd-Date.now())/1000)),b=rtBox();$('rtT').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+function rtTick(){const left=Math.max(0,Math.round((rtEnd-Date.now())/1000)),b=rtBox();b.style.setProperty('--p',rtTotal?Math.min(100,Math.max(0,(rtEnd-Date.now())/rtTotal*100)):0);$('rtT').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
  if(left<=0&&!b.classList.contains('done')){b.classList.add('done');clearInterval(rtInt);rtInt=null;beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('خلصت الراحة — يلا للجولة الجاية 💪');setTimeout(()=>{if($('rt')&&$('rt').classList.contains('done'))rtStop()},8000)}}
-document.addEventListener('click',e=>{const b=e.target.closest('.rest');if(!b)return;rtStop();rtBox();rtEnd=Date.now()+restSecs(b.dataset.rest)*1000;rtTick();rtInt=setInterval(rtTick,250)});
+document.addEventListener('click',e=>{const b=e.target.closest('.rest');if(!b)return;rtStop();rtBox();rtTotal=restSecs(b.dataset.rest)*1000;rtEnd=Date.now()+rtTotal;rtTick();rtInt=setInterval(rtTick,250)});
 
 // ===== صور التقدم =====
 let phData=null,phSent=[];
@@ -854,4 +864,28 @@ html:root body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
  function cta(){[].forEach.call(document.querySelectorAll('.empty'),function(e){if(e.querySelector('button')||e.textContent.indexOf('مسجلتش أي تمرين')<0)return;var b=document.createElement('button');b.type='button';b.className='ui-cta';b.textContent='ابدأ تمرينك';b.onclick=function(){tab('prog')};e.appendChild(b)})}
  new MutationObserver(cta).observe(document.getElementById('hist'),{subtree:true,childList:true});cta();
 })();
+</script><style id="csh-extras">
+html[data-theme=light] body .hrow .clock b{color:#ffa552!important}
+html[data-theme=light] body .hrow .clock small{color:#f0d8b8!important}
+html:root body #rt{display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:10px;left:0;right:0;margin:0 auto;width:min(270px,86vw);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);padding:16px;border-radius:28px;background:var(--u-card);border:1px solid var(--u-dash);box-shadow:0 18px 50px #0008}
+#rt .cx-dial{grid-column:1/-1;position:relative;width:180px;height:180px;display:grid;place-items:center}
+#rt .cx-dial:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--u-ac) calc(var(--p,100)*1%),var(--u-track) 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 14px),#000 calc(100% - 13px));mask:radial-gradient(farthest-side,#0000 calc(100% - 14px),#000 calc(100% - 13px))}
+html:root body #rt .t{flex:none;font-size:46px;color:var(--u-ink);direction:ltr}
+html:root body #rt button{width:100%;border-radius:99px;min-height:42px;font-weight:700}
+#rt.done .cx-dial{animation:cx-pulse .7s ease 3}
+html:root body #rt.done .t{color:var(--ok)}
+@keyframes cx-pulse{50%{transform:scale(1.07)}}
+.cx-party{position:fixed;inset:0;z-index:99990;pointer-events:none;overflow:hidden}
+.cx-party i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:cx-fall linear forwards}
+.cx-party div{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:var(--u-card);color:var(--u-ink);border:2px solid var(--u-ac);border-radius:24px;padding:18px 28px;font:800 20px system-ui,Tahoma,Arial;text-align:center;white-space:nowrap;box-shadow:0 18px 50px #0007;animation:cx-card 2.6s ease forwards}
+@keyframes cx-fall{to{transform:translate3d(var(--x),110vh,0) rotate(var(--r))}}
+@keyframes cx-card{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%,80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
+</style><script>
+window.cshParty=function(){
+ var w=document.createElement('div');w.className='cx-party';
+ var col=['#ff963d','#e2b04e','#7fe0a8','#ff6b6b','#5b8dff','#ffe9cc'];
+ if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))for(var i=0;i<90;i++){var p=document.createElement('i');p.style.cssText='left:'+Math.random()*100+'%;background:'+col[i%col.length]+';animation-duration:'+(1.6+Math.random()*1.2)+'s;animation-delay:'+Math.random()*.5+'s;--x:'+(Math.random()*160-80)+'px;--r:'+(Math.random()*900-450)+'deg';w.appendChild(p)}
+ var m=document.createElement('div');m.textContent='🎉 برافو! خلصت تمرين اليوم';w.appendChild(m);
+ document.body.appendChild(w);setTimeout(function(){w.remove()},3400);
+};
 </script></body></html>

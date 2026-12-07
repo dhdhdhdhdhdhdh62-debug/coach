@@ -1113,8 +1113,17 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
 window.cairoToday=function(d){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d||new Date())}catch(e){var x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}};
 window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],+p[1]-1,+p[2])};</script>
 </head><body>
-<div id="cshSplash" aria-hidden="true">
-<img class="cs-logo" src="logo-mark.png" alt="">
+<style id="csh-splash-zap">
+#cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
+#cshSplash .cs-wrap .cs-logo{display:block;width:100%;opacity:0;transform:scale(.5) rotate(-25deg);animation:cx-in .75s cubic-bezier(.2,1.4,.35,1) .05s forwards}
+#cshSplash .cs-wrap:before{content:"";position:absolute;left:50%;top:44%;width:90%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,#ffd77acc,#ffb02e55 45%,transparent);opacity:0;animation:cx-flash .8s ease .75s}
+#cshSplash .cs-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#fff 50%,transparent 60%) 150% 0/250% 100% no-repeat;-webkit-mask:url(logo-mark.png) center/100% 100% no-repeat;mask:url(logo-mark.png) center/100% 100% no-repeat;animation:cx-shine .8s ease 1s forwards}
+@keyframes cx-in{to{opacity:1;transform:none}}
+@keyframes cx-flash{30%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
+@keyframes cx-zap{0%,44%,56%,100%{filter:none}48%{filter:brightness(1.9) drop-shadow(0 0 18px #ffc24d)}52%{filter:brightness(1)}54%{filter:brightness(1.6) drop-shadow(0 0 12px #ffc24d)}}
+@keyframes cx-shine{to{background-position:-50% 0}}
+</style><div id="cshSplash" aria-hidden="true">
+<div class="cs-wrap"><img class="cs-logo" src="logo-mark.png" alt=""><span class="cs-shine"></span></div>
 <p class="cs-name" id="cshSplashName">Coach Shshtawi</p>
 <p class="cs-sub" id="cshSplashSub">لوحة الكابتن</p>
 </div>
@@ -1126,7 +1135,7 @@ try{var p=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{};if(
 
 var t0=Date.now(),done=false;
 function out(){if(done||!el)return;done=true;el.classList.add('cs-out');setTimeout(kill,450)}
-function ready(){setTimeout(out,Math.max(0,1500-(Date.now()-t0)))}
+function ready(){setTimeout(out,Math.max(0,2100-(Date.now()-t0)))}
 if(document.readyState==='complete')ready();else addEventListener('load',ready);
 setTimeout(out,4000);el.addEventListener('click',out);
 })();</script>
