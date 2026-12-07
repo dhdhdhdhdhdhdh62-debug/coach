@@ -179,6 +179,16 @@ html[data-theme=light] .mtb{background:#fff4dc;color:#7a5200;border-color:#e0b24
 .rate-row button small{display:block;font-size:11px;color:var(--mut)}
 .rate-row button.on{border-color:var(--gold);background:#e2b04e26}
 .rate-bt{display:flex;gap:8px;margin-top:14px}.rate-bt .btn{margin:0}.rate-bt .btn.g{background:var(--panel2);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.sgrp{border:2px solid #d7ad6255;border-radius:18px;padding:4px 10px 10px;margin:14px 0;background:#d7ad6209;position:relative}
+.sgrp .ex{margin:8px 0}.sgrp .ex:not(:last-of-type){border-bottom-style:dashed}
+.sgh{display:inline-block;margin:-16px 0 0;background:var(--bg);padding:2px 10px;color:var(--gold2);font-weight:800;font-size:14px;border-radius:99px;text-align:left}
+.sgs{font-size:13px;color:var(--mut);margin:8px 2px 2px}.sgs b{color:var(--gold2)}
+.sgn{margin-top:8px;padding:8px 12px;border-radius:12px;background:#16233b;color:var(--gold2);font-size:13px;font-weight:700;text-align:center}
+ol.mh{margin:2px 0 8px;padding-inline-start:20px;font-size:13.5px;color:#c9d3e3}ol.mh li{margin:3px 0}
+html[data-theme=light] .sgrp{background:#fff8e8;border-color:#e0b24d}
+html[data-theme=light] .sgh{background:var(--bg);color:#7a5200}
+html[data-theme=light] .sgn{background:#fff4dc;color:#7a5200}
+html[data-theme=light] ol.mh{color:var(--txt)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <script>/* توقيت مصر: كل التواريخ بتتحسب بتوقيت القاهرة مش UTC (قبل كده بين 12 و2 بعد نص الليل كان بيتسجل تاريخ اليوم اللي فات) */
@@ -209,6 +219,18 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 function msg(h){$('msg').classList.remove('hidden');$('msg').innerHTML=h;['prog','hist','body','photos'].forEach(i=>$(i).classList.add('hidden'));$('tabs').classList.add('hidden')}
 const today=()=>cairoToday();
 const num=v=>{const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:NaN};
+/* ===== إبقاء الشاشة شغّالة أثناء التمرين (Wake Lock) ===== */
+let WL=null;
+const wakeOn=()=>{try{return localStorage.getItem('csh_wake')!=='0'}catch(e){return true}};
+async function wakeReq(){
+ if(!wakeOn()||!('wakeLock' in navigator)||WL||document.visibilityState!=='visible'||tab!=='prog')return;
+ try{const l=await navigator.wakeLock.request('screen');WL=l;l.addEventListener('release',()=>{if(WL===l)WL=null})}catch(e){WL=null}
+}
+function wakeRel(){if(WL){try{WL.release()}catch(e){}WL=null}}
+function wakeLbl(){return 'wakeLock' in navigator?'<label class="autor"><input type="checkbox" id="wakeCb"'+(wakeOn()?' checked':'')+'> 🔆 خلّي الشاشة شغّالة أثناء التمرين</label>':''}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeReq()});
+document.addEventListener('pointerdown',()=>{if(!WL)wakeReq()},{passive:true});
+
 function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('csh_theme',t)}catch(e){}$('thm').textContent=t==='light'?'🌙':'☀️';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f6fb':'#070d18'}
 $('thm').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
@@ -254,7 +276,7 @@ function start(){
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;showTab()});
 let _lt='prog';
-function showTab(){if(_lt!==tab){_lt=tab;window.scrollTo({top:0})}['prog','hist','body','photos'].forEach(i=>$(i).classList.toggle('hidden',i!==tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));updBadges()}
+function showTab(){if(_lt!==tab){_lt=tab;window.scrollTo({top:0})}['prog','hist','body','photos'].forEach(i=>$(i).classList.toggle('hidden',i!==tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));updBadges();if(tab==='prog')wakeReq();else wakeRel()}
 function renderAll(){
  $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
@@ -267,12 +289,13 @@ function renderProg(){
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
- el.innerHTML='<div id="cmLine" class="cmline"></div><div id="goalBox">'+goalHtml()+'</div><div id="dayProg" class="dprog"></div><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي بعد حفظ كل تمرين</label>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML='<div id="cmLine" class="cmline"></div><div id="goalBox">'+goalHtml()+'</div><div id="dayProg" class="dprog"></div><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي بعد حفظ كل تمرين</label>'+wakeLbl()+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
- +(items.length?items.map(exCard).join(''):'<div class="empty">مفيش تمارين في اليوم ده.</div>');
+ +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>');
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
  el.querySelectorAll('form').forEach(f=>{f.onsubmit=e=>{e.preventDefault();saveWorkout(f)};f.onclick=e=>{const b=e.target.closest('[data-a]');if(b)setsAct(f,b.dataset.a)};f.addEventListener('input',()=>grab(f));f.addEventListener('change',()=>grab(f))});
   el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open})}));
+  {const wc=$('wakeCb');if(wc)wc.onchange=()=>{try{localStorage.setItem('csh_wake',wc.checked?'1':'0')}catch(e){}wc.checked?wakeReq():wakeRel()}}
   {const ar=$('autoRest');if(ar)ar.onchange=()=>{try{localStorage.setItem('csh_autorest',ar.checked?'1':'0')}catch(e){}}}
   updateLast();updCommit();
 }
@@ -289,7 +312,7 @@ function setsForm(it){
  const rirs=['','0','1','2','3','4','5+'];
  return `<details data-ex="${esc(id)}"${d.open?' open':''}><summary>＋ سجّل أدائك</summary>
  <form data-ex="${esc(id)}" data-name="${esc(it.en||it.ar)}"><div class="sets">${rows}</div>
- <div class="sbtns"><button type="button" class="mini" data-a="add">＋ جولة</button><button type="button" class="mini" data-a="del">− جولة</button><button type="button" class="mini" data-a="copy">انسخ الجولة ١ للباقي</button></div>
+ <div class="sbtns"><button type="button" class="mini" data-a="add">＋ جولة</button><button type="button" class="mini" data-a="del">− جولة</button><button type="button" class="mini" data-a="copy">انسخ الجولة ١ للباقي</button>${extraBtn(it)}</div>
  <label>RIR — كام تكرار كان لسه ممكن تعملهم في آخر جولة؟</label>
  <select name="rir">${rirs.map(v=>`<option value="${v}"${(d.rir||'')===v?' selected':''}>${v===''?'مش محدد':v}</option>`).join('')}</select>
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(d.notes||'')}</textarea>
@@ -300,6 +323,7 @@ function setsAct(f,a){
  const box=f.querySelector('.sets'),rows=()=>[...box.querySelectorAll('.srow')];
  if(a==='add'){if(rows().length<20)box.insertAdjacentHTML('beforeend',setRow(rows().length,'',''))}
  else if(a==='del'){if(rows().length>1)rows()[rows().length-1].remove()}
+ else if(a==='drop'||a==='mini'){const rs=rows();if(rs.length<20){const lr=[...rs].reverse().find(x=>x.querySelector('[name=w]').value!=='');const lw=lr?num(lr.querySelector('[name=w]').value):NaN;let w='';if(Number.isFinite(lw))w=a==='mini'?lw:Math.max(0,Math.round(lw*0.8*2)/2);box.insertAdjacentHTML('beforeend',setRow(rs.length,w,''))}}
  else if(a==='copy'){const r0=rows()[0],w=r0.querySelector('[name=w]').value,r=r0.querySelector('[name=r]').value;rows().slice(1).forEach(x=>{x.querySelector('[name=w]').value=w;x.querySelector('[name=r]').value=r})}
  grab(f);updateLast()}
 const lastLogOf=id=>LOGS.find(x=>x.kind==='workout'&&String(x.exerciseId)===String(id));
@@ -341,10 +365,50 @@ document.addEventListener('click',e=>{
   window.__reply({kind,ref:String(ref).slice(0,60),text:t});
   delete RP.open[key];delete RP.txt[key];toast('اتبعت الرد ✓');rerenderRep()}});
 document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('.rpin');if(i)RP.txt[i.dataset.key]=i.value});
-function exCard(it){
+/* ===== طرق التدريب: شرح + تجميع السوبر سيت ===== */
+const METH={"pyramid":{"en":"Pyramid","ar":"كل جولة بوزن أعلى وتكرارات أقل من اللي قبلها (تسخين تدريجي مدمج في الجولات).","how":["ابدأ بوزن متوسط وتكرارات أعلى (12 مثلًا).","زوّد الوزن وقلّل التكرارات في كل جولة (10 ← 8 ← 6).","ارتاح راحة كافية في الجولات الثقيلة."],"warn":"ما توصلش للفشل في الجولات الأولى عشان ما تتعبش قبل الجولات الأثقل."},"reverse_pyramid":{"en":"Reverse Pyramid (RPT)","ar":"الجولة الأثقل أولًا وانت مرتاح، وبعدها تنزّل الوزن شوية وتزوّد التكرارات.","how":["اعمل تسخين كافي، وبعدين الجولة الأثقل (مثلًا 6 تكرارات بجودة).","نزّل الوزن حوالي 10% وزوّد 1–2 تكرار في الجولة التالية.","كرر لجولتين أو تلاتة بعد الجولة الأولى مع راحة 2–3 د."],"warn":"الجولة الأولى لازم تتأدّى بتكنيك ممتاز؛ التسخين مهم جدًا."},"cluster":{"en":"Cluster Sets","ar":"تقسيم الجولة لمجموعات صغيرة (2–3 تكرارات) بينها راحة قصيرة 15–30 ثانية عشان تحافظ على وزن ثقيل.","how":["اختار وزن ثقيل (حوالي 85–90% من أقصى وزن).","اعمل 2–3 تكرارات وارتاح 15–30 ثانية والبار في مكانه.","كرر لحد ما تكمل 6–10 تكرارات كلها، وبعدها ارتاح راحة كاملة."],"warn":"يحتاج خبرة في التكنيك؛ استخدم راك أمان أو سبوتر."},"fst7":{"en":"FST-7","ar":"في آخر تمرين للعضلة: 7 جولات تكرارات متوسطة وراحة قصيرة جدًا لزيادة الضخ والتمدد العضلي.","how":["اختار تمرين عزل أو جهاز في آخر الجلسة للعضلة.","اعمل 7 جولات × 8–12 تكرار.","الراحة بين الجولات 30–45 ثانية فقط."],"warn":"تعب شديد وألم عضلي بعدها؛ استخدمها لعضلة أو عضلتين في الأسبوع بس."},"amrap":{"en":"AMRAP Set","ar":"آخر جولة بأكبر عدد تكرارات نظيفة بوزن ثابت — مقياس بسيط لتقدمك.","how":["اعمل الجولات العادية بشكل طبيعي.","في آخر جولة كمّل لحد ما تقف قبل الفشل بتكرار أو اتنين (تكنيك نضيف).","سجّل عدد التكرارات وحاول تكسره الجلسة الجاية."],"warn":"ما تكملش لو التكنيك بدأ يبوظ."},"drop":{"en":"Drop Set","ar":"تكمل بعد الفشل بتخفيف الوزن على طول من غير راحة تقريبًا.","how":["اعمل الجولة لحد ما تقارب الفشل.","نزّل الوزن 20–30% فورًا (راحة أقل من 10 ثواني).","كمّل لقرب الفشل تاني، وكرر 1–3 مرات (Drops)."],"warn":"ما تستخدمهاش في تمارين تحمّل الظهر الثقيلة (سكوات/ديدلفت). جولة Drop أو اتنين للعضلة في الجلسة كفاية."},"mech_drop":{"en":"Mechanical Drop Set","ar":"بدل ما تخفف الوزن، بتغيّر الوضع لنسخة أسهل من نفس التمرين وبنفس الوزن.","how":["ابدأ بالنسخة الأصعب لحد قرب الفشل.","غيّر فورًا للنسخة الأسهل بنفس الوزن (مثلًا من مائل لمستوي).","كمّل لقرب الفشل، وممكن تضيف نسخة تالتة."],"warn":"محتاج تجهيز المكان قبل ما تبدأ عشان ما تضيعش وقت في التغيير."},"rest_pause":{"en":"Rest-Pause","ar":"جولة لقرب الفشل ثم راحة قصيرة جدًا وتكمل بنفس الوزن لتكرارات إضافية.","how":["اعمل الجولة لقرب الفشل بتكنيك سليم.","ارتاح 10–20 ثانية والوزن ثابت.","اعمل تكرارات إضافية لقرب الفشل، وكرر مرتين أو تلاتة."],"warn":"شديدة على الجهاز العصبي؛ مرة واحدة في الجلسة وللمستوى المتقدم."},"myo":{"en":"Myo-Reps","ar":"جولة تنشيط كبيرة، وبعدها جولات صغيرة بتكرارات قليلة وراحة 5 أنفاس — حجم عالي في وقت قصير.","how":["جولة التنشيط: 12–20 تكرار لقرب الفشل.","ارتاح حوالي 5 أنفاس عميقة (10–15 ثانية).","اعمل 3–5 تكرارات بنفس الوزن، وكرر لحد 3–5 مرات أو لما تقل التكرارات عن 3."],"warn":"اختار تمرين بتكنيك ثابت؛ مش مناسبة للتمارين المركبة الثقيلة."},"forced":{"en":"Forced Reps","ar":"شريك يساعدك بخفة في آخر 1–3 تكرارات بعد ما توصل للفشل.","how":["اوصل للفشل في التكرارات العادية.","الشريك يساعد بأقل قوة ممكنة عشان تكمل 1–3 تكرارات.","النزول (السالب) تتحكم فيه بنفسك."],"warn":"للمتقدمين فقط ومع شريك واعي؛ ما تعملهاش في كل جلسة."},"partials":{"en":"Lengthened Partials","ar":"بعد الفشل في المدى الكامل بتكمل تكرارات جزئية في الجزء المُطال (قرب الإطالة) من الحركة.","how":["اعمل الجولة بالمدى الكامل لحد الفشل.","كمّل 5–8 تكرارات جزئية في النصف المُطال من الحركة.","اتحكم في الحركة وما تعتمدش على الارتداد."],"warn":"اختار حمل تقدر تتحكم فيه عند الإطالة؛ ما تستخدمهاش مع ألم مفصلي."},"superset":{"en":"Superset (Antagonist)","ar":"تمرينين لعضلتين متقابلتين ورا بعض بدون راحة، وبعدها راحة بعد الزوج كله.","how":["اختار عضلتين متقابلتين (صدر/ظهر، باي/تراي، فخذ أمامي/خلفي).","اعمل التمرين الأول وبعده التاني على طول.","ارتاح 60–90 ثانية بعد الزوج وكرر."],"warn":"رتّب الأجهزة قريبة من بعض؛ في الزحمة ممكن تضيع ميزة الوقت."},"compound_set":{"en":"Compound Set","ar":"تمرينين لنفس العضلة ورا بعض بدون راحة.","how":["اختار تمرينين لنفس العضلة بزاويتين مختلفتين.","اعمل التاني فورًا بعد الأول.","ارتاح 90–120 ثانية بعد الزوج."],"warn":"إجهاد موضعي كبير؛ قلل الوزن مقارنة بالجولات العادية."},"preexhaust":{"en":"Pre-Exhaust","ar":"تمرين عزل الأول لإجهاد العضلة، وبعده مباشرة تمرين مركّب لنفس العضلة.","how":["ابدأ بتمرين عزل لحد قرب الفشل.","انتقل فورًا للتمرين المركّب.","قلّل وزن المركّب عن المعتاد."],"warn":"الوزن في المركّب هيقل — ده طبيعي ومقصود."},"postexhaust":{"en":"Post-Exhaust","ar":"تمرين مركّب أولًا بوزن ثقيل وبعده مباشرة تمرين عزل لنفس العضلة.","how":["ابدأ بالتمرين المركّب بوزن ثقيل.","انتقل فورًا لتمرين عزل لنفس العضلة.","ارتاح بعد الزوج."],"warn":"قلّل وزن العزل؛ العضلة بتكون متعبة."},"triset":{"en":"Tri-Set","ar":"تلات تمارين ورا بعض بدون راحة (لنفس العضلة أو لعضلات مختلفة).","how":["اختار 3 تمارين متناسقة.","اعملهم ورا بعض بدون راحة.","ارتاح 90–120 ثانية بعد الثلاثة وكرر 2–3 مرات."],"warn":"قلل الأوزان عن المعتاد، وخلي التكنيك أولوية."},"giant":{"en":"Giant Set","ar":"أربع تمارين أو أكتر لنفس العضلة ورا بعض بدون راحة.","how":["اختار 4–5 تمارين لنفس العضلة بزوايا مختلفة.","اعملهم ورا بعض بدون راحة.","ارتاح 2–3 دقايق وكرر مرة أو مرتين."],"warn":"مجهودة جدًا؛ استخدم أوزان خفيفة نسبيًا وجلسة واحدة أسبوعيًا للعضلة."},"circuit":{"en":"Circuit","ar":"سلسلة من 5–8 تمارين تلف عليها بالتناوب بين عضلات مختلفة براحة قصيرة.","how":["اختار 5–8 تمارين لعضلات مختلفة.","اعمل كل تمرين 30–45 ثانية أو 12–15 تكرار.","ارتاح 15–30 ثانية بين التمارين و2 دقيقة بين الدورات (2–4 دورات)."],"warn":"مش الأنسب لبناء القوة القصوى؛ اختار أوزان خفيفة ومتوسطة."},"slow_neg":{"en":"Slow Negatives (Eccentric)","ar":"النزول (السالب) بطيء ومتحكم فيه 3–5 ثواني بدل ما تنزل بسرعة.","how":["اعمل الصعود بشكل عادي.","انزل في 3–5 ثواني بتحكم كامل.","اختار وزن أخف شوية عن المعتاد."],"warn":"بيزوّد الألم العضلي المتأخر؛ ادخلها تدريجيًا."},"pause":{"en":"Pause Reps","ar":"وقفة ثانية إلى 3 ثواني عند أصعب نقطة في الحركة من غير ارتداد.","how":["انزل بتحكم لنقطة الأصعب (غالبًا أسفل الحركة).","وقّف 1–3 ثواني مع الحفاظ على الشد.","اطلع بقوة ومن غير ارتداد."],"warn":"قلّل الوزن شوية عن الجولات العادية."},"twentyone":{"en":"21s","ar":"سبع تكرارات للنصف السفلي + سبع للنصف العلوي + سبع كاملة، من غير راحة.","how":["7 تكرارات من البداية لنص الحركة.","7 تكرارات من نص الحركة للنهاية.","7 تكرارات بالمدى الكامل — 21 تكرار متواصلة."],"warn":"استخدم حوالي 50–60% من وزن الكيرل المعتاد."}};
+const grpOf=it=>String(it&&it.group||'').trim();
+function grpInfo(it){
+ const g=grpOf(it);if(!g)return null;
+ const mem=((T&&T.program&&T.program.items)||[]).filter(x=>(Number(x.day)||0)===(Number(it.day)||0)&&grpOf(x)===g);
+ if(mem.length<2)return null;
+ const rest=mem[mem.length-1].rest||(mem.find(x=>x.rest)||{}).rest||'';
+ return {g,mem,rest,last:String(mem[mem.length-1].id)===String(it.id)};
+}
+function renderItems(items){
+ const seen=new Set(),out=[];
+ items.forEach(it=>{
+  const g=grpOf(it);
+  if(!g){out.push(exCard(it));return}
+  if(seen.has(g))return;seen.add(g);
+  const mem=items.filter(x=>grpOf(x)===g);
+  if(mem.length<2){out.push(exCard(it));return}
+  const mk=(mem.find(x=>x.method&&METH[x.method])||{}).method,m=mk?METH[mk]:null;
+  const rest=mem[mem.length-1].rest||(mem.find(x=>x.rest)||{}).rest||'';
+  out.push(`<section class="sgrp"><div class="sgh" dir="ltr">🔗 ${esc(m?m.en:'Superset')} — Group ${esc(g)}</div><p class="sgs">اعمل التمارين دي ورا بعض من غير راحة بينهم${rest?'، وارتاح <b>'+esc(rest)+'</b> بعد آخر تمرين':''}.</p>`+mem.map((x,i)=>exCard(x,g+(i+1),{last:i===mem.length-1,rest})).join('')+'</section>');
+ });
+ return out.join('');
+}
+function restBtn(it,gi){
+ if(gi){return gi.last?(gi.rest?`<button type="button" class="rest" data-rest="${esc(gi.rest)}">⏱ ابدأ الراحة بعد الجولة (${esc(gi.rest)})</button>`:''):'<div class="sgn">⬇ كمّل على التمرين اللي بعده من غير راحة</div>'}
+ return it.rest?`<button type="button" class="rest" data-rest="${esc(it.rest)}">⏱ ابدأ الراحة (${esc(it.rest)})</button>`:'';
+}
+function howBlock(it){
+ const M=METH[it.method];
+ return M&&M.how?`<details class="how"><summary>📖 إزاي أنفّذ ${esc(M.en)}</summary><ol class="mh">${M.how.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${M.warn?`<p class="note">⚠️ ${esc(M.warn)}</p>`:''}</details>`:'';
+}
+function extraBtn(it){
+ const k=it.method;
+ if(k==='drop')return '<button type="button" class="mini" data-a="drop">＋ Drop (−20%)</button>';
+ if(k==='mech_drop')return '<button type="button" class="mini" data-a="mini">＋ Drop (نفس الوزن)</button>';
+ if(k==='rest_pause'||k==='myo'||k==='cluster')return '<button type="button" class="mini" data-a="mini">＋ Mini-set (نفس الوزن)</button>';
+ return '';
+}
+function exCard(it,tag,gi0){
+ const gi=gi0||grpInfo(it);
  const m=[it.sets&&`${esc(it.sets)} جولات`,it.reps&&`${esc(it.reps)} تكرار`,it.rest&&`راحة ${esc(it.rest)}`,it.load&&it.load!=='حسب القدرة'&&`حمل ${esc(it.load)}`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
- return `<article class="ex" data-id="${esc(it.id)}"><h3 dir="auto">${esc(it.en||it.ar)}</h3>${(it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>${it.methodAr?`<p class="tip">${esc(it.methodAr)}</p>`:''}`:''}<details class="how"><summary>👁 شوف العضلة والأداء</summary>${(()=>{const M=window.MM||{},i=(window.EXMM||{})[it.id],src=M[i!=null?i:14];return src?`<img class="exv" src="${src}" alt="العضلة المستهدفة" loading="lazy">`:''})()}${(()=>{const k=(window.EXMQ||{})[it.id],q=k&&(window.MQT||{})[k];return q?`<div class="mqg"><figure>${q.start}<figcaption>البداية</figcaption></figure><figure>${q.end}<figcaption>النهاية</figcaption></figure></div>`:''})()}</details>
- <div class="meta">${m}</div>${it.rest?`<button type="button" class="rest" data-rest="${esc(it.rest)}">⏱ ابدأ الراحة (${esc(it.rest)})</button>`:''}${it.primary?`<div class="sub">العضلة: ${esc(it.primary)}</div>`:''}
+ return `<article class="ex" data-id="${esc(it.id)}"><h3 dir="auto">${esc(it.en||it.ar)}</h3>${(it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${tag?' ['+esc(tag)+']':(it.group?' ['+esc(it.group)+']':'')}</div>${it.methodAr?`<p class="tip">${esc(it.methodAr)}</p>`:''}`:''}${howBlock(it)}<details class="how"><summary>👁 شوف العضلة والأداء</summary>${(()=>{const M=window.MM||{},i=(window.EXMM||{})[it.id],src=M[i!=null?i:14];return src?`<img class="exv" src="${src}" alt="العضلة المستهدفة" loading="lazy">`:''})()}${(()=>{const k=(window.EXMQ||{})[it.id],q=k&&(window.MQT||{})[k];return q?`<div class="mqg"><figure>${q.start}<figcaption>البداية</figcaption></figure><figure>${q.end}<figcaption>النهاية</figcaption></figure></div>`:''})()}</details>
+ <div class="meta">${m}</div>${restBtn(it,gi)}${it.primary?`<div class="sub">العضلة: ${esc(it.primary)}</div>`:''}
  ${it.tip?`<p class="tip">💡 ${esc(it.tip)}</p>`:''}${it.notes?`<p class="note">📝 ${esc(it.notes)}</p>`:''}
  ${exFb(it)}<div class="last" data-ex="${esc(it.id)}"></div>
  ${setsForm(it)}</article>`;
@@ -400,8 +464,12 @@ function saveWorkout(f){
  try{navigator.vibrate&&navigator.vibrate(isPR?[60,40,60]:30)}catch(e){}
  Promise.resolve(_sv).then(r=>{if(r&&r.id)lastLogId=r.id}).catch(()=>{});
  if(allDayDone(exId))setTimeout(askRating,1400);
- if(autoRest()){const it=((T&&T.program&&T.program.items)||[]).find(x=>String(x.id)===String(exId));if(it&&it.rest){rtStop();rtBox();rtEnd=Date.now()+restSecs(it.rest)*1000;rtTick();rtInt=setInterval(rtTick,250)}}
- toast(isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':'اتسجل ✓');
+ let gnote='';
+ if(autoRest()){const its=((T&&T.program&&T.program.items)||[]),it=its.find(x=>String(x.id)===String(exId)&&(Number(x.day)||0)===day)||its.find(x=>String(x.id)===String(exId));
+  if(it){const gi=grpInfo(it);
+   if(gi&&!gi.last){gnote=' — كمّل على التمرين اللي بعده من غير راحة';}
+   else{const rs=gi?gi.rest:it.rest;if(rs){rtStop();rtBox();rtEnd=Date.now()+restSecs(rs)*1000;rtTick();rtInt=setInterval(rtTick,250)}}}}
+ toast((isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':'اتسجل ✓')+gnote);
  delete DRAFT[f.dataset.ex];renderProg();
 }
 function updateLast(){
