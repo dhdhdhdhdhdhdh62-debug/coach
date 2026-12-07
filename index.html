@@ -182,6 +182,11 @@ main{min-height:75vh}
 .pb-tc details{font-size:12.5px}.pb-tc details summary{cursor:pointer;color:var(--gold2)}
 .pb-tc ol{margin:6px 0 0;padding:0 18px;color:var(--muted)}.pb-tc ol b{color:var(--txt)}
 .pb-tc .pb-pv{margin-top:6px}
+
+.pb-tpl-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pb-tpl h5{margin:16px 0 0;color:var(--gold2);font-size:14px}
+.pb-tc .pb-del{border:1px solid #5a2b2b;background:#2a1414;color:var(--red);border-radius:999px;padding:6px 12px;font-size:12.5px}
+.pb-dl select{max-width:100%;margin:6px 0}
 </style>
 <style id="phase2-enhancements">
 .data-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
@@ -1071,7 +1076,10 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
 .tr-method{margin:8px 0;padding:7px 11px;border-radius:12px;border:1px solid #d7ad6240;background:#d7ad6212;color:var(--gold2);font-size:13px;font-weight:700;direction:ltr;text-align:left}
 @media(max-width:800px){.mt-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.mt-row{grid-template-columns:1fr}}
-</style></head><body>
+</style><script>/* توقيت مصر: كل التواريخ بتتحسب بتوقيت القاهرة مش UTC (قبل كده بين 12 و2 بعد نص الليل كان بيتسجل تاريخ اليوم اللي فات) */
+window.cairoToday=function(d){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d||new Date())}catch(e){var x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}};
+window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],+p[1]-1,+p[2])};</script>
+</head><body>
 <div class="wrap">
 <header class="top top-v3">
 <div class="coach-chip" id="coachChip"><button class="coach-btn" type="button" onclick="coachMenuToggle(event)" aria-haspopup="true" aria-label="قائمة الكابتن"><span class="coach-av" id="coachAv">CS</span><span class="coach-meta"><b id="coachName">Coach Shshtawi</b><small id="coachTitle">مدرب محترف</small></span><span class="coach-chev">⌄</span></button>
@@ -1304,9 +1312,9 @@ function assignSchedule(){let cid=$('scheduleClient').value,pid=Number($('schedu
 function renderWeeklyGrid(){let cid=$('scheduleClient')?.value||'',cs=loadClients(),sch=readStore(STORE.schedule);$('weeklyGrid').innerHTML=DAYS.map(day=>{let entries=sch.filter(x=>x.day===day&&(!cid||x.clientId===cid));return `<article class="schedule-day"><h3>${day}</h3>${entries.map(x=>{let c=cs.find(z=>z.id===x.clientId),p=loadPrograms().find(z=>z.id===x.programId);return `<div class="schedule-entry"><strong>${esc(c?.name||'متدرب محذوف')}</strong><small>${esc(p?.name||'برنامج محذوف')}</small><button class="btn danger" style="padding:4px 8px;margin-top:6px" onclick="removeSchedule('${x.id}')">إزالة</button></div>`}).join('')||'<small>راحة / لا يوجد برنامج</small>'}</article>`}).join('')}
 function removeSchedule(id){writeStore(STORE.schedule,readStore(STORE.schedule).filter(x=>x.id!==id));renderWeeklyGrid()}
 function renderLogExerciseOptions(){let cid=$('logClient')?.value||'',ps=cid?clientPrograms(cid):loadPrograms(),ids=[...new Set(ps.flatMap(p=>p.items.map(i=>i.id)))];let ex=ids.map(id=>EXERCISES.find(e=>e.id===id)).filter(Boolean);if(!ex.length)ex=EXERCISES;fillSelect('logExercise',ex.map(e=>({value:e.id,label:e.ar+' | '+e.en})),'اختر التمرين')}
-function saveTrainingLog(){let cid=$('logClient').value,eid=Number($('logExercise').value),sets=Number($('logSets').value),reps=Number($('logReps').value),weight=Number($('logWeight').value);if(!cid||!eid||sets<1||reps<1||weight<0){toast('راجع المتدرب والتمرين والأرقام');return}let ex=EXERCISES.find(e=>e.id===eid);let a=readStore(STORE.logs);a.unshift({id:'lg_'+Date.now(),clientId:cid,exerciseId:eid,exercise:ex.ar,section:ex.section,primary:ex.primary,date:$('logDate').value||new Date().toISOString().slice(0,10),sets,reps,weight,volume:sets*reps*weight,notes:$('logNotes').value});writeStore(STORE.logs,a);$('logNotes').value='';renderProgress();toast('تم تسجيل الأداء')}
+function saveTrainingLog(){let cid=$('logClient').value,eid=Number($('logExercise').value),sets=Number($('logSets').value),reps=Number($('logReps').value),weight=Number($('logWeight').value);if(!cid||!eid||sets<1||reps<1||weight<0){toast('راجع المتدرب والتمرين والأرقام');return}let ex=EXERCISES.find(e=>e.id===eid);let a=readStore(STORE.logs);a.unshift({id:'lg_'+Date.now(),clientId:cid,exerciseId:eid,exercise:ex.ar,section:ex.section,primary:ex.primary,date:$('logDate').value||cairoToday(),sets,reps,weight,volume:sets*reps*weight,notes:$('logNotes').value});writeStore(STORE.logs,a);$('logNotes').value='';renderProgress();toast('تم تسجيل الأداء')}
 function renderProgress(){let cid=$('volumeClient')?.value||$('logClient')?.value||'',days=$('volumePeriod')?.value||'7',logs=readStore(STORE.logs).filter(x=>!cid||x.clientId===cid);if(days!=='all'){let cutoff=new Date();cutoff.setDate(cutoff.getDate()-Number(days));logs=logs.filter(x=>new Date(x.date+'T00:00:00')>=cutoff)}let groups={};logs.forEach(x=>{let k=sectionName(x.section);groups[k]=groups[k]||{sets:0,volume:0};groups[k].sets+=x.sets;groups[k].volume+=x.volume});$('volumeSummary').innerHTML=Object.keys(groups).length?Object.entries(groups).sort((a,b)=>b[1].sets-a[1].sets).map(([k,v])=>`<div class="metric"><span>${esc(k)}</span><strong>${v.sets} جولة • ${Math.round(v.volume).toLocaleString('en-US')} كجم حجمًا</strong></div>`).join(''):'<div class="empty">لا توجد سجلات في الفترة المحددة.</div>';let span=days==='all'?30:Number(days),now=new Date(),start=new Date(now);start.setDate(now.getDate()-span);let prevStart=new Date(start);prevStart.setDate(start.getDate()-span);let previousLogs=readStore(STORE.logs).filter(x=>(!cid||x.clientId===cid)&&new Date(x.date+'T00:00:00')>=prevStart&&new Date(x.date+'T00:00:00')<start);let sumByMuscle=arr=>arr.reduce((a,x)=>{let k=sectionName(x.section);a[k]=(a[k]||0)+Number(x.sets||0);return a},{}),curM=sumByMuscle(logs),prevM=sumByMuscle(previousLogs),keys=[...new Set([...Object.keys(curM),...Object.keys(prevM)])];let compare=$('volumeComparison');if(compare)compare.innerHTML=keys.length?`<h3>مقارنة حجم التدريب بالفترة السابقة</h3>${keys.map(k=>{let a=curM[k]||0,b=prevM[k]||0,d=a-b;return `<div class="metric"><span>${esc(k)}</span><strong>${a} جولة <small style="color:var(--muted)">مقابل ${b} سابقًا</small> <em style="color:${d>=0?'var(--green)':'var(--red)'};font-style:normal">${d>0?'+':''}${d}</em></strong></div>`}).join('')}`:'<div class="empty">سجّل حصصًا في فترتين لعرض المقارنة بين الأسابيع.</div>';let hist=readStore(STORE.logs).filter(x=>!cid||x.clientId===cid).slice(0,100);$('progressHistory').innerHTML=hist.length?`<div class="table-wrap"><table class="data"><thead><tr><th>التاريخ</th><th>التمرين</th><th>الجولات × التكرارات</th><th>الوزن</th><th>الحجم (كجم)</th><th>ملاحظات</th></tr></thead><tbody>${hist.map(x=>{let c=loadClients().find(z=>z.id===x.clientId);return `<tr><td>${esc(x.date)}</td><td>${esc(c?.name||'—')}<br>${esc(x.exercise)}</td><td>${x.sets} × ${x.reps}</td><td>${x.weight} كجم</td><td>${Math.round(x.volume).toLocaleString('en-US')}</td><td>${esc(x.notes||'—')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">سجلات الأداء هتظهر هنا بعد تسجيل أول حصة.</div>'}
-function go(page){{const h=document.getElementById('homeHero');if(h)h.classList.toggle('hidden',page!=='home')}document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));if(page==='home'&&typeof renderHomeDashboard==='function')setTimeout(renderHomeDashboard,0);$('page-'+page).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='library')renderExercises();if(page==='builder'){refreshClientSelectors();renderMuscleChoices();renderBuilderChoices();renderProgramItems()}if(page==='saved')renderSaved();if(page==='clients')renderClients();if(page==='membership'){refreshClientSelectors();if($('operationDate'))$('operationDate').value=dateToday();renderMembershipPage()}if(page==='client-profile'){refreshClientSelectors();if($('profileClient')&&activeProfileClientId)$('profileClient').value=activeProfileClientId;renderClientProfile()}if(page==='schedule'){refreshClientSelectors();renderWeeklyGrid()}if(page==='progress'){refreshClientSelectors();$('logDate').value=new Date().toISOString().slice(0,10);renderProgress()}if(page==='dashboard'){refreshClientSelectors();$('measureDate').value=new Date().toISOString().slice(0,10);renderDashboard()}window.scrollTo({top:0,behavior:'smooth'})}
+function go(page){{const h=document.getElementById('homeHero');if(h)h.classList.toggle('hidden',page!=='home')}document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));if(page==='home'&&typeof renderHomeDashboard==='function')setTimeout(renderHomeDashboard,0);$('page-'+page).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='library')renderExercises();if(page==='builder'){refreshClientSelectors();renderMuscleChoices();renderBuilderChoices();renderProgramItems()}if(page==='saved')renderSaved();if(page==='clients')renderClients();if(page==='membership'){refreshClientSelectors();if($('operationDate'))$('operationDate').value=dateToday();renderMembershipPage()}if(page==='client-profile'){refreshClientSelectors();if($('profileClient')&&activeProfileClientId)$('profileClient').value=activeProfileClientId;renderClientProfile()}if(page==='schedule'){refreshClientSelectors();renderWeeklyGrid()}if(page==='progress'){refreshClientSelectors();$('logDate').value=cairoToday();renderProgress()}if(page==='dashboard'){refreshClientSelectors();$('measureDate').value=cairoToday();renderDashboard()}window.scrollTo({top:0,behavior:'smooth'})}
 
 
 // ===== Dedicated individual athlete workspace =====
@@ -1382,7 +1390,7 @@ function renderClientProfile(){
 const OPS_STORE={attendance:'csh_attendance_v1',payments:'csh_payments_v1'};
 function opsRead(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
 function opsWrite(key,value){localStorage.setItem(key,JSON.stringify(value))}
-function dateToday(){return new Date().toISOString().slice(0,10)}
+function dateToday(){return cairoToday()}
 function daysUntil(date){if(!date)return null;return Math.ceil((new Date(date+'T23:59:59')-new Date(dateToday()+'T00:00:00'))/86400000)}
 function membershipState(c){let left=daysUntil(c.membershipEnd);if(c.membershipStatus==='منتهي'||(left!==null&&left<0))return {label:'منتهي',cls:'expired',left};if(left!==null&&left<=7)return {label:'ينتهي قريبًا',cls:'soon',left};return {label:c.membershipStatus||'غير محدد',cls:'',left}}
 function openMembership(id){go('membership');if($('membershipClient'))$('membershipClient').value=id||'';renderMembershipPage()}
@@ -1420,12 +1428,12 @@ function readAnalytics(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}c
 function writeAnalytics(k,v){localStorage.setItem(k,JSON.stringify(v))}
 function openDashboard(id){go('dashboard');$('dashClient').value=id;renderDashboard()}
 function selectedDashClient(){return $('dashClient')?.value||''}
-function saveMeasurement(){let cid=selectedDashClient();if(!cid){toast('اختار المتدرب أولًا');return}let fields=['measureWeight','measureWaist','measureChest','measureArm','measureThigh'];let vals=fields.map(id=>$(id).value);if(vals.every(v=>v==='')){toast('أدخل قياسًا واحدًا على الأقل');return}let a=readAnalytics(ANALYTICS_STORE.measurements);a.unshift({id:'ms_'+Date.now(),clientId:cid,date:$('measureDate').value||new Date().toISOString().slice(0,10),weight:vals[0],waist:vals[1],chest:vals[2],arm:vals[3],thigh:vals[4],notes:$('measureNotes').value});writeAnalytics(ANALYTICS_STORE.measurements,a);fields.forEach(id=>$(id).value='');$('measureNotes').value='';renderDashboard();toast('تم حفظ القياسات')}
+function saveMeasurement(){let cid=selectedDashClient();if(!cid){toast('اختار المتدرب أولًا');return}let fields=['measureWeight','measureWaist','measureChest','measureArm','measureThigh'];let vals=fields.map(id=>$(id).value);if(vals.every(v=>v==='')){toast('أدخل قياسًا واحدًا على الأقل');return}let a=readAnalytics(ANALYTICS_STORE.measurements);a.unshift({id:'ms_'+Date.now(),clientId:cid,date:$('measureDate').value||cairoToday(),weight:vals[0],waist:vals[1],chest:vals[2],arm:vals[3],thigh:vals[4],notes:$('measureNotes').value});writeAnalytics(ANALYTICS_STORE.measurements,a);fields.forEach(id=>$(id).value='');$('measureNotes').value='';renderDashboard();toast('تم حفظ القياسات')}
 function chartSvg(points,label){if(!points.length)return '<div class="empty">لا توجد بيانات كافية للرسم البياني بعد.</div>';let vals=points.map(x=>Number(x.value)).filter(Number.isFinite);if(!vals.length)return '<div class="empty">لا توجد بيانات رقمية للرسم.</div>';let min=Math.min(...vals),max=Math.max(...vals),range=max-min||1,w=600,h=170,pad=28;let coords=points.map((x,i)=>{let xx=pad+(points.length===1?(w-2*pad)/2:i*(w-2*pad)/(points.length-1));let yy=h-pad-(Number(x.value)-min)/range*(h-2*pad);return {x:xx,y:yy,...x}});let path=coords.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');return `<div class="chart-box"><div class="muted" style="font-size:12px;margin-bottom:5px">${esc(label)} • من ${min} إلى ${max}</div><svg viewBox="0 0 ${w} ${h}" role="img"><path d="M${pad},${pad} V${h-pad} H${w-pad}" fill="none" stroke="#40516a"/><path d="${path}" fill="none" stroke="#d7ad62" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${coords.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#f0cc87"><title>${esc(p.date)}: ${p.value}</title></circle>`).join('')}${coords.filter((p,i)=>i===0||i===coords.length-1).map(p=>`<text x="${p.x}" y="${h-5}" fill="#9ba8ba" font-size="10" text-anchor="middle">${esc(p.date.slice(5))}</text>`).join('')}</svg></div>`}
 function renderDashboard(){let cid=selectedDashClient(),root=$('dashboardContent');if(!root)return;if(!cid){root.innerHTML='<div class="empty">اختار متدربًا لعرض لوحة تطوره.</div>';$('measurementHistory').innerHTML='';$('photoGallery').innerHTML='';return}let client=loadClients().find(c=>c.id===cid),ms=readAnalytics(ANALYTICS_STORE.measurements).filter(x=>x.clientId===cid).sort((a,b)=>a.date.localeCompare(b.date)),logs=readStore(STORE.logs).filter(x=>x.clientId===cid),photos=readAnalytics(ANALYTICS_STORE.photos).filter(x=>x.clientId===cid).sort((a,b)=>b.date.localeCompare(a.date));let first=ms.find(x=>x.weight!==''),last=[...ms].reverse().find(x=>x.weight!=='');let delta=first&&last?Number(last.weight)-Number(first.weight):null;let totalVol=logs.reduce((n,x)=>n+Number(x.volume||0),0);root.innerHTML=`<div class="dashboard-kpis"><div class="dashboard-kpi"><strong>${esc(last?.weight||client?.weight||'—')} <small>كجم</small></strong><span>آخر وزن مسجل</span></div><div class="dashboard-kpi"><strong>${delta===null?'—':(delta>0?'+':'')+delta.toFixed(1)}</strong><span>تغير الوزن منذ أول قياس (كجم)</span></div><div class="dashboard-kpi"><strong>${logs.length}</strong><span>سجلات أداء</span></div><div class="dashboard-kpi"><strong>${Math.round(totalVol).toLocaleString('en-US')}</strong><span>إجمالي حجم التدريب (كجم)</span></div></div><div class="builder"><div>${chartSvg(ms.filter(x=>x.weight!=='').map(x=>({date:x.date,value:x.weight})),'تطور وزن الجسم') }</div><div class="chart-box"><h3 style="margin-top:0">ملخص المتدرب</h3><p>الاسم: <strong>${esc(client?.name||'—')}</strong></p><p>الهدف: ${esc(client?.notes||'غير محدد')}</p><p>عدد القياسات: ${ms.length} • صور التقدم: ${photos.length}</p><p>عدد البرامج: ${clientPrograms(cid).length}</p></div></div>`;
 $('measurementHistory').innerHTML=ms.length?`<div class="table-wrap"><table class="data"><thead><tr><th>التاريخ</th><th>الوزن</th><th>الخصر</th><th>الصدر</th><th>الذراع</th><th>الفخذ</th><th>ملاحظات</th></tr></thead><tbody>${[...ms].reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${x.weight||'—'}</td><td>${x.waist||'—'}</td><td>${x.chest||'—'}</td><td>${x.arm||'—'}</td><td>${x.thigh||'—'}</td><td>${esc(x.notes||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">لم يتم تسجيل قياسات لهذا المتدرب بعد.</div>';
 $('photoGallery').innerHTML=photos.map(x=>`<div class="progress-photo"><img src="${x.data}" alt="صورة تقدم ${esc(x.date)}"><strong>${esc(x.label||'صورة تقدم')}</strong><small class="muted" style="display:block">${esc(x.date)}</small><button class="btn danger" style="margin-top:6px;padding:5px 8px" onclick="deleteProgressPhoto('${x.id}')">حذف</button></div>`).join('')||'<div class="empty" style="grid-column:1/-1">لا توجد صور محفوظة.</div>';try{renderPhotoCompare(photos)}catch(e){}}
-function saveProgressPhotos(){let cid=selectedDashClient(),files=[...($('progressPhoto').files||[])];if(!cid){toast('اختار المتدرب أولًا');return}if(!files.length){toast('اختار صورة واحدة على الأقل');return}let saved=0;files.forEach(file=>{if(!file.type.startsWith('image/'))return;let reader=new FileReader();reader.onload=()=>{let im=new Image();im.onload=()=>{let scale=Math.min(1,1000/Math.max(im.width,im.height)),canvas=document.createElement('canvas');canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);let data=canvas.toDataURL('image/jpeg',.72),a=readAnalytics(ANALYTICS_STORE.photos);a.unshift({id:'ph_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),clientId:cid,date:new Date().toISOString().slice(0,10),label:$('photoLabel').value||'صورة تقدم',data});try{writeAnalytics(ANALYTICS_STORE.photos,a);saved++;if(saved===files.length){$('progressPhoto').value='';renderDashboard();toast('تم حفظ الصور على الجهاز')}}catch(e){toast('مساحة التخزين ممتلئة؛ قلل عدد الصور أو حجمها')}};im.src=reader.result};reader.readAsDataURL(file)})}
+function saveProgressPhotos(){let cid=selectedDashClient(),files=[...($('progressPhoto').files||[])];if(!cid){toast('اختار المتدرب أولًا');return}if(!files.length){toast('اختار صورة واحدة على الأقل');return}let saved=0;files.forEach(file=>{if(!file.type.startsWith('image/'))return;let reader=new FileReader();reader.onload=()=>{let im=new Image();im.onload=()=>{let scale=Math.min(1,1000/Math.max(im.width,im.height)),canvas=document.createElement('canvas');canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);let data=canvas.toDataURL('image/jpeg',.72),a=readAnalytics(ANALYTICS_STORE.photos);a.unshift({id:'ph_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),clientId:cid,date:cairoToday(),label:$('photoLabel').value||'صورة تقدم',data});try{writeAnalytics(ANALYTICS_STORE.photos,a);saved++;if(saved===files.length){$('progressPhoto').value='';renderDashboard();toast('تم حفظ الصور على الجهاز')}}catch(e){toast('مساحة التخزين ممتلئة؛ قلل عدد الصور أو حجمها')}};im.src=reader.result};reader.readAsDataURL(file)})}
 function deleteProgressPhoto(id){if(!confirm('حذف صورة التقدم؟'))return;writeAnalytics(ANALYTICS_STORE.photos,readAnalytics(ANALYTICS_STORE.photos).filter(x=>x.id!==id));renderDashboard()}
 
 
@@ -1442,7 +1450,7 @@ function renderHomeDashboard(){
  // greeting + date
  const h=now.getHours(),greet=h<5?'سهران يا كوتش؟':h<12?'صباح الخير يا كوتش':h<18?'يوم سعيد يا كوتش':'مساء الخير يا كوتش';
  if(el('homeGreeting'))el('homeGreeting').textContent=greet;
- if(el('homeDate'))el('homeDate').textContent=now.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ if(el('homeDate'))el('homeDate').textContent=now.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'Africa/Cairo'});
  // today's sessions
  const todays=schedule.filter(x=>x.day===todayName);
  if(el('homeSummary'))el('homeSummary').textContent=todays.length?`عندك ${num(todays.length)} ${todays.length===1?'حصة':'حصص'} النهارده.`:'مفيش حصص مجدولة النهارده — يوم مناسب لتصميم برامج جديدة.';
@@ -1493,7 +1501,7 @@ function homeSearchGo(){const v=(document.getElementById('homeSearch')?.value||'
 function homeStartLog(id){go('progress');const s=document.getElementById('logClient');if(s){s.value=id;renderLogExerciseOptions();renderProgress()}}
 
 // Save original app and initialize the added modules
-init();refreshClientSelectors();renderHomeDashboard();if($('measureDate'))$('measureDate').value=new Date().toISOString().slice(0,10);
+init();refreshClientSelectors();renderHomeDashboard();if($('measureDate'))$('measureDate').value=cairoToday();
 </script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
 
 
@@ -1511,7 +1519,7 @@ const programs=()=>read('coachShshtawyPrograms');
 const exs=()=>typeof EXERCISES!=='undefined'?EXERCISES:[];
 const date=(d)=>new Date((d||'')+'T00:00:00');
 const dayDiff=(a,b)=>Math.floor((date(b)-date(a))/86400000);
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>cairoToday();
 const esc=(v)=>safe(v);
 const settings=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
 const muscleName=e=>String(e?.primary||e?.section||'عضلة غير محددة').split(/[+،,]/)[0].trim();
@@ -1649,7 +1657,7 @@ const MUSCLES=ENC_DICT.MUSCLES, EQUIP=ENC_DICT.EQUIP;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=m=>{try{typeof toast==='function'?toast(m):alert(m)}catch(e){}};
-const todayStr=()=>new Date().toISOString().slice(0,10);
+const todayStr=()=>cairoToday();
 
 /* ============================ CORE ============================ */
 const KEYS={overrides:'csh_exercise_overrides_v1',media:'csh_exercise_media_v1',meta:'csh_encyclopedia_meta_v1',intel:'csh_exercise_intel_settings_v1',
@@ -2622,7 +2630,7 @@ const PB={
    <div class="field"><label>مكان التدريب</label><select id="encLoc"><option value="gym">جيم</option><option value="home">منزل</option></select></div></div>
    <p class="muted" style="font-size:12px">يعتمد على هدف ومستوى البرنامج أعلاه وعلى تصنيف المكتبة. المسودة مقترح فقط: تُراجع وتُعدَّل ثم تُحفظ.</p>
    <button class="btn primary" onclick="PB.generate()">إنشاء مسودة</button></details>`;
-  host.innerHTML=`${PB.tplHtml()}${gen}<div class="pb-tabs" id="pbTabs" role="tablist">${PB.tabsHtml()}</div>
+  host.innerHTML=`${PB.tplHtml()}${gen}${PB.deloadHtml()}<div class="pb-tabs" id="pbTabs" role="tablist">${PB.tabsHtml()}</div>
   <section class="pb-day"><div class="pb-dayhead"><div class="field"><label>اسم اليوم</label><input value="${esc(d.name)}" onchange="PB.renameDay(this.value)"></div><div class="field"><label>تركيز اليوم (اختياري)</label><input value="${esc(d.focus||'')}" placeholder="مثال: صدر وكتف" onchange="PB.focusDay(this.value)"></div></div>
    <div class="row pb-dayact"><button class="btn" onclick="PB.moveDay(-1)" ${PB.day===0?'disabled':''}>→ تقديم</button><button class="btn" onclick="PB.moveDay(1)" ${PB.day===PB.days.length-1?'disabled':''}>تأخير ←</button><button class="btn" onclick="PB.copyDay()">نسخ اليوم</button><button class="btn danger" onclick="PB.deleteDay()">حذف اليوم</button></div>
    <div class="row pb-goal"><select id="encGoalSel" aria-label="نمط الوصفة">${Object.entries(PB.GOALAR).map(([k,v])=>`<option value="${k}" ${k===PB.goalKey()?'selected':''}>${v}</option>`).join('')}</select><button class="btn" onclick="PB.applyGoal('day')">تطبيق على اليوم</button><button class="btn" onclick="PB.applyGoal('all')">تطبيق على كل الأيام</button></div>
@@ -2729,6 +2737,66 @@ PB.applyTemplate=(key,vk)=>{
  if(b.hard.length)msg+=' ملاحظة: '+b.hard.length+' تمارين مستواها أعلى من مستوى البرنامج؛ استخدم «بدائل / استبدال» عند الحاجة.';
  say(msg);
 };
+
+/* ============================ قوالب خاصة + أسبوع تخفيف ============================ */
+PB.CT_KEY='csh_custom_templates_v1';
+PB.ctList=()=>{const a=Core.read(PB.CT_KEY,[]);return Array.isArray(a)?a:[]};
+PB.saveTemplate=()=>{
+ PB.ensure();const items=PB.items();if(!items.length){say('أضف تمارين للبرنامج الأول ثم احفظه كقالب');return}
+ const def=($('programName')?.value||'').trim()||'قالبي',name=(prompt('اسم القالب؟',def)||'').trim();if(!name)return;
+ const days=PB.days.map((d,i)=>({n:d.name,f:d.focus||'',items:items.filter(x=>x.day===i).map(x=>({id:x.id,sets:x.sets,reps:x.reps,rest:x.rest,load:x.load,notes:x.notes||'',rirTarget:x.rirTarget,rpeTarget:x.rpeTarget,tempo:x.tempo||'',superset:x.superset||''}))}));
+ const all=PB.ctList();all.unshift({id:'ct_'+Date.now(),name,created:cairoToday(),days});Core.write(PB.CT_KEY,all);
+ PB.render();say('اتحفظ القالب «'+name+'» ✓ — هتلاقيه في «قوالبي»');
+};
+PB.customBuild=t=>{
+ const days=[],items=[];let skipped=0;
+ t.days.forEach((d,di)=>{days.push({name:d.n,focus:d.f||''});d.items.forEach(x=>{
+  if(!rec(x.id)){skipped++;return}
+  const it={...x,uid:PB.uid(),day:di};Object.keys(it).forEach(k=>{if(it[k]===undefined||it[k]==='')delete it[k]});
+  it.notes=x.notes||'';items.push(it)})});
+ return {days,items,skipped};
+};
+PB.applyCustom=id=>{
+ const t=PB.ctList().find(x=>x.id===id);if(!t){say('القالب غير موجود');return}
+ if(PB.items().length&&!confirm('سيتم استبدال الأيام والتمارين الحالية بالقالب. متابعة؟'))return;
+ const b=PB.customBuild(t),a=PB.items();a.length=0;b.items.forEach(x=>a.push(x));PB.days=b.days.length?b.days:[{name:'اليوم 1',focus:''}];PB.day=0;
+ const nm=$('programName');if(nm&&!nm.value.trim())nm.value=t.name;
+ PB.render();say('تم تطبيق «'+t.name+'» — '+b.days.length+' أيام، '+b.items.length+' تمرين'+(b.skipped?' (تم تخطي '+b.skipped+' تمرين اتشال من المكتبة)':''));
+};
+PB.deleteCustom=id=>{const t=PB.ctList().find(x=>x.id===id);if(!t||!confirm('حذف القالب «'+t.name+'»؟'))return;Core.write(PB.CT_KEY,PB.ctList().filter(x=>x.id!==id));PB.render();say('اتحذف القالب')};
+/* أسبوع تخفيف: بيعمل برنامج جديد منفصل ومابيغيّرش الأصلي */
+PB.deloadItems=(items,mode)=>items.map(it=>{
+ const n=Math.max(1,Number(it.sets)||1);let sets=mode==='vol'?Math.max(2,Math.round(n*0.5)):Math.max(2,Math.ceil(n*0.6));sets=Math.min(sets,n);
+ const r=Number(it.rirTarget),rir=(it.rirTarget===undefined||it.rirTarget===''||!Number.isFinite(r))?3:Math.min(5,r+2);
+ const o={...it,uid:PB.uid(),sets,rirTarget:rir};
+ if(mode!=='vol'&&!/−10%/.test(String(o.load||'')))o.load=String(o.load||'حسب القدرة')+' (−10%)';
+ return o});
+PB.deload=()=>{
+ const items=PB.items();if(!items.length){say('أضف تمارين للبرنامج الأول');return}
+ const mode=$('pbDlMode')?.value||'both',src=($('programName')?.value||'').trim()||'برنامج';
+ const p={id:Date.now(),name:src+' — تخفيف',clientId:$('builderClient')?.value||'',goal:$('programGoal')?.value||'',level:$('programLevel')?.value||'',
+  notes:'أسبوع تخفيف (Deload) من «'+src+'»: '+(mode==='vol'?'نصف الجولات، نفس الأوزان':'جولات ×0.6 وأوزان −10%')+'، وRIR أعلى بـ 2. ارجع للبرنامج الأصلي بعد الأسبوع.',
+  muscles:typeof chosenMuscles!=='undefined'?[...chosenMuscles]:[],days:PB.days.map(d=>({name:d.name,focus:d.focus||''})),items:PB.deloadItems(items,mode),
+  created:new Date().toLocaleDateString('ar-EG'),updated:new Date().toISOString()};
+ const all=Core.programs();all.unshift(p);Core.write(KEYS.programs,all);
+ try{const c=$('savedCount');if(c)c.textContent=all.length;if(typeof renderSaved==='function')renderSaved()}catch(e){}
+ say('اتعمل برنامج «'+p.name+'» وهتلاقيه في البرامج المحفوظة — البرنامج الأصلي زي ما هو');
+};
+PB.deloadHtml=()=>`<details class="pb-gen pb-dl"><summary>🧘 أسبوع تخفيف الأحمال (Deload)</summary>
+ <p class="muted" style="font-size:12.5px">كل 4–6 أسابيع تدريب، أو لما الأداء ينزل والإرهاق يزيد، اعمل أسبوع بحجم أقل. بيتعمل برنامج جديد منفصل من البرنامج الحالي، والأصلي ما بيتغيّرش.</p>
+ <select id="pbDlMode" aria-label="نوع التخفيف"><option value="both">جولات ×0.6 + أوزان −10% + RIR أعلى بـ 2 (موصى به)</option><option value="vol">نصف الجولات + نفس الأوزان + RIR أعلى بـ 2</option></select>
+ <div><button class="btn primary" onclick="PB.deload()">إنشاء برنامج التخفيف</button></div></details>`;
+PB.customHtml=()=>{
+ const list=PB.ctList();
+ const head=`<div class="pb-tpl-head"><button type="button" class="btn primary" onclick="PB.saveTemplate()">💾 احفظ البرنامج الحالي كقالب</button></div>`;
+ if(!list.length)return head;
+ const cards=list.map(t=>{const n=t.days.reduce((a,d)=>a+d.items.length,0);
+  const prev=t.days.map(d=>`<li><b>${esc(d.n)}</b>: ${d.items.map(x=>{const r=rec(x.id);return r?'<bdi>'+esc(r.name_en)+'</bdi> ('+esc(x.sets)+'×'+esc(x.reps)+')':'؟'}).join('، ')}</li>`).join('');
+  return `<article class="pb-tc"><h4>${esc(t.name)}<small>${esc(t.created||'')}</small></h4><p>${t.days.length} أيام • ${n} تمرين (بنفس الجولات والتكرارات اللي حفظتها)</p>
+   <div class="pb-var"><button type="button" onclick="PB.applyCustom('${esc(t.id)}')">استخدام</button><button type="button" class="pb-del" onclick="PB.deleteCustom('${esc(t.id)}')">حذف</button></div>
+   <details><summary>معاينة التمارين</summary><ol>${prev}</ol></details></article>`}).join('');
+ return head+`<h5>قوالبي (${list.length})</h5><div class="pb-tpl-grid">${cards}</div>`;
+};
 PB.tplHtml=()=>{
  const open=PB.items().length===0?' open':'';
  const cards=Object.entries(PB.TPL).map(([k,t])=>{
@@ -2739,7 +2807,7 @@ PB.tplHtml=()=>{
    <details><summary>معاينة التمارين</summary>${prev}</details></article>`}).join('');
  return `<details class="pb-tpl"${open}><summary>📋 قوالب جاهزة (5 أنظمة تقسيم)</summary>
   <p class="muted" style="font-size:12px;margin:8px 0 0">اختار القالب وعدد الأيام وهيتملّى البرنامج بالأيام والتمارين والجولات حسب «هدف» و«مستوى» البرنامج فوق. كل حاجة بتتعدّل بعد كده.</p>
-  <div class="pb-tpl-grid">${cards}</div></details>`;
+  ${PB.customHtml()}<h5>القوالب الجاهزة</h5><div class="pb-tpl-grid">${cards}</div></details>`;
 };
 /* take over the builder's list rendering and add/remove behaviour (data is still the original currentItems array) */
 (function(){
@@ -2992,6 +3060,8 @@ const Tests={
   const withPB=fn=>{const a=currentItems.slice(),d=PB.days.map(x=>({...x})),dy=PB.day;try{currentItems.length=0;PB.reset();return fn()}finally{currentItems.length=0;a.forEach(x=>currentItems.push(x));PB.days=d;PB.day=dy}};
   T('مصمم البرامج: أيام متعددة، منع التكرار داخل اليوم فقط',()=>withPB(()=>{const x=PB.add(11),dup=PB.add(11);PB.addDay();const y=PB.add(11);return ok(x&&!dup&&y&&PB.days.length===2&&y.day===1&&currentItems.length===2)}));
   T('القوالب الجاهزة: كل المعرّفات موجودة، بدون تكرار داخل اليوم، والأيام ≤ 7',()=>{let bad=[];Object.entries(PB.TPL).forEach(([k,t])=>Object.entries(t.variants).forEach(([vk,v])=>{const b=PB.tplBuild(k,vk,'hyper','Advanced');if(!b||b.missing.length||b.days.length>7||b.items.length!==v.days.reduce((n,d)=>n+new Set(d.ex.map(e=>Array.isArray(e)?e[0]:e)).size,0))bad.push(k+vk)}));return ok(bad.length===0)});
+   T('توقيت مصر: 11:30 م UTC يتحسب اليوم التالي',()=>ok(cairoToday(new Date('2026-12-07T22:30:00Z'))==='2026-12-08'&&cairoToday(new Date('2026-12-07T21:30:00Z'))==='2026-12-07'));
+   T('تخفيف الأحمال: جولات أقل، RIR +2، وأوزان −10%',()=>{const a=PB.deloadItems([{id:11,sets:4,reps:'6–10',rest:'2 د',load:'حسب القدرة',rirTarget:2},{id:2,sets:3,rirTarget:1,load:'80'}],'both'),v=PB.deloadItems([{id:11,sets:4,rirTarget:2,load:'x'}],'vol');return ok(a[0].sets===3&&a[1].sets===2&&a[0].rirTarget===4&&/−10%/.test(a[0].load)&&v[0].sets===2&&v[0].load==='x')});
    T('مصمم البرامج: نقل ونسخ وترتيب وحذف يوم',()=>withPB(()=>{const a=PB.add(11),b=PB.add(53);PB.addDay();PB.day=0;PB.move(b.uid,-1);const ord=PB.dayItems().map(x=>x.id).join();PB.toDay(a.uid,1,true);PB.toDay(b.uid,1,false);const d1=PB.dayItems(1).length;PB.day=1;const _c=window.confirm;window.confirm=()=>true;PB.deleteDay();window.confirm=_c;return ok(ord==='53,11'&&d1===2&&PB.days.length===1&&currentItems.every(x=>x.day===0)&&currentItems.length===1)}));
   T('مصمم البرامج: التحقق من Tempo وRIR وRPE والجولات',()=>withPB(()=>{const a=PB.add(11);PB.set(a.uid,'tempo','3-1-1-0');const t1=a.tempo;PB.set(a.uid,'tempo','abc');PB.set(a.uid,'sets','50');PB.set(a.uid,'rirTarget','11');PB.set(a.uid,'rpeTarget','7.5');return ok(t1==='3-1-1-0'&&a.tempo==='3-1-1-0'&&a.sets===3&&a.rirTarget===2&&a.rpeTarget===7.5)}));
   T('مصمم البرامج: وصفات الهدف ومدة الجلسة',()=>{const s=PB.PRESET.strength.Compound,h=PB.PRESET.hyper.Isolation;const m=PB.minutes([{sets:4,reps:'6–10',rest:'2 د',tempo:'3-0-1-0'}]);return ok(s.sets===4&&s.rest==='3 د'&&h.reps==='10–15'&&PB.restSec('90 ث')===90&&PB.restSec('2 د')===120&&PB.tempoSec('3-1-1-0')===5&&m>=8&&m<=14)});
@@ -3312,7 +3382,7 @@ var rawSet=Storage.prototype.setItem;
 function rawStore(k,v){return rawSet.call(localStorage,k,v)}
 
 /* ---------- بيانات التخزين ---------- */
-var LABELS={csh_progress_photos_v1:'صور التقدم',csh_exercise_media_v1:'صور التمارين',csh_clients_v1:'ملفات المتدربين (والصور الشخصية)',csh_logs_v1:'سجل الأداء',coachShshtawyPrograms:'البرامج',csh_payments_v1:'المدفوعات',csh_measurements_v1:'القياسات',csh_attendance_v1:'الحضور'};
+var LABELS={csh_progress_photos_v1:'صور التقدم',csh_exercise_media_v1:'صور التمارين',csh_clients_v1:'ملفات المتدربين (والصور الشخصية)',csh_custom_templates_v1:'قوالبي',csh_logs_v1:'سجل الأداء',coachShshtawyPrograms:'البرامج',csh_payments_v1:'المدفوعات',csh_measurements_v1:'القياسات',csh_attendance_v1:'الحضور'};
 function isDataKey(k){return k!==LAST&&k!==META&&(/^csh_/.test(k)||k==='coachShshtawyPrograms')}
 function allKeys(){var a=[];for(var i=0;i<localStorage.length;i++)a.push(localStorage.key(i));return a}
 function sizeOf(k){var v=localStorage.getItem(k);return k.length+(v?v.length:0)}

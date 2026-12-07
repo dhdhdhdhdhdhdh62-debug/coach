@@ -181,6 +181,9 @@ html[data-theme=light] .mtb{background:#fff4dc;color:#7a5200;border-color:#e0b24
 .rate-bt{display:flex;gap:8px;margin-top:14px}.rate-bt .btn{margin:0}.rate-bt .btn.g{background:var(--panel2);color:var(--txt);border:1px solid var(--line);box-shadow:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<script>/* توقيت مصر: كل التواريخ بتتحسب بتوقيت القاهرة مش UTC (قبل كده بين 12 و2 بعد نص الليل كان بيتسجل تاريخ اليوم اللي فات) */
+window.cairoToday=function(d){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d||new Date())}catch(e){var x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}};
+window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],+p[1]-1,+p[2])};</script>
 </head>
 <body>
 <header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo mono',textContent:'CS'}))"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div></div><span class="status pend" id="sync">جاري الاتصال…</span><span class="hbtns"><button type="button" class="mini hidden" id="inst">📲 ثبّت التطبيق</button><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span></header>
@@ -204,7 +207,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
 function msg(h){$('msg').classList.remove('hidden');$('msg').innerHTML=h;['prog','hist','body','photos'].forEach(i=>$(i).classList.add('hidden'));$('tabs').classList.add('hidden')}
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>cairoToday();
 const num=v=>{const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:NaN};
 function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('csh_theme',t)}catch(e){}$('thm').textContent=t==='light'?'🌙':'☀️';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f4f6fb':'#070d18'}
 $('thm').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
@@ -483,7 +486,7 @@ function askRating(){
   b.remove();toast('اتبعت للكابتن ✓')}
 }
 function weekCard(w){
- const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const ws=ymd(t0);
+ const n=new Date(),t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const ws=ymd(t0);
  const cur=w.filter(l=>l.date>=ws);if(!cur.length)return '';
  const vol=l=>Array.isArray(l.perSet)&&l.perSet.length?l.perSet.reduce((a,s)=>a+s.weight*s.reps,0):(Number(l.sets)||0)*(Number(l.reps)||0)*(Number(l.weight)||0);
  const sets=cur.reduce((a,l)=>a+(Number(l.sets)||0),0),v=Math.round(cur.reduce((a,l)=>a+vol(l),0)),days=new Set(cur.map(l=>l.date)).size;
@@ -494,7 +497,7 @@ function weekCard(w){
 }
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=commitCard()+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?w.map(l=>EDIT&&EDIT.id===l.id?editForm(l):`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}${editBar(l)}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ $('hist').innerHTML=commitCard()+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?w.map(l=>EDIT&&EDIT.id===l.id?editForm(l):`<div class="log"><div><b>${esc(l.exercise)}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}${editBar(l)}</div>`).join(''):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
  const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
 }
 function renderBody(){
@@ -522,7 +525,7 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const WD=['س','ح','ن','ث','ر','خ','ج'];
 function commitStats(){
  const set=new Set(LOGS.filter(l=>l.kind==='workout'&&/^\d{4}-\d{2}-\d{2}$/.test(l.date||'')).map(l=>l.date));
- const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),ws=new Date(t0);
+ const n=new Date(),t0=cairoDay0(),ws=new Date(t0);
  ws.setDate(t0.getDate()-(t0.getDay()+1)%7); // الأسبوع بيبدأ السبت
  const week=[];for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const k=ymd(d);week.push({k,done:set.has(k),today:k===ymd(t0)})}
  const c=new Date(t0);if(!set.has(ymd(c)))c.setDate(c.getDate()-1);
@@ -598,7 +601,7 @@ document.addEventListener('click',e=>{
 setInterval(()=>{if(!EDIT&&LOGS.some(canEdit))renderHist()},60000); // يخفي الأزرار لما الوقت يخلص
 
 // ===== الوقت =====
-function tickClock(){const d=new Date();$('clockT').textContent=d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});$('clockD').textContent=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}
+function tickClock(){const d=new Date();$('clockT').textContent=d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});$('clockD').textContent=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Cairo'})}
 tickClock();setInterval(tickClock,15000);
 
 // ===== تايمر الراحة =====
@@ -631,7 +634,7 @@ function renderPhotos(){
   catch(err){phData=null;$('pprev').innerHTML='';toast('الصورة مش مقبولة — جرب صورة تانية')}};
  $('pf').onsubmit=e=>{e.preventDefault();if(!phData||!window.__savePhoto)return;const label=new FormData($('pf')).get('label')||'صورة';
   window.__savePhoto({date:today(),label:String(label).slice(0,40),data:phData});
-  phSent.unshift({src:phData,label:String(label),time:new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})});
+  phSent.unshift({src:phData,label:String(label),time:new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})});
   phData=null;$('pfile').value='';$('pprev').innerHTML='';$('psend').disabled=true;renderThumbs();toast('اتبعتت للكابتن ✓')};
 }
 (function(){
