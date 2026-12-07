@@ -585,7 +585,9 @@ export function buildSnapshot(p,exById){
   return {name:p.name||'برنامج',goal:p.goal||'',notes:p.notes||'',days,items};
 }
 
-let S={app:null,auth:null,db:null,user:null,api:null,busy:false,msg:'',links:jget(LINK_KEY,{})};
+let S={app:null,auth:null,db:null,user:null,api:null,busy:false,msg:'',netFail:false,links:jget(LINK_KEY,{})};
+const isNet=e=>/network|unavailable|offline|fetch|import|timeout/i.test(String((e&&e.code)||'')+' '+String((e&&e.message)||''));
+const isOff=()=>navigator.onLine===false||S.netFail;
 function cfg(){return (window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&window.FIREBASE_CONFIG.apiKey!=='PASTE_HERE')?window.FIREBASE_CONFIG:jget(CFG_KEY,null)}
 async function fb(){
   if(S.api)return S.api;
@@ -681,12 +683,22 @@ async function restore(){
 }
 function sheet(){let s=$('onlineSheet');if(!s){s=document.createElement('div');s.id='onlineSheet';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');document.body.appendChild(s)}return s}
 function close(){const s=$('onlineSheet');if(s)s.remove()}
-async function act(fn,okMsg){S.busy=true;render();try{const r=await fn();S.msg=okMsg?okMsg(r):''}catch(e){console.error(e);S.msg='حصل خطأ: '+(e&&e.code?e.code:(e&&e.message)||e)}S.busy=false;render()}
+async function act(fn,okMsg){S.busy=true;render();try{const r=await fn();S.msg=okMsg?okMsg(r):''}catch(e){console.error(e);if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت دلوقتي — اتحوّلت لوضع الأوفلاين.'}else S.msg='حصل خطأ: '+(e&&e.code?e.code:(e&&e.message)||e)}S.busy=false;render()}
 function render(){
   const s=sheet(),c=cfg();let h=`<div class="ol-box"><div class="ol-head"><b>المتدربين أونلاين</b><button class="ol-x" data-a="close" aria-label="إغلاق">✕</button></div>`;
   if(S.msg)h+=`<p class="ol-msg">${esc(S.msg)}</p>`;
   if(!c){h+=`<p>الصق إعدادات Firebase (الكود اللي بيبدأ بـ apiKey) هنا:</p><textarea id="olCfg" rows="6" dir="ltr"></textarea><button class="ol-b" data-a="savecfg">حفظ الإعدادات</button><p class="ol-s">الأفضل تحط الإعدادات في ملف firebase-config.js جنب الملفات (شوف دليل الإعداد).</p>`}
   else if(!baseUrl()){h+=`<p>لازم التطبيق يكون مرفوع على رابط (https) عشان روابط المتدربين تشتغل. افتحه من الرابط بعد الرفع.</p>`}
+  else if(isOff()){
+    const cl=clients(),pr=programs();
+    h+=`<p class=\"ol-s\">🔌 أنت أوفلاين. تقدر تنسخ وتبعت روابط المتدربين المحفوظة. إرسال البرنامج وسحب السجلات وإنشاء الروابط هيشتغلوا لما النت يرجع.</p><button class=\"ol-b ol-g\" data-a=\"retry\">جرّب الاتصال تاني</button>`;
+    if(!cl.length)h+='<p>مفيش متدربين متسجلين على الجهاز ده.</p>';
+    else if(!Object.keys(S.links).length)h+='<p>مفيش روابط محفوظة على الجهاز. سجّل دخول مرة واحدة وإنت أونلاين عشان الروابط تتحفظ وتفتح أوفلاين بعد كده.</p>';
+    cl.forEach(x=>{const l=S.links[x.id];h+=`<div class=\"ol-c\"><b>${esc(x.name)}</b>`;
+      if(!l)h+='<div class=\"ol-s\">مفيش رابط لسه — محتاج نت لإنشائه.</div>';
+      else h+=`<div class=\"ol-s\">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div><div class=\"ol-r\"><button class=\"ol-b\" data-a=\"wa\" data-c=\"${esc(x.id)}\">إرسال الرابط واتساب</button><button class=\"ol-b ol-g\" data-a=\"copy\" data-c=\"${esc(x.id)}\">نسخ الرابط</button></div>`;
+      h+='</div>'});
+  }
   else if(!S.user){h+=`<p>سجّل دخول بحساب الكابتن:</p><input id="olEm" type="email" autocomplete="username" placeholder="الإيميل" dir="ltr"><input id="olPw" type="password" autocomplete="current-password" placeholder="كلمة السر" dir="ltr"><button class="ol-b" data-a="login" ${S.busy?'disabled':''}>دخول</button>`}
   else{
     const cl=clients(),pr=programs();
@@ -706,6 +718,7 @@ function render(){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('#onlineSheet [data-a]');if(!b)return;const a=b.dataset.a,cid=b.dataset.c;
   if(a==='close')return close();
+  if(a==='retry'){S.netFail=false;S.msg='';return open()}
   if(a==='savecfg'){const c=parseConfig($('olCfg').value);if(!c){S.msg='الإعدادات غير مفهومة';return render()}jset(CFG_KEY,c);S.msg='تم الحفظ';return open()}
   if(a==='login'){const em=$('olEm').value.trim(),pw=$('olPw').value;if(!em||!pw)return;return act(async()=>{await fb();await S.api.signInWithEmailAndPassword(S.auth,em,pw)},()=>'')}
   if(a==='logout')return act(async()=>{await S.api.signOut(S.auth);S.user=null},()=>'');
@@ -717,7 +730,9 @@ document.addEventListener('click',async e=>{
   if(a==='copy'){try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}}
   if(a==='wa'){const c=clients().find(x=>x.id===cid),u=linkFor(cid);const t=`*Coach Shshtawi* 🏋️\nأهلًا ${c?c.name:''} 👋\nده رابط صفحتك الخاصة: ${u}\nافتحه وسجّل تمارينك وقياساتك أول بأول، وبرنامجك هيظهر لك فيه.`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
 });
-async function open(){S.msg=S.msg||'';render();if(cfg()&&baseUrl()&&!S.api){try{await fb()}catch(e){S.msg='تعذر تحميل Firebase (تأكد من الإنترنت)';render()}}}
+async function open(){S.msg=S.msg||'';render();if(cfg()&&baseUrl()&&!S.api&&!isOff()){try{await fb()}catch(e){if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت — اتحوّلت لوضع الأوفلاين.'}else S.msg='تعذر تحميل Firebase: '+((e&&e.code)||(e&&e.message)||e);render()}}}
+window.addEventListener('online',()=>{S.netFail=false;if($('onlineSheet')){S.msg='';open()}});
+window.addEventListener('offline',()=>{if($('onlineSheet'))render()});
 const st=document.createElement('style');st.textContent=`
 #onlineFab{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:9990;background:#e2b04e;color:#1a1405;border:0;border-radius:99px;padding:11px 16px;font:700 14px system-ui,Tahoma,Arial;box-shadow:0 6px 20px #0008}
 #onlineSheet{position:fixed;inset:0;z-index:9995;background:#000b;display:flex;align-items:flex-end;justify-content:center}
