@@ -4190,4 +4190,29 @@ function renderPhotoCompare(photos){
  try{tidy()}catch(e){console.error(e)}
 })();
 </script>
+<style id="hm-builder-css">
+#page-builder .sectionhead .eyebrow,#page-builder .sectionhead .muted,#page-builder .sectionhead .pill{display:none}
+#page-builder .sectionhead{margin-bottom:10px}
+#goalGuide{padding:10px 13px;cursor:pointer}
+#goalGuide strong{margin:0}
+#goalGuide strong::after{content:" ⌄";color:#e2b04e}
+#goalGuide:not(.hm-open)>*:not(strong){display:none}
+#goalGuide.hm-open strong{margin-bottom:5px}
+#goalGuide.hm-open strong::after{content:" ⌃"}
+#programNotes{min-height:46px;height:46px}
+#muscleChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#muscleChoices .muscle{padding:8px;font-size:11.5px;gap:5px;border-radius:12px;min-width:0;line-height:1.3}
+#muscleChoices .muscle input{width:15px;height:15px;flex:0 0 15px}
+#builderChoices .builder-choice{grid-template-columns:56px minmax(0,1fr) auto;padding:6px;gap:8px}
+#builderChoices .builder-choice img{width:56px}
+</style>
+<script id="hm-builder-js">
+(function(){
+ var g=document.getElementById('goalGuide');
+ if(g)g.addEventListener('click',function(){g.classList.toggle('hm-open')});
+ var pg=document.getElementById('page-builder');
+ function shut(){[].forEach.call(pg.querySelectorAll('details.pb-tpl:not([data-hm])'),function(d){d.setAttribute('data-hm','1');d.removeAttribute('open')})}
+ if(pg){new MutationObserver(shut).observe(pg,{childList:true,subtree:true});shut()}
+})();
+</script>
 </body></html>
