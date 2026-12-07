@@ -21,6 +21,7 @@ html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#
 @keyframes cs-draw{to{stroke-dashoffset:0}}
 @keyframes cs-plate{to{transform:scaleY(1)}}
 @keyframes cs-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#cshSplash .cs-logo{width:min(70vw,300px);height:auto;opacity:0;transform:scale(.88);animation:cs-pop .7s cubic-bezier(.2,.9,.3,1) .05s forwards}@keyframes cs-pop{to{opacity:1;transform:none}}html[data-theme=light] #cshSplash .cs-logo{filter:brightness(.78) saturate(1.25) drop-shadow(0 0 1px #5c3a18)}
 @media print{#cshSplash{display:none!important}}
 </style>
 <title>Coach Shshtawi | صفحة المتدرب</title>
@@ -236,7 +237,7 @@ window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],
 </head>
 <body>
 <div id="cshSplash" aria-hidden="true">
-<svg viewBox="0 0 240 80" focusable="false"><line class="cs-bar" x1="24" y1="40" x2="216" y2="40"/><rect class="cs-pl cs-in" x="64" y="12" width="10" height="56" rx="3"/><rect class="cs-pl cs-in" x="166" y="12" width="10" height="56" rx="3"/><rect class="cs-pl cs-ou" x="49" y="22" width="10" height="36" rx="3"/><rect class="cs-pl cs-ou" x="181" y="22" width="10" height="36" rx="3"/></svg>
+<img class="cs-logo" src="logo-mark.png" alt="">
 <p class="cs-name" id="cshSplashName">Coach Shshtawi</p>
 <p class="cs-sub" id="cshSplashSub">صفحتك مع الكابتن</p>
 </div>

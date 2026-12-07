@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><script>try{if(localStorage.getItem("csh_theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="Coach Shshtawi"><meta property="og:title" content="Coach Shshtawi"><meta property="og:description" content="صفحتك الخاصة: برنامجك وتمارينك وتقدمك مع الكابتن"><meta property="og:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/"><meta name="twitter:card" content="summary"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><style id="csh-splash-css">
 #cshSplash{--sb:#070d18;--sg:#e2b04e;--sg2:#f0c97a;--st:#eef2f8;--sm:#93a1b8;position:fixed;inset:0;z-index:100000;background:var(--sb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;text-align:center;-webkit-tap-highlight-color:transparent}
-html[data-theme=light] #cshSplash{--sb:#f4f6fb;--sg:#c8901f;--sg2:#8a5d06;--st:#142033;--sm:#5a6a85}
+html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#3b2108;--sm:#7a5a3a}
 #cshSplash.cs-out{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
 #cshSplash svg{width:min(62vw,260px);height:auto;overflow:visible}
 #cshSplash .cs-bar{stroke:var(--sg);stroke-width:4;stroke-linecap:round;fill:none;stroke-dasharray:192;stroke-dashoffset:192;animation:cs-draw .6s cubic-bezier(.3,.7,.2,1) .1s forwards}
@@ -13,6 +13,7 @@ html[data-theme=light] #cshSplash{--sb:#f4f6fb;--sg:#c8901f;--sg2:#8a5d06;--st:#
 @keyframes cs-draw{to{stroke-dashoffset:0}}
 @keyframes cs-plate{to{transform:scaleY(1)}}
 @keyframes cs-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#cshSplash .cs-logo{width:min(70vw,300px);height:auto;opacity:0;transform:scale(.88);animation:cs-pop .7s cubic-bezier(.2,.9,.3,1) .05s forwards}@keyframes cs-pop{to{opacity:1;transform:none}}html[data-theme=light] #cshSplash .cs-logo{filter:brightness(.78) saturate(1.25) drop-shadow(0 0 1px #5c3a18)}
 @media print{#cshSplash{display:none!important}}
 </style>
 <title>Coach Shshtawi | Training System PRO+ Illustrated</title>
@@ -1113,7 +1114,7 @@ window.cairoToday=function(d){try{return new Intl.DateTimeFormat('en-CA',{timeZo
 window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],+p[1]-1,+p[2])};</script>
 </head><body>
 <div id="cshSplash" aria-hidden="true">
-<svg viewBox="0 0 240 80" focusable="false"><line class="cs-bar" x1="24" y1="40" x2="216" y2="40"/><rect class="cs-pl cs-in" x="64" y="12" width="10" height="56" rx="3"/><rect class="cs-pl cs-in" x="166" y="12" width="10" height="56" rx="3"/><rect class="cs-pl cs-ou" x="49" y="22" width="10" height="36" rx="3"/><rect class="cs-pl cs-ou" x="181" y="22" width="10" height="36" rx="3"/></svg>
+<img class="cs-logo" src="logo-mark.png" alt="">
 <p class="cs-name" id="cshSplashName">Coach Shshtawi</p>
 <p class="cs-sub" id="cshSplashSub">لوحة الكابتن</p>
 </div>
@@ -1135,7 +1136,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="coach-chip" id="coachChip"><button class="coach-btn" type="button" onclick="coachMenuToggle(event)" aria-haspopup="true" aria-label="قائمة الكابتن"><span class="coach-av" id="coachAv">CS</span><span class="coach-meta"><b id="coachName">Coach Shshtawi</b><small id="coachTitle">مدرب محترف</small></span><span class="coach-chev">⌄</span></button>
 <div class="coach-menu hidden" id="coachMenu"><button onclick="coachPickPhoto()">تغيير الصورة الشخصية</button><button onclick="coachEditName()">تعديل الاسم والمسمى</button><button onclick="coachMenuToggle();go('trainee')">وضع المتدرب</button><button onclick="coachMenuToggle();go('guide')">دليل الاستخدام</button></div></div>
 <div class="tagline">Train Smart .. Get Stronger</div>
-<div class="brand-v3"><svg class="logo-svg" viewBox="0 0 132 64" role="img" aria-label="Coach Shshtawi"><defs><linearGradient id="lgGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8dc9a"/><stop offset=".55" stop-color="#e2b04e"/><stop offset="1" stop-color="#a97723"/></linearGradient></defs><g fill="url(#lgGold)"><rect x="6" y="25" width="8" height="14" rx="3"/><rect x="14" y="17" width="12" height="30" rx="4"/><rect x="28" y="9" width="14" height="46" rx="5"/><rect x="42" y="28" width="48" height="8" rx="3"/><rect x="90" y="9" width="14" height="46" rx="5"/><rect x="106" y="17" width="12" height="30" rx="4"/><rect x="118" y="25" width="8" height="14" rx="3"/></g></svg>
+<div class="brand-v3"><img class="logo-svg" src="logo-mark.png" alt="Coach Shshtawi">
 <div class="wordmark"><b>COACH SHSHTAWI</b><span>Training System PRO+</span></div></div>
 <button class="thm-btn" id="thm" type="button" aria-label="تبديل الوضع الليلي/النهاري">☀️</button>
 </header>
@@ -4448,7 +4449,8 @@ body:has(.more-sheet.open) #onlineFab{display:none!important}
  try{if(typeof PB.render==='function'&&document.getElementById('pbTabs'))PB.render()}catch(e){console.error(e)}
 })();
 </script>
-<style id="theme-light-tan">/* ===== light theme (tan / orange) ===== */
+<style id="theme-light-tan">.logo-svg{width:auto!important;height:58px!important;object-fit:contain}
+/* ===== light theme (tan / orange) ===== */
 html[data-theme=light] body{background:radial-gradient(ellipse at 80% -15%,#f0e3d2 0,transparent 42%),var(--bg)}
 html[data-theme=light] .logo{background:linear-gradient(135deg,#ffa556,#f3e1c8);box-shadow:0 8px 30px rgba(215,173,98,0.2)}
 html[data-theme=light] .hero{border:1px solid #cbb294;background:linear-gradient(115deg,#ead8c1,#e8d4ba 60%,#ead7bf)}
