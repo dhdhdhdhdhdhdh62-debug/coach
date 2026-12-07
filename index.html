@@ -565,7 +565,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{box-shadow:0 0 0
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const LS=localStorage,$=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CFG_KEY='csh_online_cfg_v1',LINK_KEY='csh_online_links_v1';
+const CFG_KEY='csh_online_cfg_v1',LINK_KEY='csh_online_links_v1',NEW_KEY='cshx_new_logs_v1';
 const jget=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{LS.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 const say=m=>{try{window.toast(m)}catch(e){alert(m)}};
@@ -585,16 +585,17 @@ export function buildSnapshot(p,exById){
   return {name:p.name||'برنامج',goal:p.goal||'',notes:p.notes||'',days,items};
 }
 
-let S={app:null,auth:null,db:null,user:null,api:null,busy:false,msg:'',netFail:false,links:jget(LINK_KEY,{})};
+let S={app:null,auth:null,db:null,user:null,api:null,busy:false,msg:'',netFail:false,links:jget(LINK_KEY,{}),newCounts:jget(NEW_KEY,{}),pb:new Set(),bkMeta:null,bkErr:'',bkConflict:null,bkBusy:false,bkForce:false,autoDone:false,lastAuto:0};
 const isNet=e=>/network|unavailable|offline|fetch|import|timeout/i.test(String((e&&e.code)||'')+' '+String((e&&e.message)||''));
 const isOff=()=>navigator.onLine===false||S.netFail;
 function cfg(){return (window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&window.FIREBASE_CONFIG.apiKey!=='PASTE_HERE')?window.FIREBASE_CONFIG:jget(CFG_KEY,null)}
-async function fb(){
-  if(S.api)return S.api;
+let FBP=null;
+function fb(){if(S.api)return Promise.resolve(S.api);if(!FBP)FBP=fb0().catch(e=>{FBP=null;throw e});return FBP}
+async function fb0(){
   const c=cfg();if(!c)throw new Error('no-config');
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   S.app=A.initializeApp(c);S.auth=Au.getAuth(S.app);S.db=Fs.getFirestore(S.app);S.api={...Au,...Fs};
-  Au.onAuthStateChanged(S.auth,u=>{S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().finally(render);else render()});
+  Au.onAuthStateChanged(S.auth,u=>{S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().catch(()=>{}).finally(()=>{render();autoRun()});else render()});
   return S.api;
 }
 const clients=()=>jget('csh_clients_v1',[]);
@@ -613,25 +614,32 @@ async function createLink(cid){
   S.links[cid]={tid,program:''};jset(LINK_KEY,S.links);
 }
 async function sendProgram(cid,pid){
-  const l=S.links[cid],p=programs().find(x=>String(x.id)===String(pid));if(!l||!p)return;
+  const l=S.links[cid],p=programs().find(x=>String(x.id)===String(pid));if(!l||!p)return false;
   const ex=(typeof EXERCISES!=='undefined')?EXERCISES:[];
   const snap=buildSnapshot(p,id=>ex.find(e=>Number(e.id)===Number(id)));
-  if(!snap.items.length){say('البرنامج فاضي');return}
+  if(!snap.items.length){say('البرنامج فاضي');return false}
   const {doc,updateDoc}=S.api;await updateDoc(doc(S.db,'trainees',l.tid),{program:snap,name:(clients().find(x=>x.id===cid)||{}).name||'',updatedAt:Date.now()});
-  l.program=snap.name;jset(LINK_KEY,S.links);
+  l.program=snap.name;jset(LINK_KEY,S.links);return true;
 }
-async function pull(cid){
+async function pull(cid,opt){
+  if(S.pb.has(cid))return 0;S.pb.add(cid);
+  try{return await pull0(cid,opt||{})}finally{S.pb.delete(cid)}
+}
+async function pull0(cid,opt){
   const l=S.links[cid];if(!l)return 0;const {collection,getDocs,query,orderBy}=S.api;
-  const snap=await getDocs(query(collection(S.db,'trainees',l.tid,'logs'),orderBy('createdAt','asc')));
+  const lk='cshx_log_pull_'+l.tid,lastL=Number(LS.getItem(lk))||0,wh=S.api.where;let mxL=lastL;
+  const lc=collection(S.db,'trainees',l.tid,'logs');
+  const snap=await getDocs(opt.inc&&lastL?query(lc,wh('createdAt','>',lastL-3*864e5),orderBy('createdAt','asc')):query(lc,orderBy('createdAt','asc')));
   const logs=jget('csh_logs_v1',[]),ms=jget('csh_measurements_v1',[]),ex=(typeof EXERCISES!=='undefined')?EXERCISES:[];
   const haveL=new Set(logs.map(x=>x.id)),haveM=new Set(ms.map(x=>x.id));let n=0;
-  snap.forEach(d=>{const x=d.data();
+  snap.forEach(d=>{const x=d.data();mxL=Math.max(mxL,Number(x.createdAt)||0);
     if(x.kind==='workout'){const id='fb_'+d.id;if(haveL.has(id))return;const e=ex.find(q=>Number(q.id)===Number(x.exerciseId))||{};
       const sets=Number(x.sets)||0,reps=Number(x.reps)||0,weight=Number(x.weight)||0;
       logs.unshift({id,clientId:cid,exerciseId:Number(x.exerciseId)||0,exercise:e.ar||x.exercise,section:e.section||'',primary:e.primary||'',secondary:e.secondary||'',date:x.date,sets,reps,weight,perSet:[],volume:sets*reps*weight,rir:'',rpe:'',tempo:'',quality:'',notes:x.notes||'',source:'trainee'});n++}
     else if(x.kind==='body'){const id='fbm_'+d.id;if(haveM.has(id))return;
       ms.unshift({id,clientId:cid,date:x.date,weight:x.weight!=null?String(x.weight):'',waist:x.waist!=null?String(x.waist):'',chest:x.chest!=null?String(x.chest):'',arm:x.arm!=null?String(x.arm):'',thigh:x.thigh!=null?String(x.thigh):'',notes:x.notes||''});n++}});
-  if(n){jset('csh_logs_v1',logs);jset('csh_measurements_v1',ms)}
+  if(n){if(!(jset('csh_logs_v1',logs)&&jset('csh_measurements_v1',ms)))throw new Error('مساحة تخزين الجهاز ممتلئة — خد نسخة احتياطية وامسح صور قديمة')}
+  if(mxL>lastL){try{LS.setItem(lk,String(mxL))}catch(e){}}
   let np=0;
   try{
     const PK='csh_progress_photos_v1',lastK='csh_photo_pull_'+l.tid,last=Number(localStorage.getItem(lastK))||0,{where}=S.api;
@@ -651,6 +659,178 @@ async function pull(cid){
   if(n||np){try{window.renderProgress&&window.renderProgress()}catch(e){}try{window.renderDashboard&&window.renderDashboard()}catch(e){}}
   return n+np;
 }
+
+
+/* ===== v2: عدّاد السجلات الجديدة + سحب تلقائي ===== */
+function newText(n){n=Number(n)||0;const t=n.toLocaleString('ar-EG');if(n===1)return 'سجل جديد';if(n===2)return 'سجلان جديدان';return n>=3&&n<=10?t+' سجلات جديدة':t+' سجل جديد'}
+const totalNew=()=>Object.values(S.newCounts).reduce((a,b)=>a+(Number(b)||0),0);
+function newChip(cid){const n=S.newCounts[cid];return n?` <span class="ol-new">🔔 ${esc(newText(n))}</span> <button class="ol-l" data-a="seen" data-c="${esc(cid)}">تمت المراجعة</button>`:''}
+function updateFab(){const f=$('onlineFab');if(f){const n=totalNew();f.textContent='🌐 المتدربين أونلاين'+(n?' • 🔔 '+n.toLocaleString('ar-EG'):'')}decorateClients()}
+function decorateClients(){
+  document.querySelectorAll('#clientList .client-card').forEach(card=>{
+    card.querySelectorAll('.csh-new').forEach(x=>x.remove());
+    const b=card.querySelector('button[onclick*="openClientProfile"]'),m=b&&/'([^']+)'/.exec(b.getAttribute('onclick')||'');if(!m)return;
+    const n=S.newCounts[m[1]];if(!n||!card.firstElementChild)return;
+    const el=document.createElement('small');el.className='csh-new';el.textContent='🔔 '+newText(n);card.firstElementChild.appendChild(el)});
+}
+function markSeen(cid){if(cid&&S.newCounts[cid]){delete S.newCounts[cid];jset(NEW_KEY,S.newCounts);updateFab()}}
+async function autoPull(){
+  let total=0;
+  for(const c of clients()){if(!S.links[c.id])continue;
+    try{const n=await pull(c.id,{inc:true});if(n){S.newCounts[c.id]=(S.newCounts[c.id]||0)+n;total+=n}}catch(e){console.error(e)}}
+  jset(NEW_KEY,S.newCounts);updateFab();
+  if(total)say('🔔 وصلك '+newText(total)+' من المتدربين');
+}
+
+/* ===== v2: نسخة احتياطية سحابية مشفرة (AES-GCM بكلمة سر النسخة، قبل ما تطلع من الجهاز) ===== */
+const BK='coachBackup',BK_PASS='cshx_bk_pass',BK_AT='cshx_bk_at',BK_SIG='cshx_bk_sig',BK_DEV='cshx_device';
+const BK_SKIP=/^(csh_progress_photos_v1|csh_exercise_media_v1|csh_last_backup_v1|csh_online_cfg_v1|csh_online_links_v1|csh_exlib_v2_notice|csh_photo_pull_.*|csh_nudged.*)$/;
+const isBkKey=k=>(/^csh_/.test(k)||k==='coachShshtawyPrograms')&&!BK_SKIP.test(k);
+const devId=()=>{let d=LS.getItem(BK_DEV);if(!d){d=randomId();try{LS.setItem(BK_DEV,d)}catch(e){}}return d};
+function collect(){
+  const d={},ks=[];for(let i=0;i<LS.length;i++){const k=LS.key(i);if(isBkKey(k))ks.push(k)}
+  ks.sort().forEach(k=>{const v=LS.getItem(k);if(v==null)return;let j;try{j=JSON.parse(v)}catch(e){d[k]={__raw:v};return}
+    if(k==='csh_clients_v1'&&Array.isArray(j))j=j.map(c=>{const r={...c};delete r.photo;return r});d[k]=j});
+  return d;
+}
+const hasContent=d=>['csh_clients_v1','coachShshtawyPrograms','csh_payments_v1','csh_logs_v1'].some(k=>Array.isArray(d[k])&&d[k].length);
+function sig(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+t.length}
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function derive(pass,salt){const m=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function pipe(u8,S_){const w=S_.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(S_.readable).arrayBuffer())}
+async function seal(text,pass){
+  let body=te.encode(text),z=0;
+  if(typeof CompressionStream!=='undefined'){try{body=await pipe(body,new CompressionStream('gzip'));z=1}catch(e){body=te.encode(text);z=0}}
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await derive(pass,salt);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,body));
+  return {z,salt:b64(salt),iv:b64(iv),data:b64(ct)};
+}
+async function unseal(m,data,pass){
+  const key=await derive(pass,unb64(m.salt));
+  let body=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(m.iv)},key,unb64(data)));
+  if(m.z)body=await pipe(body,new DecompressionStream('gzip'));
+  return td.decode(body);
+}
+async function loadMeta(){
+  try{const {doc,getDoc}=S.api;const m=await getDoc(doc(S.db,BK,'meta'));S.bkMeta=m.exists()?m.data():null;S.bkErr=''}
+  catch(e){if(e&&e.code==='permission-denied')S.bkErr='rules'}
+  render();
+}
+async function backupNow(manual){
+  if(!S.user)throw new Error('سجّل دخول الكابتن الأول');
+  const pass=LS.getItem(BK_PASS);if(!pass)throw new Error('فعّل النسخة السحابية الأول (كلمة سر النسخة)');
+  const data=collect();
+  if(!hasContent(data)){if(manual)throw new Error('مفيش بيانات تتحفظ لسه');return false}
+  const txt=JSON.stringify({v:1,data}),sg=sig(txt);
+  if(!manual&&sg===LS.getItem(BK_SIG))return false;
+  const {doc,getDoc,setDoc,deleteDoc}=S.api;
+  try{
+    const mref=doc(S.db,BK,'meta'),ms=await getDoc(mref),cur=ms.exists()?ms.data():null;
+    if(cur&&cur.device!==devId()&&Number(cur.updatedAt)>(Number(LS.getItem(BK_AT))||0)&&!S.bkForce){S.bkConflict=cur;throw new Error('conflict')}
+    const sealed=await seal(txt,pass),CH=600000,parts=[];
+    for(let i=0;i<sealed.data.length;i+=CH)parts.push(sealed.data.slice(i,i+CH));
+    const gen=Date.now().toString(36);
+    for(let i=0;i<parts.length;i++)await setDoc(doc(S.db,BK,'p_'+gen+'_'+i),{d:parts[i],gen,i});
+    const at=Date.now();
+    await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length});
+    if(cur&&cur.gen&&cur.gen!==gen){for(let i=0;i<(Number(cur.parts)||0);i++){try{await deleteDoc(doc(S.db,BK,'p_'+cur.gen+'_'+i))}catch(e){}}}
+    try{LS.setItem(BK_AT,String(at));LS.setItem(BK_SIG,sg)}catch(e){}
+    S.bkConflict=null;S.bkErr='';S.bkMeta={updatedAt:at,device:devId()};
+    return true;
+  }catch(e){if(e&&e.code==='permission-denied')S.bkErr='rules';throw e}
+}
+async function restoreCloud(pass){
+  const {doc,getDoc}=S.api,ms=await getDoc(doc(S.db,BK,'meta'));
+  if(!ms.exists())throw new Error('مفيش نسخة سحابية على الحساب ده');
+  const m=ms.data();let b='';
+  for(let i=0;i<m.parts;i++){const p=await getDoc(doc(S.db,BK,'p_'+m.gen+'_'+i));if(!p.exists())throw new Error('النسخة السحابية ناقصة — جرّب تاني');b+=p.data().d}
+  let txt;try{txt=await unseal(m,b,pass)}catch(e){throw new Error('كلمة سر النسخة غلط (أو النسخة تالفة)')}
+  const d=(JSON.parse(txt)||{}).data||{},keys=Object.keys(d).filter(isBkKey);
+  if(!keys.length)throw new Error('النسخة فاضية');
+  const snap={};keys.forEach(k=>{snap[k]=LS.getItem(k)});
+  const localCl=jget('csh_clients_v1',[]);
+  try{
+    keys.forEach(k=>{let v=d[k];
+      if(k==='csh_clients_v1'&&Array.isArray(v))v=v.map(c=>{const o=localCl.find(x=>x.id===c.id);return o&&o.photo?{...c,photo:o.photo}:c});
+      const raw=v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===1&&typeof v.__raw==='string';
+      LS.setItem(k,raw?v.__raw:JSON.stringify(v))});
+  }catch(e){
+    keys.forEach(k=>{try{if(snap[k]===null)LS.removeItem(k);else LS.setItem(k,snap[k])}catch(_){}});
+    throw new Error('المساحة على الجهاز مش كفاية — بياناتك الحالية ما اتغيرتش');
+  }
+  try{LS.setItem(BK_PASS,pass);LS.setItem(BK_AT,String(m.updatedAt));LS.removeItem(BK_SIG)}catch(e){}
+  S.bkConflict=null;S.links=jget(LINK_KEY,{});
+  try{await syncLinks();for(const c of jget('csh_clients_v1',[])){if(S.links[c.id]){try{await pull(c.id)}catch(e){console.error(e)}}}}catch(e){console.error(e)}
+  const n=k=>Array.isArray(d[k])?d[k].length:0;
+  return {clients:n('csh_clients_v1'),programs:n('coachShshtawyPrograms'),payments:n('csh_payments_v1')};
+}
+async function autoBackup(){
+  if(!S.user||isOff()||S.bkBusy||S.bkConflict||S.bkErr==='rules'||!LS.getItem(BK_PASS))return;
+  S.bkBusy=true;
+  try{if(await backupNow(false)){try{window.dispatchEvent(new Event('cshx-backup'))}catch(e){}}}
+  catch(e){if(e&&e.message==='conflict')say('⚠️ فيه نسخة سحابية أحدث من جهاز تاني — افتح "المتدربين أونلاين" واختار استرجاعها أو الكتابة فوقها');else if(!(e&&e.code==='permission-denied'))console.error(e)}
+  finally{S.bkBusy=false;render()}
+}
+let bkTimer=null;
+function markDirty(){clearTimeout(bkTimer);bkTimer=setTimeout(autoBackup,60000)}
+const _setItem=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k){const r=_setItem.apply(this,arguments);try{if(this===LS&&S.user&&isBkKey(k)&&LS.getItem(BK_PASS))markDirty()}catch(e){}return r};
+async function autoRun(){
+  if(S.autoDone||isOff())return;S.autoDone=true;S.lastAuto=Date.now();
+  await loadMeta();
+  try{await autoPull()}catch(e){console.error(e)}
+  await autoBackup();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){autoBackup();return}
+  if(S.user&&Date.now()-S.lastAuto>300000){S.autoDone=false;autoRun()}
+});
+const fmtT=ts=>{try{return new Date(Number(ts)).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}};
+function bkCard(){
+  const pass=LS.getItem(BK_PASS),at=Number(LS.getItem(BK_AT))||0,m=S.bkMeta;
+  let h='<div class="ol-c"><b>☁️ نسخة احتياطية سحابية مشفرة</b>';
+  if(S.bkErr==='rules')return h+'<div class="ol-s">لازم تحدّث قواعد Firebase: انسخ ملف firestore.rules الجديد في Firebase ← Firestore Database ← Rules واضغط Publish، وبعدين افتح الشاشة دي تاني.</div></div>';
+  const c=S.bkConflict||((!pass&&m)?m:null);
+  if(c){
+    return h+`<div class="ol-s">⚠️ فيه نسخة سحابية من جهاز تاني (${esc(fmtT(c.updatedAt))}). مش هنكتب فوقها من غير ما تختار.</div>
+      <input id="olBkPw" type="password" placeholder="كلمة سر النسخة" dir="ltr" autocomplete="off">
+      <div class="ol-r"><button class="ol-b" data-a="bk_restore" ${S.busy?'disabled':''}>استرجاع النسخة السحابية</button><button class="ol-b ol-g" data-a="bk_over" ${S.busy?'disabled':''}>اكتب فوقها ببيانات الجهاز ده</button></div></div>`;
+  }
+  if(!pass)return h+`<div class="ol-s">بتتحفظ كل بياناتك (المتدربين، البرامج، المدفوعات، الحضور، الجدول، السجلات) مشفرة على جهازك قبل ما تتبعت. اختار كلمة سر للنسخة غير كلمة دخولك — <b>لو نسيتها النسخة مش هتتفتح</b>. بتتخزن على الجهاز ده عشان النسخ يبقى تلقائي.</div>
+      <input id="olBkPw" type="password" placeholder="كلمة سر النسخة (٦ حروف أو أكتر)" dir="ltr" autocomplete="new-password">
+      <input id="olBkPw2" type="password" placeholder="اكتبها تاني" dir="ltr" autocomplete="new-password">
+      <button class="ol-b" data-a="bk_setup" ${S.busy?'disabled':''}>تفعيل النسخ التلقائي</button></div>`;
+  return h+`<div class="ol-s">${at?'آخر نسخة: '+esc(fmtT(at)):'لسه ما اتعملتش نسخة'} • بتتحدث تلقائيًا بعد أي تعديل. الصور (التقدم والصور الشخصية) مش جواها.</div>
+      <div class="ol-r"><button class="ol-b" data-a="bk_now" ${S.busy?'disabled':''}>نسخ الآن</button><button class="ol-b ol-g" data-a="bk_restore" ${S.busy?'disabled':''}>استرجاع من النسخة</button></div></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('#onlineSheet [data-a]');if(!b)return;const a=b.dataset.a,cid=b.dataset.c;
+  if(a==='seen'){markSeen(cid);return render()}
+  if(a==='bk_setup'){
+    const p1=($('olBkPw')||{}).value||'',p2=($('olBkPw2')||{}).value||'';
+    if(p1.length<6){S.msg='كلمة السر لازم ٦ حروف على الأقل';return render()}
+    if(p1!==p2){S.msg='الكلمتين مش متطابقتين';return render()}
+    return act(async()=>{LS.setItem(BK_PASS,p1);try{await backupNow(true)}catch(err){LS.removeItem(BK_PASS);throw err}},()=>'☁️ اتفعّلت النسخة السحابية واتعملت أول نسخة');
+  }
+  if(a==='bk_now')return act(()=>backupNow(true),()=>'☁️ اتعملت نسخة جديدة');
+  if(a==='bk_restore'){
+    const pass=(($('olBkPw')||{}).value||'')||LS.getItem(BK_PASS)||'';
+    if(!pass){S.msg='اكتب كلمة سر النسخة';return render()}
+    const mt=S.bkConflict||S.bkMeta;
+    if(!confirm('هيتبدّل محتوى التطبيق على الجهاز ده بالنسخة السحابية'+(mt?' (بتاريخ '+fmtT(mt.updatedAt)+')':'')+'. متأكد؟'))return;
+    await act(()=>restoreCloud(pass),r=>`اتسترجع ${r.clients} متدرب و${r.programs} برنامج و${r.payments} دفعة — التطبيق هيتحدث دلوقتي`);
+    if(/اتسترجع/.test(S.msg))setTimeout(()=>location.reload(),2500);
+    return;
+  }
+  if(a==='bk_over'){
+    const typed=($('olBkPw')||{}).value||'',pass=typed||LS.getItem(BK_PASS)||'';
+    if(pass.length<6){S.msg='اكتب كلمة سر جديدة للنسخة (٦ حروف على الأقل) — هتتحط على النسخة الجديدة';return render()}
+    if(!confirm('النسخة السحابية القديمة هتتمسح وتتبدل ببيانات الجهاز ده. متأكد؟'))return;
+    return act(async()=>{LS.setItem(BK_PASS,pass);S.bkForce=true;try{await backupNow(true)}finally{S.bkForce=false}},()=>'☁️ اتكتبت النسخة الجديدة فوق القديمة');
+  }
+});
 
 async function rotate(cid){
   const l=S.links[cid];if(!l)return;
@@ -683,9 +863,9 @@ async function restore(){
 }
 function sheet(){let s=$('onlineSheet');if(!s){s=document.createElement('div');s.id='onlineSheet';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');document.body.appendChild(s)}return s}
 function close(){const s=$('onlineSheet');if(s)s.remove()}
-async function act(fn,okMsg){S.busy=true;render();try{const r=await fn();S.msg=okMsg?okMsg(r):''}catch(e){console.error(e);if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت دلوقتي — اتحوّلت لوضع الأوفلاين.'}else S.msg='حصل خطأ: '+(e&&e.code?e.code:(e&&e.message)||e)}S.busy=false;render()}
+async function act(fn,okMsg){S.busy=true;render();try{const r=await fn();S.msg=okMsg?okMsg(r):''}catch(e){console.error(e);if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت دلوقتي — اتحوّلت لوضع الأوفلاين.'}else if(e&&e.message==='conflict')S.msg='فيه نسخة سحابية من جهاز تاني — اختار استرجاعها أو الكتابة فوقها';else if(e&&e.code==='permission-denied'&&S.bkErr==='rules')S.msg='محتاج تحدّث قواعد Firebase الأول (شوف كارت النسخة السحابية)';else S.msg='حصل خطأ: '+(e&&e.code?e.code:(e&&e.message)||e)}S.busy=false;render()}
 function render(){
-  const s=sheet(),c=cfg();let h=`<div class="ol-box"><div class="ol-head"><b>المتدربين أونلاين</b><button class="ol-x" data-a="close" aria-label="إغلاق">✕</button></div>`;
+  const s=$('onlineSheet');if(!s)return;const c=cfg();let h=`<div class="ol-box"><div class="ol-head"><b>المتدربين أونلاين</b><button class="ol-x" data-a="close" aria-label="إغلاق">✕</button></div>`;
   if(S.msg)h+=`<p class="ol-msg">${esc(S.msg)}</p>`;
   if(!c){h+=`<p>الصق إعدادات Firebase (الكود اللي بيبدأ بـ apiKey) هنا:</p><textarea id="olCfg" rows="6" dir="ltr"></textarea><button class="ol-b" data-a="savecfg">حفظ الإعدادات</button><p class="ol-s">الأفضل تحط الإعدادات في ملف firebase-config.js جنب الملفات (شوف دليل الإعداد).</p>`}
   else if(!baseUrl()){h+=`<p>لازم التطبيق يكون مرفوع على رابط (https) عشان روابط المتدربين تشتغل. افتحه من الرابط بعد الرفع.</p>`}
@@ -703,9 +883,9 @@ function render(){
   else{
     const cl=clients(),pr=programs();
     h+=`<p class="ol-s">${esc(S.user.email||'')} <button class="ol-l" data-a="logout">خروج</button></p>`;
-    h+=`<div class="ol-c"><b>استرجاع البيانات</b><div class="ol-s">لو بيانات التطبيق اتمسحت: بيرجّع المتدربين وبرامجهم وسجلاتهم وصورهم من Firebase.</div><button class="ol-b" data-a="restore" ${S.busy?'disabled':''}>استرجاع بياناتي من Firebase</button></div>`;
+    h+=bkCard();h+=`<div class="ol-c"><b>استرجاع المتدربين وبرامجهم</b><div class="ol-s">بيرجّع المتدربين وبرامجهم وسجلاتهم وصورهم من روابط المتدربين (من غير المدفوعات والحضور — دول في النسخة السحابية فوق).</div><button class="ol-b ol-g" data-a="restore" ${S.busy?'disabled':''}>استرجاع المتدربين فقط</button></div>`;
     if(!cl.length)h+='<p>مفيش متدربين. أضف متدرب من صفحة المتدربين الأول.</p>';
-    cl.forEach(x=>{const l=S.links[x.id];h+=`<div class="ol-c"><b>${esc(x.name)}</b>`;
+    cl.forEach(x=>{const l=S.links[x.id];h+=`<div class="ol-c"><b>${esc(x.name)}</b>${newChip(x.id)}`;
       if(!l)h+=`<button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء رابط للمتدرب</button>`;
       else{h+=`<div class="ol-s">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div>
         <div class="ol-r"><select id="olp_${esc(x.id)}">${pr.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')||'<option value="">لا توجد برامج محفوظة</option>'}</select><button class="ol-b" data-a="send" data-c="${esc(x.id)}" ${S.busy||!pr.length?'disabled':''}>إرسال البرنامج</button></div>
@@ -724,13 +904,13 @@ document.addEventListener('click',async e=>{
   if(a==='logout')return act(async()=>{await S.api.signOut(S.auth);S.user=null},()=>'');
   if(a==='create')return act(()=>createLink(cid),()=>'تم إنشاء الرابط');
   if(a==='send')return act(()=>sendProgram(cid,$('olp_'+cid).value),()=>'تم إرسال البرنامج — هيظهر عند المتدرب فورًا');
-  if(a==='pull')return act(()=>pull(cid),n=>n?`اتضاف ${n} سجل جديد لملف المتدرب`:'مفيش سجلات جديدة');
+  if(a==='pull')return act(async()=>{const n=await pull(cid);markSeen(cid);return n},n=>n?`اتضاف ${n} سجل جديد لملف المتدرب`:'مفيش سجلات جديدة');
   if(a==='rotate'){if(!confirm('هيتلغي الرابط القديم لهذا المتدرب وهيتعمل رابط جديد. سجلاته وصوره هتتسحب عندك الأول وبرنامجه هيتنقل للرابط الجديد. متأكد؟'))return;return act(()=>rotate(cid),()=>'تم إلغاء الرابط القديم وعمل رابط جديد — ابعته للمتدرب (إرسال الرابط واتساب)')}
   if(a==='restore'){await act(restore,r=>`اتسترجع ${r.nc} متدرب و${r.np} برنامج و${r.nl} سجل/صورة — التطبيق هيتحدث دلوقتي`);if(/اتسترجع/.test(S.msg))setTimeout(()=>location.reload(),2500);return}
   if(a==='copy'){try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}}
   if(a==='wa'){const c=clients().find(x=>x.id===cid),u=linkFor(cid);const t=`*Coach Shshtawi* 🏋️\nأهلًا ${c?c.name:''} 👋\nده رابط صفحتك الخاصة: ${u}\nافتحه وسجّل تمارينك وقياساتك أول بأول، وبرنامجك هيظهر لك فيه.`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
 });
-async function open(){S.msg=S.msg||'';render();if(cfg()&&baseUrl()&&!S.api&&!isOff()){try{await fb()}catch(e){if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت — اتحوّلت لوضع الأوفلاين.'}else S.msg='تعذر تحميل Firebase: '+((e&&e.code)||(e&&e.message)||e);render()}}}
+async function open(){S.msg=S.msg||'';sheet();render();if(cfg()&&baseUrl()&&!S.api&&!isOff()){try{await fb()}catch(e){if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت — اتحوّلت لوضع الأوفلاين.'}else S.msg='تعذر تحميل Firebase: '+((e&&e.code)||(e&&e.message)||e);render()}}}
 window.addEventListener('online',()=>{S.netFail=false;if($('onlineSheet')){S.msg='';open()}});
 window.addEventListener('offline',()=>{if($('onlineSheet'))render()});
 const st=document.createElement('style');st.textContent=`
@@ -743,10 +923,32 @@ const st=document.createElement('style');st.textContent=`
 .ol-b{background:#e2b04e;color:#1a1405;border:0;border-radius:10px;padding:10px 12px;font:700 14px system-ui;margin:4px 0}
 .ol-b[disabled]{opacity:.5}.ol-g{background:#16233b;color:#eef2f8;border:1px solid #2b3f61}
 .ol-c{border:1px solid #22304a;border-radius:14px;padding:10px;margin:10px 0}.ol-r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ol-r select{flex:1;min-width:130px}
-.ol-s{color:#93a1b8;font-size:13px}.ol-msg{background:#16233b;border-radius:10px;padding:8px 10px;color:#f0c97a}.ol-l{background:none;border:0;color:#f0c97a;text-decoration:underline}
+.ol-new{background:#e2b04e;color:#1a1405;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}.csh-new{color:#f0c97a;font-weight:700}.ol-s{color:#93a1b8;font-size:13px}.ol-msg{background:#16233b;border-radius:10px;padding:8px 10px;color:#f0c97a}.ol-l{background:none;border:0;color:#f0c97a;text-decoration:underline}
 `;document.head.appendChild(st);
 const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';fab.textContent='🌐 المتدربين أونلاين';fab.onclick=()=>{S.msg='';open()};document.body.appendChild(fab);
 if(/^https?:/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(function(){
+  const wr=(n,fn)=>{const f=window[n];if(typeof f==='function')window[n]=function(){const r=f.apply(this,arguments);try{fn.apply(this,arguments)}catch(e){}return r}};
+  wr('renderClients',decorateClients);
+  wr('openClientProfile',id=>markSeen(id));
+  wr('openDashboard',id=>markSeen(id));
+  updateFab();
+  window.cshOnline={
+    open(msg){S.msg=msg||'';open()},
+    async sendTo(cid,pid){
+      if(!cfg()||!baseUrl())return {ok:false,reason:'config'};
+      if(isOff())return {ok:false,reason:'offline'};
+      try{await fb();if(S.auth.authStateReady)await S.auth.authStateReady()}catch(e){return {ok:false,reason:isNet(e)?'offline':'error'}}
+      const u=S.auth.currentUser;if(!u||u.isAnonymous)return {ok:false,reason:'login'};S.user=u;
+      try{
+        if(!S.links[cid])await syncLinks();
+        let created=false;if(!S.links[cid]){await createLink(cid);created=true}
+        const ok=await sendProgram(cid,pid);return {ok:!!ok,created,reason:ok?'':'empty'};
+      }catch(e){console.error(e);return {ok:false,reason:isNet(e)?'offline':(e&&e.code==='permission-denied'?'perm':'error')}}
+    }
+  };
+  if(cfg()&&baseUrl()&&navigator.onLine!==false)fb().catch(()=>{});
+})();
 
 </script><style id="methods-v1-css">/* ===== Training methods (v1) ===== */
 .nav button[data-page=methods]{--i:"⚡"}
@@ -836,7 +1038,7 @@ if(/^https?:/.test(location.protocol)&&'serviceWorker' in navigator)navigator.se
 <option value="المرونة والحركة">المرونة والحركة (Mobility &amp; Flexibility)</option>
 <option value="العودة التدريجية للنشاط">العودة التدريجية للنشاط (Return to Training)</option>
 <option value="المحافظة على الوزن والعضلات">المحافظة على الوزن والعضلات (Maintenance)</option>
-</select></div><div class="field"><label>المستوى</label><select id="programLevel"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select></div></div><div class="goal-guide" id="goalGuide" aria-live="polite"><strong>توجيه الهدف</strong><p>اختار هدف البرنامج لعرض إرشادات تساعدك في ضبط التدريب ومتابعة النتائج.</p></div><div class="field"><label>ملاحظات البرنامج</label><textarea id="programNotes" rows="2" placeholder="عدد الأيام، ملاحظات التوزيع..."></textarea></div><h3 style="margin-top:20px">٢. اختار العضلات المستهدفة</h3><div class="muscles" id="muscleChoices"></div><h3 style="margin-top:20px">٣. ابحث واختر التمارين</h3><div class="field"><label>بحث في التمارين المختارة حسب العضلات</label><input id="builderSearch" placeholder="اكتب اسم التمرين..." oninput="renderBuilderChoices()"></div><div class="exercise-list" id="builderChoices" style="margin-top:10px;max-height:390px;overflow:auto"></div></div><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>٤. محتوى البرنامج</h3><span class="tag" id="programItemsCount">0 تمارين</span></div><div id="programItems" class="selected-ex"><div class="empty">اختار عضلة ثم أضف التمارين للبرنامج.</div></div><div class="actions" style="margin-top:15px"><button class="btn primary" onclick="saveProgram()">حفظ البرنامج</button><button class="btn" onclick="resetBuilder()">مسح وإعادة</button><button class="btn ghost" onclick="printProgram()">طباعة / PDF</button></div><p class="muted" style="font-size:11px;margin-top:12px">تقدر تعدّل الجولات والتكرارات والراحة والحمل لكل تمرين قبل الحفظ.</p></div></div></section>
+</select></div><div class="field"><label>المستوى</label><select id="programLevel"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select></div></div><div class="goal-guide" id="goalGuide" aria-live="polite"><strong>توجيه الهدف</strong><p>اختار هدف البرنامج لعرض إرشادات تساعدك في ضبط التدريب ومتابعة النتائج.</p></div><div class="field"><label>ملاحظات البرنامج</label><textarea id="programNotes" rows="2" placeholder="عدد الأيام، ملاحظات التوزيع..."></textarea></div><h3 style="margin-top:20px">٢. اختار العضلات المستهدفة</h3><div class="muscles" id="muscleChoices"></div><h3 style="margin-top:20px">٣. ابحث واختر التمارين</h3><div class="field"><label>بحث في التمارين المختارة حسب العضلات</label><input id="builderSearch" placeholder="اكتب اسم التمرين..." oninput="renderBuilderChoices()"></div><div class="exercise-list" id="builderChoices" style="margin-top:10px;max-height:390px;overflow:auto"></div></div><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>٤. محتوى البرنامج</h3><span class="tag" id="programItemsCount">0 تمارين</span></div><div id="programItems" class="selected-ex"><div class="empty">اختار عضلة ثم أضف التمارين للبرنامج.</div></div><div class="actions" style="margin-top:15px"><button class="btn primary" onclick="saveProgram()">حفظ البرنامج</button><button class="btn primary" onclick="cshSaveAndSend()">حفظ وإرسال للمتدرب</button><button class="btn" onclick="cshDuplicateInBuilder()">نسخ كبرنامج جديد</button><button class="btn" onclick="resetBuilder()">مسح وإعادة</button><button class="btn ghost" onclick="printProgram()">طباعة / PDF</button></div><p class="muted" style="font-size:11px;margin-top:12px">تقدر تعدّل الجولات والتكرارات والراحة والحمل لكل تمرين قبل الحفظ.</p></div></div></section>
 <section id="page-saved" class="hidden"><div class="sectionhead"><div><div class="eyebrow">MY PROGRAMS</div><h2>برامجي المحفوظة</h2><div class="muted">البرامج محفوظة محليًا على نفس المتصفح والجهاز.</div></div></div><div id="savedPrograms" class="saved"></div></section>
 <section id="page-clients" class="hidden"><div class="sectionhead"><div><div class="eyebrow">CLIENT MANAGEMENT</div><h2>ملفات المتدربين</h2><div class="muted">ملف مستقل لكل متدرب وبرامجه وقياساته وسجل تقدمه.</div></div></div><div class="builder"><div class="panel"><h3>إضافة / تعديل متدرب</h3><input type="hidden" id="clientEditId"><div class="field"><label>اسم المتدرب</label><input id="clientName" placeholder="الاسم بالكامل"></div><div class="controls"><div class="field"><label>العمر</label><input id="clientAge" type="number" min="10" max="100" placeholder="العمر"></div><div class="field"><label>الطول (سم)</label><input id="clientHeight" type="number" min="80" max="250" placeholder="سم"></div><div class="field"><label>الوزن الحالي (كجم)</label><input id="clientWeight" type="number" min="20" max="350" step="0.1" placeholder="كجم"></div></div><div class="field"><label>الهدف / ملاحظات</label><textarea id="clientNotes" rows="3" placeholder="الهدف، الخبرة، القيود التدريبية... "></textarea></div>
 <div class="panel" style="margin:12px 0;padding:14px"><h3>بيانات الاشتراك</h3>
@@ -962,7 +1164,7 @@ const GOAL_GUIDES={
 };
 function renderGoalGuide(){const el=$('goalGuide'),key=$('programGoal')?.value,g=GOAL_GUIDES[key];if(!el||!g)return;el.innerHTML=`<strong>توجيه الهدف: ${esc(key)}</strong><p>${esc(g.desc)}</p><div class="goal-meta"><span>التركيز: ${esc(g.focus)}</span><span>المتابعة: ${esc(g.track)}</span></div>`}
 function saveProgram(){let name=clean($('programName').value);if(!name){toast('اكتب اسم البرنامج أولًا');$('programName').focus();return}if(!currentItems.length){toast('أضف تمرينًا واحدًا على الأقل');return}let all=loadPrograms(),id=editingProgramId||Date.now(),existing=all.find(x=>x.id===id),p={...(existing||{}),id,name,clientId:$('builderClient')?.value||'',goal:$('programGoal').value,level:$('programLevel').value,notes:$('programNotes').value,muscles:[...chosenMuscles],items:currentItems.map(x=>({...x})),created:existing?.created||new Date().toLocaleDateString('ar-EG'),updated:new Date().toLocaleDateString('ar-EG')};if(existing)all=all.map(x=>x.id===id?p:x);else all.unshift(p);localStorage.setItem('coachShshtawyPrograms',JSON.stringify(all));editingProgramId=id;$('savedCount').textContent=all.length;toast('تم حفظ البرنامج وربطه بالمتدرب على جهازك');}
-function renderSaved(){let all=loadPrograms();$('savedCount').textContent=all.length;$('savedPrograms').innerHTML=all.map(p=>{let cn=loadClients().find(c=>c.id===p.clientId)?.name;return `<article class="saveditem"><div><strong>${esc(p.name)}</strong><small>${cn?'المتدرب: '+esc(cn)+' • ':''}${esc(p.goal)} • ${esc(p.level)} • ${p.items.length} تمرين • ${esc(p.created)}</small></div><div class="actions"><button class="btn" onclick="loadProgram(${p.id})">فتح</button><button class="btn danger" onclick="deleteProgram(${p.id})">حذف</button></div></article>`}).join('')||'<div class="empty">لسه مفيش برامج محفوظة. ابدأ من صفحة تصميم البرامج.</div>'}
+function renderSaved(){let all=loadPrograms();$('savedCount').textContent=all.length;$('savedPrograms').innerHTML=all.map(p=>{let cn=loadClients().find(c=>c.id===p.clientId)?.name;return `<article class="saveditem"><div><strong>${esc(p.name)}</strong><small>${cn?'المتدرب: '+esc(cn)+' • ':''}${esc(p.goal)} • ${esc(p.level)} • ${p.items.length} تمرين • ${esc(p.created)}</small></div><div class="actions"><button class="btn" onclick="loadProgram(${p.id})">فتح</button><button class="btn" onclick="cshCopyProgram(${p.id})">نسخ</button><button class="btn danger" onclick="deleteProgram(${p.id})">حذف</button></div></article>`}).join('')||'<div class="empty">لسه مفيش برامج محفوظة. ابدأ من صفحة تصميم البرامج.</div>'}
 function loadProgram(id){let p=loadPrograms().find(x=>x.id===id);if(!p)return;editingProgramId=id;$('programName').value=p.name;$('programGoal').value=({'تضخيم عضلي':'زيادة الكتلة العضلية','قوة':'زيادة القوة القصوى','تحمل عضلي':'التحمل العضلي','لياقة عامة':'اللياقة العامة'}[p.goal]||p.goal);$('programLevel').value=p.level;$('programNotes').value=p.notes||'';if($('builderClient'))$('builderClient').value=p.clientId||'';chosenMuscles=new Set(p.muscles||[]);currentItems=p.items.map(x=>({...x}));go('builder');renderGoalGuide();renderMuscleChoices();renderBuilderChoices();renderProgramItems();toast('تم فتح البرنامج للتعديل')}
 function deleteProgram(id){if(!confirm('متأكد إنك عايز تحذف البرنامج؟'))return;localStorage.setItem('coachShshtawyPrograms',JSON.stringify(loadPrograms().filter(p=>p.id!==id)));renderSaved();toast('تم حذف البرنامج')}
 function resetBuilder(){if(!confirm('مسح بيانات البرنامج الحالي؟'))return;editingProgramId=null;$('builderClient').value='';$('programName').value='';$('programNotes').value='';chosenMuscles.clear();currentItems=[];renderMuscleChoices();renderBuilderChoices();renderProgramItems()}
@@ -996,7 +1198,7 @@ function saveClient(){
 function editClient(id){let c=loadClients().find(x=>x.id===id);if(!c)return;$('clientEditId').value=c.id;$('clientName').value=c.name;$('clientAge').value=c.age||'';$('clientHeight').value=c.height||'';$('clientWeight').value=c.weight||'';$('clientNotes').value=c.notes||'';if($('clientMembershipType'))$('clientMembershipType').value=c.membershipType||'شهري';if($('clientMembershipStatus'))$('clientMembershipStatus').value=c.membershipStatus||'نشط';if($('clientMembershipStart'))$('clientMembershipStart').value=c.membershipStart||'';if($('clientMembershipEnd'))$('clientMembershipEnd').value=c.membershipEnd||'';if($('clientMembershipFee'))$('clientMembershipFee').value=c.membershipFee||'';window.scrollTo({top:0,behavior:'smooth'})}
 function deleteClient(id){if(!confirm('حذف ملف المتدرب؟ لن تُحذف سجلاته وبرامجه تلقائيًا حفاظًا على البيانات.'))return;writeStore(STORE.clients,loadClients().filter(c=>c.id!==id));renderClients();refreshClientSelectors();toast('تم حذف ملف المتدرب')}
 
-function renderClients(){let a=loadClients();$('clientList').innerHTML=a.map(c=>`<article class="client-card"><div><strong>${esc(c.name)}</strong><small>${c.age?esc(c.age)+' سنة • ':''}${c.height?esc(c.height)+' سم • ':''}${c.weight?esc(c.weight)+' كجم':''}</small><small>${esc(c.notes||'لا توجد ملاحظات')}</small></div><div class="actions"><button class="btn primary" onclick="openClientProfile('${c.id}')">الملف الكامل</button><button class="btn" onclick="openDashboard('${c.id}')">لوحة التطور</button><button class="btn" onclick="editClient('${c.id}')">تعديل</button><button class="btn danger" onclick="deleteClient('${c.id}')">حذف</button></div></article>`).join('')||'<div class="empty">لا توجد ملفات متدربين بعد. أضف أول متدرب من النموذج.</div>'}
+function renderClients(){let a=loadClients();$('clientList').innerHTML=a.map(c=>`<article class="client-card"><div><strong>${esc(c.name)}</strong><small>${c.age?esc(c.age)+' سنة • ':''}${c.height?esc(c.height)+' سم • ':''}${c.weight?esc(c.weight)+' كجم':''}</small><small>${esc(c.notes||'لا توجد ملاحظات')}</small></div><div class="actions"><button class="btn primary" onclick="openClientProfile('${c.id}')">الملف الكامل</button><button class="btn" onclick="openDashboard('${c.id}')">لوحة التطور</button><button class="btn" onclick="cshRenew('${c.id}')">تجدد</button><button class="btn" onclick="editClient('${c.id}')">تعديل</button><button class="btn danger" onclick="deleteClient('${c.id}')">حذف</button></div></article>`).join('')||'<div class="empty">لا توجد ملفات متدربين بعد. أضف أول متدرب من النموذج.</div>'}
 function fillSelect(id,items,placeholder){let el=$(id);if(!el)return;let prev=el.value;el.innerHTML=`<option value="">${placeholder}</option>`+items.map(x=>`<option value="${esc(x.value)}">${esc(x.label)}</option>`).join('');if(items.some(x=>String(x.value)===prev))el.value=prev}
 function refreshClientSelectors(){let cs=loadClients().map(c=>({value:c.id,label:c.name}));['builderClient','scheduleClient','logClient','volumeClient','dashClient','profileClient','membershipClient'].forEach(id=>fillSelect(id,cs,id==='builderClient'?'برنامج عام (بدون متدرب)':'اختر المتدرب'));renderSchedulePrograms();renderLogExerciseOptions();renderProgress();renderDashboard()}
 function clientPrograms(clientId){return loadPrograms().filter(p=>p.clientId===clientId)}
@@ -1095,12 +1297,12 @@ function savePayment(){let cid=$('membershipClient').value,amount=Number($('paym
 function renderMembershipPage(){
  const cid=$('membershipClient')?.value||'',clients=loadClients(),c=clients.find(x=>x.id===cid),today=dateToday();
  const alerts=clients.map(x=>({c:x,s:membershipState(x)})).filter(x=>x.s.cls==='expired'||x.s.cls==='soon');
- $('membershipAlerts').innerHTML='<h3>تنبيهات الاشتراكات</h3>'+(alerts.map(x=>`<div class="ops-alert ${x.s.cls==='soon'?'':' '}"><strong>${esc(x.c.name)}</strong> — ${x.s.label}${x.s.left!==null?' • '+(x.s.left<0?'منتهي منذ '+Math.abs(x.s.left)+' يوم':'متبقي '+x.s.left+' يوم'):''}</div>`).join('')||'<div class="ops-alert ok">لا توجد اشتراكات منتهية أو قاربت على الانتهاء.</div>');
- const allRows=clients.map(x=>{let s=membershipState(x),paid=opsRead(OPS_STORE.payments).filter(p=>p.clientId===x.id).reduce((n,p)=>n+Number(p.amount||0),0);return `<tr><td>${esc(x.name)}</td><td>${esc(x.membershipType||'—')}</td><td>${esc(x.membershipEnd||'—')}</td><td><span class="membership-status ${s.cls}">${s.label}</span></td><td>${paid.toLocaleString('en-US')} ج.م</td><td><button class="btn" onclick="openMembership('${x.id}')">فتح</button></td></tr>`}).join('');
+ $('membershipAlerts').innerHTML='<h3>تنبيهات الاشتراكات</h3>'+(alerts.map(x=>`<div class="ops-alert ${x.s.cls==='soon'?'':' '}"><strong>${esc(x.c.name)}</strong> <button class="btn" style="padding:4px 10px;margin-inline-end:8px" onclick="cshRenew('${x.c.id}')">تجدد</button> — ${x.s.label}${x.s.left!==null?' • '+(x.s.left<0?'منتهي منذ '+Math.abs(x.s.left)+' يوم':'متبقي '+x.s.left+' يوم'):''}</div>`).join('')||'<div class="ops-alert ok">لا توجد اشتراكات منتهية أو قاربت على الانتهاء.</div>');
+ const allRows=clients.map(x=>{let s=membershipState(x),paid=opsRead(OPS_STORE.payments).filter(p=>p.clientId===x.id).reduce((n,p)=>n+Number(p.amount||0),0);return `<tr><td>${esc(x.name)}</td><td>${esc(x.membershipType||'—')}</td><td>${esc(x.membershipEnd||'—')}</td><td><span class="membership-status ${s.cls}">${s.label}</span></td><td>${paid.toLocaleString('en-US')} ج.م</td><td><button class="btn" onclick="openMembership('${x.id}')">فتح</button> <button class="btn primary" onclick="cshRenew('${x.id}')">تجدد</button></td></tr>`}).join('');
  $('membershipTable').innerHTML=allRows?`<div class="table-wrap"><table class="ops-table"><thead><tr><th>المتدرب</th><th>نوع الاشتراك</th><th>ينتهي في</th><th>الحالة</th><th>المدفوع</th><th></th></tr></thead><tbody>${allRows}</tbody></table></div>`:'<div class="profile-empty">لا يوجد متدربون مسجلون بعد.</div>';
  if(!c){$('membershipClientSummary').innerHTML='<div class="empty">اختار متدربًا لعرض ملخص اشتراكه وسجلاته.</div>';$('attendanceHistory').innerHTML='';$('paymentHistory').innerHTML='';return}
  let s=membershipState(c),attendance=opsRead(OPS_STORE.attendance).filter(x=>x.clientId===cid).sort((a,b)=>b.date.localeCompare(a.date)),payments=opsRead(OPS_STORE.payments).filter(x=>x.clientId===cid).sort((a,b)=>b.date.localeCompare(a.date)),paid=payments.reduce((n,x)=>n+Number(x.amount||0),0),fee=Number(c.membershipFee||0),remaining=Math.max(0,fee-paid);
- $('membershipClientSummary').innerHTML=`<div class="profile-stat-grid"><div class="profile-stat"><small>حالة الاشتراك</small><strong style="font-size:18px">${s.label}</strong><em>${esc(c.membershipType||'—')}</em></div><div class="profile-stat"><small>تاريخ الانتهاء</small><strong style="font-size:18px">${esc(c.membershipEnd||'—')}</strong><em>${s.left===null?'لم يحدد':s.left<0?'انتهى منذ '+Math.abs(s.left)+' يوم':'متبقي '+s.left+' يوم'}</em></div><div class="profile-stat"><small>إجمالي المدفوع</small><strong>${paid.toLocaleString('en-US')}</strong><em>جنيه مصري</em></div><div class="profile-stat"><small>المتبقي من قيمة الاشتراك</small><strong>${remaining.toLocaleString('en-US')}</strong><em>من ${fee.toLocaleString('en-US')} جنيه</em></div></div>`;
+ $('membershipClientSummary').innerHTML=`<div class="profile-stat-grid"><div class="profile-stat"><small>حالة الاشتراك</small><strong style="font-size:18px">${s.label}</strong><em>${esc(c.membershipType||'—')}</em></div><div class="profile-stat"><small>تاريخ الانتهاء</small><strong style="font-size:18px">${esc(c.membershipEnd||'—')}</strong><em>${s.left===null?'لم يحدد':s.left<0?'انتهى منذ '+Math.abs(s.left)+' يوم':'متبقي '+s.left+' يوم'}</em></div><div class="profile-stat"><small>إجمالي المدفوع</small><strong>${paid.toLocaleString('en-US')}</strong><em>جنيه مصري</em></div><div class="profile-stat"><small>المتبقي من قيمة الاشتراك</small><strong>${remaining.toLocaleString('en-US')}</strong><em>من ${fee.toLocaleString('en-US')} جنيه</em></div></div><div class="actions" style="margin-top:10px"><button class="btn primary" onclick="cshRenew('${c.id}')">تجدد الاشتراك</button></div>`;
  $('attendanceHistory').innerHTML=attendance.slice(0,10).map(x=>`<div class="profile-history-row"><div><strong>${esc(x.status)}</strong><small>${esc(x.date)} ${x.notes?' • '+esc(x.notes):''}</small></div></div>`).join('')||'<div class="profile-empty">لا يوجد سجل حضور.</div>';
  $('paymentHistory').innerHTML=payments.slice(0,10).map(x=>`<div class="profile-history-row"><div><strong>${Number(x.amount).toLocaleString('en-US')} جنيه</strong><small>${esc(x.date)} • ${esc(x.method)} ${x.notes?' • '+esc(x.notes):''}</small></div></div>`).join('')||'<div class="profile-empty">لا توجد دفعات مسجلة.</div>';
 }
@@ -2921,10 +3123,11 @@ function lastBackup(){try{var v=localStorage.getItem(LAST);var d=v?new Date(v):n
 function daysSince(d){return Math.floor((Date.now()-d.getTime())/864e5)}
 function fmtSize(n){return n>=1e6?(n/1e6).toFixed(1)+' ميجا':Math.round(n/1e3)+' كيلو'}
 function status(){
- var used=usage(),pct=Math.min(100,Math.round(used/QUOTA*100)),lb=lastBackup(),has=hasData(),bk;
+ var used=usage(),pct=Math.min(100,Math.round(used/QUOTA*100)),lb=lastBackup(),has=hasData(),bk,cb=Number(localStorage.getItem('cshx_bk_at'))||0,cloud=false;
+ if(cb&&(!lb||cb>lb.getTime())){lb=new Date(cb);cloud=true}
  if(!has)bk={level:'ok',text:'لسه مفيش بيانات تحتاج نسخة احتياطية'};
  else if(!lb)bk={level:'bad',text:'لم تأخذ نسخة احتياطية بعد'};
- else{var d=daysSince(lb);bk={level:d>=7?'warn':'ok',text:d<=0?'آخر نسخة احتياطية: النهارده':'آخر نسخة احتياطية من '+d+' يوم'}}
+ else{var d=daysSince(lb),nm=cloud?'آخر نسخة سحابية':'آخر نسخة احتياطية';bk={level:d>=7?'warn':'ok',text:d<=0?nm+': النهارده':nm+' من '+d+' يوم'}}
  var sl=pct>=90?'bad':pct>=70?'warn':'ok';
  var worst=(bk.level==='bad'||sl==='bad')?'bad':(bk.level==='warn'||sl==='warn')?'warn':'ok';
  return {used:used,pct:pct,bk:bk,sl:sl,worst:worst,top:topKey()};
@@ -2941,7 +3144,7 @@ function ensureCard(){
 function refreshCard(){
  var c=ensureCard();if(!c)return;var s=status();
  var pill={ok:'مطمئن',warn:'محتاج انتباه',bad:'محتاج إجراء'}[s.worst];
- c.innerHTML='<div class="home-panel-head"><div><h3>حماية بياناتك</h3><p>بياناتك محفوظة على الجهاز ده فقط — النسخة الاحتياطية هي أمانك</p></div><span class="csh-pill '+s.worst+'">'+pill+'</span></div>'
+ c.innerHTML='<div class="home-panel-head"><div><h3>حماية بياناتك</h3><p>'+(Number(localStorage.getItem('cshx_bk_at'))?'بياناتك على الجهاز ده ومعاها نسخة سحابية مشفرة بتتحدث تلقائيًا':'بياناتك محفوظة على الجهاز ده فقط — النسخة الاحتياطية هي أمانك')+'</p></div><span class="csh-pill '+s.worst+'">'+pill+'</span></div>'
   +'<div class="csh-row"><span class="csh-dot '+s.bk.level+'"></span><span>'+E(s.bk.text)+'</span></div>'
   +'<div class="csh-bar '+s.sl+'" role="progressbar" aria-valuenow="'+s.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="المساحة المستخدمة"><i style="width:'+Math.max(2,s.pct)+'%"></i></div>'
   +'<div class="csh-sub">المساحة المستخدمة: '+s.pct+'٪ تقريبًا ('+fmtSize(s.used)+')'+(s.top&&s.pct>=30?' • الأكبر: '+E(s.top.label):'')+(s.sl!=='ok'?' — احذف صور قديمة بعد ما تاخد نسخة':'')+'</div>'
@@ -2996,6 +3199,7 @@ function pickRestore(){
 }
 window.coachExportBackup=exportBackup;
 window.coachImportBackup=pickRestore;
+window.addEventListener('cshx-backup',function(){try{refreshCard()}catch(e){}});
 
 /* ---------- مشاركة البرنامج ---------- */
 function itemLine(x){
@@ -3196,6 +3400,104 @@ function renderPhotoCompare(photos){
   window.renderHomeDashboard=function(){var r=orig.apply(this,arguments);try{decorate()}catch(e){}return r};
   try{decorate()}catch(e){}
  }
+})();
+</script>
+
+<script id="coach-ops-v2">
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function ymdL(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function addMonths(iso,n){var p=iso.split('-').map(Number),t=new Date(Date.UTC(p[0],p[1]-1+n,1)),last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(p[2],last));return t.toISOString().slice(0,10)}
+ var TYPE_M={'شهري':1,'ربع سنوي':3,'نصف سنوي':6,'سنوي':12};
+ var st=document.createElement('style');
+ st.textContent='#cshRenewSheet{position:fixed;inset:0;z-index:9996;background:#000b;display:flex;align-items:flex-end;justify-content:center}#cshRenewSheet .rn-box{background:#0d1626;color:#eef2f8;border:1px solid #22304a;border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 18px);font:15px/1.7 system-ui,Tahoma,Arial}#cshRenewSheet h3{margin:0 0 6px;color:#f0c97a;font-size:17px}#cshRenewSheet .rn-s{color:#93a1b8;font-size:13px}#cshRenewSheet label{display:block;font-size:13px;color:#c7d0dd;margin-top:8px}#cshRenewSheet input,#cshRenewSheet select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:#eef2f8;padding:10px;border-radius:10px;font:16px system-ui;margin-top:3px}#cshRenewSheet .rn-new{background:#16233b;border-radius:10px;padding:8px 10px;margin:10px 0;color:#f0c97a;font-weight:700}#cshRenewSheet pre{white-space:pre-wrap;background:#0b111a;border:1px solid #2b3f61;border-radius:10px;padding:10px;font:14px/1.7 system-ui,Tahoma;margin:8px 0}#cshRenewSheet .rn-r{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}';
+ document.head.appendChild(st);
+ function closeR(){var s=$('cshRenewSheet');if(s)s.remove()}
+ function sheetR(){var s=$('cshRenewSheet');if(!s){s=document.createElement('div');s.id='cshRenewSheet';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');document.body.appendChild(s)}return s}
+ function phoneOf(cid,name){
+  var m={};try{m=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(e){}
+  if(m[cid])return m[cid];
+  var v=window.prompt('رقم واتساب '+name+' (مثال 01012345678)','');if(v===null)return '';
+  var d=String(v).replace(/[^\d]/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===11&&d.charAt(0)==='0')d='20'+d.slice(1);
+  if(d.length<8){alert('الرقم غير صحيح');return ''}
+  m[cid]=d;try{localStorage.setItem('csh_phones_v1',JSON.stringify(m))}catch(e){}return d;
+ }
+ function receipt(c,pay,newEnd){
+  return '*Coach Shshtawi* 🏋️\n✅ إيصال تجديد اشتراك\nالاسم: '+c.name+'\nالمبلغ: '+Number(pay.amount).toLocaleString('en-US')+' جنيه ('+pay.method+')\nتاريخ الدفع: '+pay.date+'\nالاشتراك ساري حتى: '+newEnd+'\nرقم الإيصال: '+String(pay.id).replace(/\D/g,'').slice(-6)+'\nشكرًا لثقتك 🙏';
+ }
+ function refreshAll(){
+  ['renderMembershipPage','renderClients','renderHomeDashboard','refreshClientSelectors'].forEach(function(n){try{if(typeof window[n]==='function')window[n]()}catch(e){}});
+ }
+ window.cshRenew=function(cid){
+  var c=loadClients().find(function(x){return x.id===cid});if(!c){toast('المتدرب مش موجود');return}
+  var today=ymdL(),end=/^\d{4}-\d{2}-\d{2}$/.test(c.membershipEnd||'')?c.membershipEnd:'',base=end&&end>=today?end:today,months=TYPE_M[c.membershipType]||1;
+  var s=sheetR();
+  s.innerHTML='<div class="rn-box"><h3>تجديد اشتراك — '+E(c.name)+'</h3><div class="rn-s">'+(end?'ينتهي حاليًا: '+E(end)+(end<today?' (منتهي)':''):'مفيش تاريخ انتهاء متسجل')+' • النوع: '+E(c.membershipType||'—')+'</div>'
+   +'<label>عدد الشهور<input id="rnMonths" type="number" min="1" max="24" value="'+months+'"></label>'
+   +'<div class="rn-new">الاشتراك الجديد ينتهي: <span id="rnNew"></span></div>'
+   +'<label>المبلغ المدفوع (جنيه) — سيبه فاضي لو مفيش دفعة<input id="rnAmount" type="number" min="0" step="1" value="'+E(c.membershipFee||'')+'"></label>'
+   +'<label>طريقة الدفع<select id="rnMethod"><option>نقدي</option><option>تحويل بنكي</option><option>محفظة إلكترونية</option><option>بطاقة</option></select></label>'
+   +'<label>ملاحظة (اختياري)<input id="rnNote"></label>'
+   +'<div class="rn-r"><button class="btn primary" id="rnGo">تأكيد التجديد</button><button class="btn" id="rnX">إلغاء</button></div></div>';
+  function upd(){var m=Math.max(1,Math.min(24,Math.round(Number($('rnMonths').value)||1)));$('rnNew').textContent=addMonths(base,m)}
+  $('rnMonths').oninput=upd;upd();$('rnX').onclick=closeR;
+  s.onclick=function(e){if(e.target===s)closeR()};
+  $('rnGo').onclick=function(){
+   var btn=$('rnGo');if(btn.disabled)return;
+   var m=Math.max(1,Math.min(24,Math.round(Number($('rnMonths').value)||1))),amount=Number($('rnAmount').value)||0,method=$('rnMethod').value,note=$('rnNote').value.trim();
+   if(amount<0){toast('المبلغ غير صحيح');return}
+   btn.disabled=true;
+   var newEnd=addMonths(base,m),all=loadClients(),i=all.findIndex(function(x){return x.id===cid});
+   if(i<0){closeR();return}
+   var o=Object.assign({},all[i],{membershipEnd:newEnd,membershipStatus:'نشط',updated:new Date().toISOString()});if(base===today)o.membershipStart=today;
+   all[i]=o;writeStore(STORE.clients,all);
+   var pay=null;
+   if(amount>0){var a=opsRead(OPS_STORE.payments);pay={id:'pay_'+Date.now(),clientId:cid,date:today,amount:amount,method:method,notes:'تجديد اشتراك حتى '+newEnd+(note?' • '+note:'')};a.unshift(pay);opsWrite(OPS_STORE.payments,a)}
+   refreshAll();
+   if(!pay){s.innerHTML='<div class="rn-box"><h3>✅ اتجدد الاشتراك</h3><div class="rn-s">ينتهي في '+E(newEnd)+' (من غير دفعة مسجلة، فمفيش إيصال).</div><div class="rn-r"><button class="btn primary" id="rnDone">تمام</button></div></div>';$('rnDone').onclick=closeR;return}
+   var txt=receipt(o,pay,newEnd);
+   s.innerHTML='<div class="rn-box"><h3>✅ اتجدد الاشتراك واتسجلت الدفعة</h3><div class="rn-s">ينتهي في '+E(newEnd)+'. ده الإيصال:</div><pre>'+E(txt)+'</pre><div class="rn-r"><button class="btn primary" id="rnWa">إرسال الإيصال واتساب</button><button class="btn" id="rnCp">نسخ</button><button class="btn" id="rnDone">تم</button></div></div>';
+   $('rnDone').onclick=closeR;
+   $('rnCp').onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('تم نسخ الإيصال')},function(){prompt('انسخ الإيصال:',txt)})}else prompt('انسخ الإيصال:',txt)};
+   $('rnWa').onclick=function(){var n=phoneOf(cid,o.name);if(!n)return;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank','noopener')};
+  };
+ };
+
+ window.cshSaveAndSend=async function(){
+  var sel=$('builderClient'),cid=sel&&sel.value;
+  if(!cid){toast('اختار المتدرب من قائمة "المتدرب" الأول');if(sel)sel.focus();return}
+  var key='coachShshtawyPrograms',before=localStorage.getItem(key);
+  saveProgram();
+  if(localStorage.getItem(key)===before)return;
+  var pid=editingProgramId,O=window.cshOnline;
+  if(!O){toast('اتحفظ البرنامج — بس الإرسال أونلاين مش جاهز');return}
+  toast('اتحفظ البرنامج — بيتبعت للمتدرب…');
+  var r=await O.sendTo(cid,pid);
+  if(r.ok){
+   if(r.created)O.open('اتحفظ البرنامج وبعته للمتدرب ✓ — واتعمل له رابط جديد، ابعته له من "إرسال الرابط واتساب"');
+   else toast('اتحفظ وبعت للمتدرب ✓ هيظهر عنده فورًا');
+   return;
+  }
+  var why={config:'اتحفظ البرنامج. لسه محتاج تضبط Firebase من "المتدربين أونلاين" عشان يتبعت.',offline:'اتحفظ البرنامج. مفيش نت دلوقتي — ابعته من "المتدربين أونلاين" لما النت يرجع.',login:'اتحفظ البرنامج. سجّل دخول الكابتن عشان يتبعت.',perm:'اتحفظ البرنامج. Firebase رفض الإرسال — راجع قواعد Firestore.',empty:'اتحفظ البرنامج بس الإرسال ما تمش.',error:'اتحفظ البرنامج. حصل خطأ في الإرسال — جرّب من "المتدربين أونلاين".'}[r.reason]||'اتحفظ البرنامج.';
+  if(r.reason==='login'||r.reason==='config')O.open(why);else toast(why);
+ };
+
+ window.cshCopyProgram=function(id){
+  var p=loadPrograms().find(function(x){return String(x.id)===String(id)});if(!p)return;
+  loadProgram(id);
+  editingProgramId=null;
+  var n=$('programName');if(n)n.value=p.name+' (نسخة)';
+  if($('builderClient'))$('builderClient').value='';
+  toast('اتنسخ البرنامج — اختار المتدرب الجديد وعدّل واضغط "حفظ وإرسال للمتدرب"');
+ };
+ window.cshDuplicateInBuilder=function(){
+  if(typeof currentItems==='undefined'||!currentItems.length){toast('افتح برنامج أو ضيف تمارين الأول');return}
+  editingProgramId=null;
+  var n=$('programName');if(n&&!/\(نسخة\)$/.test(n.value))n.value=(n.value||'برنامج')+' (نسخة)';
+  if($('builderClient'))$('builderClient').value='';
+  toast('بقى برنامج جديد — اختار المتدرب وعدّل واضغط "حفظ وإرسال للمتدرب"');
+ };
 })();
 </script>
 </body></html>
