@@ -1183,6 +1183,12 @@ html[data-theme=light] #page-nutrition .nut-box b{color:#8a4b12}
 #dietPanel .dsum .metric span{font-size:13px}
 #dietPanel .ok{color:var(--green)}#dietPanel .lo{color:var(--gold2)}#dietPanel .hi{color:var(--red)}
 #dietPanel .dstat{font-size:11px;color:var(--muted);margin:4px 0 0}
+#dietRemain{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#111925;border:1px solid var(--line);border-radius:12px;padding:8px;margin:10px 0}
+#dietRemain .rc{text-align:center;font-size:11px;color:var(--muted);line-height:1.5}
+#dietRemain .rc b{display:block;font-size:13px}
+html[data-theme=light] #dietRemain{background:#f7ead6;border-color:#ceb699}
+#foodPick .fr .sg{color:var(--gold2);font-size:11px;margin-top:3px;display:block}
+#foodPick .fr .best{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;margin-inline-start:6px}
 #foodPick{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 #foodPick.open{display:flex}
 #foodPick .fp{background:#111925;border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:85vh;display:flex;flex-direction:column;padding:14px}
@@ -1385,6 +1391,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="panel" id="dietPanel"><h3>النظام الغذائي</h3>
 <div class="muted" id="dietWho">اختار متدرب من فوق عشان يتحفظ نظامه تلقائيًا.</div>
 <div class="dsum" id="dietSummary"></div>
+<div id="dietRemain"></div>
 <div id="dietMeals"></div>
 <div class="dma"><button class="btn" type="button" onclick="CSH_DIET.addMeal()">＋ وجبة</button><button class="btn" type="button" onclick="CSH_DIET.copy()">نسخ النظام للواتساب</button><button class="btn danger" type="button" onclick="CSH_DIET.reset()">مسح النظام</button></div>
 <div class="dma"><button class="btn primary" type="button" onclick="CSH_DIET.send()" style="width:100%;padding:12px;font-size:15px">إرسال النظام للمتدرب</button></div>
@@ -5295,8 +5302,12 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   if(!tg)h+='<div class="dstat">احسب هدف المتدرب في الحاسبة اللي فوق عشان تظهر المقارنة بالهدف.</div>';
   else h+=rows.map(function(r){var goal=tg[r[3]],d=t[r[0]]-goal,p=goal?d/goal:0,cls=Math.abs(p)<=0.05?'ok':(d<0?'lo':'hi'),txt=cls==='ok'?'✓ في الهدف':(d<0?'ناقصك '+r0(-d):'زيادة '+r0(d));
    return '<div class="metric"><span>'+r[1]+'</span><strong class="'+cls+'">'+r0(t[r[0]])+' / '+r0(goal)+' '+r[2]+' • '+txt+'</strong></div>'}).join('');
-  box.innerHTML=h}
- function refresh(mi,ii){
+  box.innerHTML=h;
+   var rb=$('dietRemain');if(rb){if(!tg){rb.style.display='none';rb.innerHTML=''}else{rb.style.display='';
+    var nm=['سعرات','بروتين','كارب','دهون'];
+    rb.innerHTML=rows.map(function(r,i){var goal=tg[r[3]]||0,d=goal-t[r[0]],cls=goal&&Math.abs(d/goal)<=0.05?'ok':(d>0?'lo':'hi'),txt=cls==='ok'?'✓ تمام':(d>0?'باقي '+r0(d):'زيادة '+r0(-d));
+     return '<div class="rc">'+nm[i]+'<b class="'+cls+'">'+txt+'</b>من '+r0(goal)+'</div>'}).join('')}}}
+  function refresh(mi,ii){
   var m=st.meals[mi],mt=document.querySelector('[data-mt="'+mi+'"]');if(mt)mt.textContent=mealLine(sum(m.items));
   var ic=document.querySelector('[data-ic="'+mi+'-'+ii+'"]');if(ic)ic.textContent=mealLine(calc(m.items[ii].fid,m.items[ii].qty));summary()}
  function openPick(mi,ii){pm=mi;pi=ii==null?null:ii;pc='';
@@ -5305,11 +5316,20 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   list();$('foodPick').classList.add('open');setTimeout(function(){$('fpQ').focus()},50)}
  function closePick(){$('foodPick').classList.remove('open');pm=null;pi=null}
  function list(){
-  var q=norm($('fpQ').value.trim()),r=FOODS.filter(function(f){return(!pc||f.cat===pc)&&(!q||norm(f.name).indexOf(q)>-1)});
-  if(q){var sc=function(f){var n=norm(f.name);return n.indexOf(q)===0?0:(n.split(/[\s()]+/).some(function(w){return w.indexOf(q)===0})?1:2)};r.sort(function(a,b){return sc(a)-sc(b)})}
-  r=r.slice(0,80);
-  $('fpList').innerHTML=r.length?r.map(function(f){return '<div class="fr" data-f="'+f.id+'"><div>'+esc(f.name)+'<small>'+esc(f.cat)+' • '+(f.unit==='جرام'?'لكل ١٠٠ جم':'الوحدة: '+esc(f.unit)+' ('+f.uw+' جم)')+'</small></div><b>'+r0(f.kcal)+' سعر/١٠٠ جم</b></div>'}).join(''):'<div class="empty" style="padding:16px">مفيش نتيجة.</div>'}
- function addFood(fid){
+   var q=norm($('fpQ').value.trim()),r=FOODS.filter(function(f){return(!pc||f.cat===pc)&&(!q||norm(f.name).indexOf(q)>-1)});
+   var mainIt=(pm!=null&&pi!=null&&st.meals[pm])?st.meals[pm].items[pi]:null,sg={};
+   if(mainIt&&FM[mainIt.fid]){
+    var b=calc(mainIt.fid,mainIt.qty);
+    r=r.filter(function(f){return f.id!==mainIt.fid});
+    r.forEach(function(f){var qy=matchQty(mainIt,f),x=calc(f.id,qy),k=Math.max(b.kcal,1);
+     sg[f.id]={q:qy,x:x,d:(Math.abs(x.p-b.p)*4+Math.abs(x.c-b.c)*4+Math.abs(x.f-b.f)*9+Math.abs(x.kcal-b.kcal))/k}});
+   }
+   if(q){var sc=function(f){var n=norm(f.name);return n.indexOf(q)===0?0:(n.split(/[\s()]+/).some(function(w){return w.indexOf(q)===0})?1:2)};r.sort(function(a,b){return sc(a)-sc(b)})}
+   else if(mainIt){r.sort(function(a,b){return sg[a.id].d-sg[b.id].d})}
+   r=r.slice(0,80);
+   $('fpList').innerHTML=r.length?r.map(function(f,i){var s=sg[f.id],extra=s?'<span class="sg">'+(!q&&i<3?'<span class="best">الأقرب</span>':'')+'نفس السعرات تقريبًا: '+s.q+' '+esc(unitTxt(f))+' • ب '+r1(s.x.p)+' • ك '+r1(s.x.c)+' • د '+r1(s.x.f)+'</span>':'';
+    return '<div class="fr" data-f="'+f.id+'"><div>'+esc(f.name)+'<small>'+esc(f.cat)+' • '+(f.unit==='جرام'?'لكل ١٠٠ جم':'الوحدة: '+esc(f.unit)+' ('+f.uw+' جم)')+'</small>'+extra+'</div><b>'+r0(f.kcal)+' سعر/١٠٠ جم</b></div>'}).join(''):'<div class="empty" style="padding:16px">مفيش نتيجة.</div>'}
+  function addFood(fid){
   if(pm==null)return;var f=FM[fid],m=st.meals[pm];if(!f||!m)return;
   if(pi==null){m.items.push({fid:fid,qty:f.unit==='جرام'?100:1,alts:[]});var nm=m.name;closePick();render();save();toast('تمت إضافة '+f.name+' إلى '+nm);return}
   var it=m.items[pi];if(!it)return closePick();
