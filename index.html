@@ -1187,6 +1187,14 @@ html[data-theme=light] #page-nutrition .nut-box b{color:#8a4b12}
 #dietRemain .rc{text-align:center;font-size:11px;color:var(--muted);line-height:1.5}
 #dietRemain .rc b{display:block;font-size:13px}
 html[data-theme=light] #dietRemain{background:#f7ead6;border-color:#ceb699}
+#dietDay .btn.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+#sugPick{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#sugPick.open{display:flex}
+#sugPick .fp{background:#111925;border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:85vh;overflow-y:auto;padding:14px}
+#sugPick .fph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#sugPick .sgr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+#sugPick .sgr span:first-child{flex:1}
+html[data-theme=light] #sugPick .fp{background:#f7ead6;border-color:#ceb699}
 #foodPick .fr .sg{color:var(--gold2);font-size:11px;margin-top:3px;display:block}
 #foodPick .fr .best{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;margin-inline-start:6px}
 #foodPick{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
@@ -1390,12 +1398,15 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="panel" id="nutReview"><h3>المراجعة الأسبوعية</h3><div id="nutReviewBody"></div></div>
 <div class="panel" id="dietPanel"><h3>النظام الغذائي</h3>
 <div class="muted" id="dietWho">اختار متدرب من فوق عشان يتحفظ نظامه تلقائيًا.</div>
+<div class="dma" id="dietDay"><button class="btn on" type="button" data-dt="train">🏋️ يوم تمرين</button><button class="btn" type="button" data-dt="rest">😴 يوم راحة</button><span id="dietCutBox" style="display:none;align-items:center;gap:6px;font-size:13px">خفض الكارب <input id="dietCut" class="dq" type="number" min="0" max="80" step="5" inputmode="decimal" value="30">٪</span></div>
 <div class="dsum" id="dietSummary"></div>
 <div id="dietRemain"></div>
 <div id="dietMeals"></div>
+<div class="dma"><button class="btn primary" type="button" onclick="CSH_DIET.suggest()" style="width:100%;padding:12px;font-size:15px">✨ اقترح نظام</button></div>
 <div class="dma"><button class="btn" type="button" onclick="CSH_DIET.addMeal()">＋ وجبة</button><button class="btn" type="button" onclick="CSH_DIET.copy()">نسخ النظام للواتساب</button><button class="btn danger" type="button" onclick="CSH_DIET.reset()">مسح النظام</button></div>
 <div class="dma"><button class="btn primary" type="button" onclick="CSH_DIET.send()" style="width:100%;padding:12px;font-size:15px">إرسال النظام للمتدرب</button></div>
 </div>
+<div id="sugPick" role="dialog" aria-modal="true" aria-label="اقتراح نظام"><div class="fp"><div class="fph"><strong>اقترح نظام</strong><button type="button" onclick="CSH_DIET.closeSug()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="muted">وزّع الماكروز على الوجبات بالنسب دي، وهيرشح أصناف من المكتبة بكميات محسوبة. بعدها عدّل زي ما تحب.</div><div id="sugRows"></div><div id="sugTot" class="dstat"></div><button class="btn primary" type="button" onclick="CSH_DIET.runSug()" style="width:100%;padding:12px;font-size:15px;margin-top:10px">ولّد النظام</button></div></div>
 <div id="foodPick" role="dialog" aria-modal="true" aria-label="اختيار صنف"><div class="fp"><div class="fph"><strong id="fpTitle">إضافة صنف</strong><button class="x" type="button" onclick="CSH_DIET.closePick()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><input id="fpQ" type="search" placeholder="ابحث عن صنف…" autocomplete="off"><div class="fc" id="fpCats"></div><div class="fl" id="fpList"></div></div></div>
 </section>
 </main><footer class="foot">COACH SHSHTAWI • COMPLETE EXERCISE & TRAINING SYSTEM<br>نسخة أولية قابلة للتطوير — المحتوى الأصلي محفوظ داخل مكتبة التمارين.</footer></div><div id="toast" class="toast hidden"></div>
@@ -5242,7 +5253,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
 /* النظام الغذائي: وجبات بكميات ثابتة + بدائل لكل صنف. بيتحفظ تلقائيًا للمتدرب في csh_diets_v1 وبيتبعت له من زرار الإرسال */
 (function(){
  var KEY='csh_diets_v1',$=function(i){return document.getElementById(i)};
- var DEF=['الفطار','سناك 1','الغداء','سناك 2','العشاء'],st={meals:[],sentAt:0,upd:0},pm=null,pi=null,pc='';
+ var DEF=['الفطار','سناك 1','الغداء','سناك 2','العشاء'],st={meals:[],alt:null,dt:'train',cut:30,sentAt:0,upd:0},pm=null,pi=null,pc='';
  if(typeof FOODS==='undefined')return;
  var FM={};FOODS.forEach(function(f){FM[f.id]=f});
  function rd(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
@@ -5266,15 +5277,30 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   if(stale)t+=' • ⚠ هدف السعرات/الماكروز اتغيّر بعد آخر إرسال — ابعت النظام تاني عشان المتدرب يشوف الرقم الجديد.';
   w.style.color=stale?'#ff8a8a':'';w.textContent=t}
  function save(){
-  st.upd=Date.now();var id=cid();if(!id){label();return}
-  var o=rd();o[id]={meals:st.meals,updated:new Date().toISOString(),upd:st.upd,sentAt:st.sentAt||0,sentTarget:st.sentTarget||''};
-  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){toast('تعذّر حفظ النظام');return}
-  label()}
- function load(){var id=cid(),d=id?rd()[id]:null;
-  st.meals=d&&Array.isArray(d.meals)?d.meals:fresh();st.sentAt=d?(d.sentAt||0):0;st.upd=d?(d.upd||0):0;st.sentTarget=d?(d.sentTarget||''):'';
-  st.meals.forEach(function(m){m.items.forEach(function(it){if(!Array.isArray(it.alts))it.alts=[]})});
-  pm=null;pi=null;render();label()}
- function calc(fid,q){var f=FM[fid];return f?foodCalc(f,q):{grams:0,kcal:0,p:0,c:0,f:0}}
+   st.upd=Date.now();var id=cid();if(!id){label();return}
+   var B=bothMeals(),o=rd();o[id]={meals:B.train,rest:B.rest?{meals:B.rest}:null,cut:st.cut,updated:new Date().toISOString(),upd:st.upd,sentAt:st.sentAt||0,sentTarget:st.sentTarget||''};
+   try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){toast('تعذّر حفظ النظام');return}
+   label()}
+  function load(){var id=cid(),d=id?rd()[id]:null;
+   st.meals=d&&Array.isArray(d.meals)?d.meals:fresh();
+   st.alt=d&&d.rest&&Array.isArray(d.rest.meals)?d.rest.meals:null;
+   st.dt='train';st.cut=d&&d.cut!=null&&isFinite(+d.cut)?+d.cut:30;
+   st.sentAt=d?(d.sentAt||0):0;st.upd=d?(d.upd||0):0;st.sentTarget=d?(d.sentTarget||''):'';
+   [st.meals,st.alt||[]].forEach(function(ms){ms.forEach(function(m){m.items.forEach(function(it){if(!Array.isArray(it.alts))it.alts=[]})})});
+   pm=null;pi=null;render();label();dayUI()}
+  function bothMeals(){return {train:st.dt==='train'?st.meals:st.alt,rest:st.dt==='rest'?st.meals:st.alt}}
+  function restTg(b){var cut=Math.max(0,Math.min(80,+st.cut||0)),c=Math.round(b.carbs*(1-cut/100));return {kcal:Math.round(b.protein*4+c*4+b.fat*9),protein:b.protein,carbs:c,fat:b.fat,goal:b.goal}}
+  function dayTg(){var b=curTg();return b&&st.dt==='rest'?restTg(b):b}
+  function clone(ms){return JSON.parse(JSON.stringify(ms)).map(function(m){m.id=uid();return m})}
+  function dayUI(){var a=$('dietDay');if(!a)return;[].forEach.call(a.querySelectorAll('[data-dt]'),function(b){b.classList.toggle('on',b.dataset.dt===st.dt)});
+   var c=$('dietCutBox');if(c)c.style.display=st.dt==='rest'?'flex':'none';var i=$('dietCut');if(i&&document.activeElement!==i)i.value=st.cut}
+  function setDt(x){
+   if(x===st.dt)return;var created=false,cur=st.meals,other=st.alt;
+   if(!other){other=x==='rest'?clone(cur):fresh();created=true}
+   st.meals=other;st.alt=cur;st.dt=x;closePick();render();label();dayUI();
+   if(created)save();
+   toast(x==='rest'?'يوم الراحة: '+(created?'اتنسخت وجبات التمرين كبداية — عدّلها أو اضغط اقترح نظام':'جاهز'):'رجعت ليوم التمرين')}
+  function calc(fid,q){var f=FM[fid];return f?foodCalc(f,q):{grams:0,kcal:0,p:0,c:0,f:0}}
  function sum(items){var t={kcal:0,p:0,c:0,f:0};items.forEach(function(it){var x=calc(it.fid,it.qty);t.kcal+=x.kcal;t.p+=x.p;t.c+=x.c;t.f+=x.f});return t}
  function allItems(){return [].concat.apply([],st.meals.map(function(m){return m.items}))}
  function mealLine(t){return r0(t.kcal)+' سعر • ب '+r1(t.p)+' • ك '+r1(t.c)+' • د '+r1(t.f)}
@@ -5296,9 +5322,9 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
    h+='<div class="dma"><button class="btn" type="button" data-add="'+mi+'">＋ صنف</button><button class="btn" type="button" data-ren="'+mi+'">تعديل الاسم</button><button class="btn danger" type="button" data-rm="'+mi+'">حذف الوجبة</button></div></div>'});
   $('dietMeals').innerHTML=h;summary()}
  function summary(){
-  var t=sum(allItems()),tg=window.CSH_NUT&&CSH_NUT.target&&CSH_NUT.target(),box=$('dietSummary');if(!box)return;
+  var t=sum(allItems()),tg=dayTg(),box=$('dietSummary');if(!box)return;
   var rows=[['kcal','السعرات','سعر','kcal'],['p','البروتين','جم','protein'],['c','الكربوهيدرات','جم','carbs'],['f','الدهون','جم','fat']];
-  var h='<div class="metric"><span><b>إجمالي اليوم</b></span><strong>'+mealLine(t)+'</strong></div>';
+  var h='<div class="metric"><span><b>إجمالي '+(st.dt==='rest'?'يوم الراحة':'يوم التمرين')+'</b></span><strong>'+mealLine(t)+'</strong></div>';
   if(!tg)h+='<div class="dstat">احسب هدف المتدرب في الحاسبة اللي فوق عشان تظهر المقارنة بالهدف.</div>';
   else h+=rows.map(function(r){var goal=tg[r[3]],d=t[r[0]]-goal,p=goal?d/goal:0,cls=Math.abs(p)<=0.05?'ok':(d<0?'lo':'hi'),txt=cls==='ok'?'✓ في الهدف':(d<0?'ناقصك '+r0(-d):'زيادة '+r0(d));
    return '<div class="metric"><span>'+r[1]+'</span><strong class="'+cls+'">'+r0(t[r[0]])+' / '+r0(goal)+' '+r[2]+' • '+txt+'</strong></div>'}).join('');
@@ -5334,26 +5360,33 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   if(pi==null){m.items.push({fid:fid,qty:f.unit==='جرام'?100:1,alts:[]});var nm=m.name;closePick();render();save();toast('تمت إضافة '+f.name+' إلى '+nm);return}
   var it=m.items[pi];if(!it)return closePick();
   it.alts=it.alts||[];it.alts.push({fid:fid,qty:matchQty(it,f)});closePick();render();save();toast('تمت إضافة بديل — الكمية مضبوطة على نفس سعرات الصنف الأساسي')}
- function copyTxt(){
-  var L=[];if(cid())L.push('*النظام الغذائي — '+who()+'*');
-  st.meals.forEach(function(m){if(!m.items.length)return;L.push('','*'+m.name+'*');
-   m.items.forEach(function(it){var f=FM[it.fid];if(!f)return;L.push('- '+f.name+': '+it.qty+' '+unitTxt(f));
-    (it.alts||[]).forEach(function(a){var af=FM[a.fid];if(af)L.push('   أو '+af.name+': '+a.qty+' '+unitTxt(af))})});L.push('('+mealLine(sum(m.items))+')')});
-  if(L.length<=1){toast('النظام فاضي');return}
-  L.push('','*الإجمالي:* '+mealLine(sum(allItems())),'(تقديري — راجع دكتور لو عندك مرض مزمن أو حمل)');
-  var txt=L.join('\n');
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast('تم نسخ النظام')},function(){toast('تعذّر النسخ')});else toast('تعذّر النسخ')}
- function pk(fid,q){var f=FM[fid],x=calc(fid,q);return {n:f.name,u:unitTxt(f),q:+q,g:Math.round(x.grams),k:Math.round(x.kcal),p:Math.round(x.p*10)/10,c:Math.round(x.c*10)/10,f:Math.round(x.f*10)/10}}
- async function send(){
-  var id=cid();if(!id){toast('اختار متدرب الأول');return}
-  var meals=st.meals.filter(function(m){return m.items.some(function(it){return FM[it.fid]})});
-  if(!meals.length){toast('النظام فاضي — أضف أصناف الأول');return}
-  var tg=window.CSH_NUT&&CSH_NUT.target&&CSH_NUT.target();
-  var payload={v:1,sentAt:Date.now(),
-   target:tg?{kcal:tg.kcal,protein:tg.protein,carbs:tg.carbs,fat:tg.fat,goal:tg.goal}:null,
-   meals:meals.map(function(m){var items=m.items.filter(function(it){return FM[it.fid]});
+ function dayTxt(ms,title,tg,L){
+   if(!ms||!ms.some(function(m){return m.items.length}))return;
+   L.push('','*'+title+'*'+(tg?' ('+r0(tg.kcal)+' سعر • ب '+r0(tg.protein)+' • ك '+r0(tg.carbs)+' • د '+r0(tg.fat)+')':''));
+   ms.forEach(function(m){if(!m.items.length)return;L.push('','*'+m.name+'*');
+    m.items.forEach(function(it){var f=FM[it.fid];if(!f)return;L.push('- '+f.name+': '+it.qty+' '+unitTxt(f));
+     (it.alts||[]).forEach(function(a){var af=FM[a.fid];if(af)L.push('   أو '+af.name+': '+a.qty+' '+unitTxt(af))})});L.push('('+mealLine(sum(m.items))+')')});
+   L.push('','*الإجمالي:* '+mealLine(sum([].concat.apply([],ms.map(function(m){return m.items})))))}
+  function copyTxt(){
+   var L=[];if(cid())L.push('*النظام الغذائي — '+who()+'*');
+   var n=L.length,B=bothMeals(),b=curTg(),has=!!(B.rest&&B.rest.some(function(m){return m.items.length}));
+   dayTxt(B.train,has?'🏋️ يوم التمرين':'الوجبات',has&&b?b:null,L);
+   if(has)dayTxt(B.rest,'😴 يوم الراحة',b?restTg(b):null,L);
+   if(L.length<=n){toast('النظام فاضي');return}
+   L.push('','(تقديري — راجع دكتور لو عندك مرض مزمن أو حمل)');
+   var txt=L.join('\n');
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast('تم نسخ النظام')},function(){toast('تعذّر النسخ')});else toast('تعذّر النسخ')}
+  function pk(fid,q){var f=FM[fid],x=calc(fid,q);return {n:f.name,u:unitTxt(f),q:+q,g:Math.round(x.grams),k:Math.round(x.kcal),p:Math.round(x.p*10)/10,c:Math.round(x.c*10)/10,f:Math.round(x.f*10)/10}}
+ function buildMeals(ms){return ms.filter(function(m){return m.items.some(function(it){return FM[it.fid]})}).map(function(m){var items=m.items.filter(function(it){return FM[it.fid]});
     return {name:m.name,total:(function(t){return {k:Math.round(t.kcal),p:Math.round(t.p),c:Math.round(t.c),f:Math.round(t.f)}})(sum(items)),
-     items:items.map(function(it){var o=pk(it.fid,it.qty);o.alts=(it.alts||[]).filter(function(a){return FM[a.fid]}).map(function(a){return pk(a.fid,a.qty)});return o})}})};
+     items:items.map(function(it){var o=pk(it.fid,it.qty);o.alts=(it.alts||[]).filter(function(a){return FM[a.fid]}).map(function(a){return pk(a.fid,a.qty)});return o})}})}
+  async function send(){
+  var id=cid();if(!id){toast('اختار متدرب الأول');return}
+  var B=bothMeals(),meals=buildMeals(B.train);
+   if(!meals.length){toast('نظام يوم التمرين فاضي — أضف أصناف الأول');return}
+   var tg=curTg(),rm=B.rest?buildMeals(B.rest):[];
+   var payload={v:2,sentAt:Date.now(),target:tg?{kcal:tg.kcal,protein:tg.protein,carbs:tg.carbs,fat:tg.fat,goal:tg.goal}:null,meals:meals};
+   if(rm.length&&tg){var r=restTg(tg);payload.rest={target:{kcal:r.kcal,protein:r.protein,carbs:r.carbs,fat:r.fat,goal:r.goal},meals:rm}}
   var O=window.cshOnline;if(!O){toast('الإرسال الأونلاين مش متاح في الصفحة دي');return}
   toast('جاري الإرسال…');
   var r=await O.sendNutrition(id,payload);
@@ -5376,14 +5409,67 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   $('fpCats').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;pc=b.dataset.c||'';[].forEach.call($('fpCats').children,function(x){x.classList.toggle('on',x===b)});list()});
   $('fpList').addEventListener('click',function(e){var r=e.target.closest('[data-f]');if(r)addFood(+r.dataset.f)});
   $('foodPick').addEventListener('click',function(e){if(e.target===$('foodPick'))closePick()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closePick()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePick();closeSug()}});
   $('nutClient').addEventListener('change',load);
+   $('dietDay').addEventListener('click',function(e){var b=e.target.closest('[data-dt]');if(b)setDt(b.dataset.dt)});
+   $('dietCut').addEventListener('input',function(e){var v=parseFloat(e.target.value);st.cut=isFinite(v)?Math.max(0,Math.min(80,v)):0;summary();save()});
+   $('sugRows').addEventListener('input',function(e){var d=e.target.dataset||{};if(d.sp!=null){sp[+d.sp]=parseFloat(e.target.value)||0;sugSum()}});
+   $('sugPick').addEventListener('click',function(e){if(e.target===$('sugPick'))closeSug()});
   document.addEventListener('nut:calc',function(){summary();label()});
   load()}
- window.CSH_DIET={
+ /*SUG-START*/
+  var rot=0,sp=[];
+  var DEFP={3:[30,40,30],4:[25,15,35,25],5:[25,10,30,10,25],6:[20,10,25,10,25,10]};
+  function kindOf(n){n=String(n||'');if(/فطار|صباح/.test(n))return 'b';if(/سناك|خفيف/.test(n))return 's';if(/عشا/.test(n))return 'd';return 'l'}
+  var TPL={
+   b:{prot:[73,82,80],carb:[1,18,4],fat:[134,141,90],veg:[[92,1],[93,1]]},
+   s:{prot:[80,81,164,82],carb:[114,115,125,18],fat:[134,135,138],veg:[]},
+   l:{prot:[30,31,33,53,38,40],carb:[5,8,14,16,13,6],fat:[163,134,90],veg:[[95,100],[92,1]]},
+   d:{prot:[64,82,73,30,31],carb:[1,4,16,14],fat:[163,134,141],veg:[[95,100],[93,1]]}};
+  function mu(f,k){return foodCalc(f,1)[k]}
+  function roundQ(f,q){var s=f.unit==='جرام'?(f.kcal>400?5:10):(/^(بيضة|تمرة|موزة|تفاحة|قطعة|بياضة)$/.test(f.unit)?1:0.5);return Math.round(q/s)*s}
+  function capQ(f){return f.unit==='جرام'?500:(f.unit==='بيضة'?5:6)}
+  function solveMeal(kind,mi,T){
+   var tp=TPL[kind],pick=function(a){return FM[a[(rot+mi)%a.length]]},
+    pf=pick(tp.prot),cf=pick(tp.carb),ff=pick(tp.fat),
+    veg=tp.veg.map(function(v){return {f:FM[v[0]],q:v[1]}}).filter(function(v){return v.f});
+   if(!pf||!cf)return [];
+   var vt={p:0,c:0,f:0};veg.forEach(function(v){var x=foodCalc(v.f,v.q);vt.p+=x.p;vt.c+=x.c;vt.f+=x.f});
+   var qp=0,qc=0,i,P=T.p-vt.p,C=T.c-vt.c;
+   for(i=0;i<4;i++){
+    qc=Math.max(0,(C-foodCalc(pf,qp).c)/(mu(cf,'c')||1));
+    qp=Math.max(0,(P-foodCalc(cf,qc).p)/(mu(pf,'p')||1))}
+   qp=roundQ(pf,Math.min(qp,capQ(pf)));qc=roundQ(cf,Math.min(qc,capQ(cf)));
+   var rf=T.f-vt.f-foodCalc(pf,qp).f-foodCalc(cf,qc).f,qf=0;
+   if(ff&&rf>2)qf=roundQ(ff,Math.min(rf/(mu(ff,'f')||1),ff.unit==='جرام'?50:3));
+   var out=[];
+   if(qp>0)out.push({fid:pf.id,qty:qp,alts:[]});
+   if(qc>0)out.push({fid:cf.id,qty:qc,alts:[]});
+   veg.forEach(function(v){out.push({fid:v.f.id,qty:v.q,alts:[]})});
+   if(qf>0)out.push({fid:ff.id,qty:qf,alts:[]});
+   return out}
+/*SUG-END*/
+  function spTotal(){return sp.reduce(function(a,b){return a+(+b||0)},0)}
+  function sugSum(){var s=spTotal(),e=$('sugTot');if(!e)return;e.textContent='المجموع: '+r0(s)+'٪'+(Math.round(s)===100?' ✓':' — هيتظبط تلقائيًا على ١٠٠٪')}
+  function sugRows(){var h='';st.meals.forEach(function(m,i){h+='<div class="sgr"><span>'+esc(m.name)+'</span><input class="dq" type="number" min="0" max="100" step="5" inputmode="decimal" value="'+sp[i]+'" data-sp="'+i+'"><span>٪</span></div>'});$('sugRows').innerHTML=h;sugSum()}
+  function openSug(){
+   var tg=dayTg();if(!tg){toast('احسب هدف المتدرب في الحاسبة الأول');return}
+   if(!st.meals.length){toast('أضف وجبة الأول');return}
+   var n=st.meals.length,d=DEFP[n];sp=st.meals.map(function(m,i){return d?d[i]:Math.round(100/n)});
+   sugRows();$('sugPick').classList.add('open')}
+  function closeSug(){var e=$('sugPick');if(e)e.classList.remove('open')}
+  function runSug(){
+   var tg=dayTg();if(!tg){closeSug();return}
+   var tot=spTotal();if(!(tot>0)){toast('اكتب نسب الوجبات');return}
+   if(allItems().length&&!confirm('الاقتراح هيستبدل الأصناف الحالية في كل الوجبات. تكمل؟'))return;
+   rot++;
+   st.meals.forEach(function(m,i){var sh=(+sp[i]||0)/tot;m.items=sh>0?solveMeal(kindOf(m.name),i,{p:tg.protein*sh,c:tg.carbs*sh,f:tg.fat*sh}):[]});
+   closeSug();render();save();
+   var t=sum(allItems());toast('اتولّد النظام: '+r0(t.kcal)+' من '+r0(tg.kcal)+' سعر — راجع الباقي/الزيادة وعدّل')}
+  window.CSH_DIET={
   addMeal:function(){var n=prompt('اسم الوجبة','وجبة '+(st.meals.length+1));if(n&&n.trim()){st.meals.push({id:uid(),name:n.trim(),items:[]});render();save()}},
-  reset:function(){if(!confirm('مسح النظام كله والرجوع للوجبات الافتراضية؟'))return;st.meals=fresh();render();save()},
-  copy:copyTxt,send:send,closePick:closePick,load:load};
+  reset:function(){if(!confirm('مسح وجبات '+(st.dt==='rest'?'يوم الراحة':'يوم التمرين')+' والرجوع للوجبات الافتراضية؟'))return;st.meals=fresh();render();save()},
+  copy:copyTxt,send:send,closePick:closePick,load:load,suggest:openSug,closeSug:closeSug,runSug:runSug};
  var _g=window.go;window.go=function(p){var r=_g.apply(this,arguments);if(p==='nutrition')setTimeout(load,0);return r};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
