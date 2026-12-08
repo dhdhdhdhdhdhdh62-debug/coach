@@ -1,7 +1,7 @@
 /* Coach Shshtawi service worker: يخلّي التطبيق يفتح أوفلاين */
-const V='csh-v31';
+const V='csh-v32';
 const FB='10.12.2';
-const SHELL=['./','./index.html','./trainee.html','./exercises.js','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-mark.png','./icon-maskable-192.png','./icon-maskable-512.png'];
+const SHELL=['./','./index.html','./trainee.html','./exercises.js','./foods.js','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-mark.png','./icon-maskable-192.png','./icon-maskable-512.png'];
 const FB_ENTRY=['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>'https://www.gstatic.com/firebasejs/'+FB+'/'+f);
 const NET_TIMEOUT=4000; // لو النت ضعيف: بعد 4 ثواني نفتح من الكاش
 
