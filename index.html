@@ -1485,13 +1485,49 @@ function printClientReport(id){
  const c=loadClients().find(x=>x.id===id);if(!c){toast('المتدرب غير موجود');return}
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const logs=readStore(STORE.logs).filter(x=>x.clientId===id).slice(0,15),att=opsRead(OPS_STORE.attendance).filter(x=>x.clientId===id).slice(0,15),pay=opsRead(OPS_STORE.payments).filter(x=>x.clientId===id),progs=clientPrograms(id),measure=readAnalytics(ANALYTICS_STORE.measurements).filter(x=>x.clientId===id).slice(0,12),paid=pay.reduce((n,x)=>n+Number(x.amount||0),0);
+ const LOGO=new URL('logo-mark.png',location.href).href,WA_N=String(window.CSH_WA||'').replace(/\D/g,'').length>=8?String(window.CSH_WA).replace(/\D/g,''):'';
  const win=window.open('','_blank');if(!win){toast('اسمح بفتح نافذة التقرير لطباعة PDF');return}
- win.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير ${escHtml(c.name)}</title><style>body{font-family:Arial,sans-serif;color:#17202a;margin:30px;line-height:1.7}h1,h2{color:#382f1d}h1{border-bottom:3px solid #c69e4d;padding-bottom:12px}table{width:100%;border-collapse:collapse;margin:12px 0 24px;font-size:12px}td,th{border:1px solid #ccd2d7;padding:7px;text-align:right}th{background:#f2ede3}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card{border:1px solid #d4d9dd;border-radius:8px;padding:12px;margin:12px 0}.muted{color:#64717c;font-size:12px}@media print{button{display:none}}</style><h1>COACH SHSHTAWI — تقرير المتدرب</h1><div class="card"><h2>${escHtml(c.name)}</h2><div class="meta"><div>العمر: ${escHtml(c.age||'—')}</div><div>الطول: ${escHtml(c.height||'—')} سم</div><div>الوزن: ${escHtml(c.weight||'—')} كجم</div><div>الهدف: ${escHtml(c.notes||'—')}</div><div>الاشتراك: ${escHtml(c.membershipType||'—')}</div><div>الحالة: ${escHtml(membershipState(c).label)}</div><div>البداية: ${escHtml(c.membershipStart||'—')}</div><div>النهاية: ${escHtml(c.membershipEnd||'—')}</div><div>قيمة الاشتراك: ${escHtml(c.membershipFee||'—')} جنيه</div><div>إجمالي المدفوع: ${paid} جنيه</div></div></div>
+ win.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير ${escHtml(c.name)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style>
+@page{size:A4;margin:0}*{box-sizing:border-box}
+html,body{margin:0;background:#e7d8c3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:Cairo,Tahoma,Arial,sans-serif;color:#3b2411;line-height:1.55;font-size:13px}
+.bg{position:fixed;inset:0;background:#e7d8c3;z-index:-1}
+.wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:150mm;text-align:center;opacity:.22;mix-blend-mode:multiply;pointer-events:none;z-index:3}
+.wm img{display:block;width:100%;height:auto}.wm b{display:block;margin-top:2mm;font-size:26px;letter-spacing:.34em;direction:ltr;color:#593e23;font-weight:900}
+table.pg{width:100%;border-collapse:collapse;table-layout:fixed;position:relative;z-index:1}
+table.pg>thead>tr>td,table.pg>tfoot>tr>td,table.pg>tbody>tr>td{padding:0 9mm;border:0;background:none}
+.sp{display:block;height:9mm}.sp2{display:block;height:15mm}
+.head{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#593e23,#46301a);color:#f3e6d0;border-radius:14px;padding:10px 16px;border-bottom:4px solid #f2a45c;margin-bottom:10px}
+.head img{width:54px;height:42px;flex:none;object-fit:contain}
+.head .bt b{display:block;font-size:17px;letter-spacing:.12em;direction:ltr;text-align:right;color:#f3e6d0}
+.head .bt small{color:#ddb55e;font-size:11px}
+.head .tt{margin-inline-start:auto;font-size:18px;font-weight:800;color:#f6c58c;max-width:55%;text-align:left}
+h2{font-size:15px;color:#593e23;margin:14px 0 6px;padding-right:9px;border-right:5px solid #f2a45c;break-after:avoid}
+.card{border:1px solid #cbb294;background:rgba(234,217,193,.82);border-radius:10px;padding:8px 12px;margin:0 0 4px}
+.card h2{margin:0 0 6px;font-size:17px}
+.meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px}
+.meta div{font-size:12.5px;font-weight:700;color:#3b2411;border-bottom:1px dashed #cbb294;padding-bottom:3px}
+.pc table{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:12px;background:rgba(234,217,193,.55)}
+.pc td,.pc th{border:1px solid #cbb294;padding:6px 7px;text-align:right}
+.pc th{background:#593e23;color:#f3e6d0;font-weight:700}
+.pc tr{break-inside:avoid}.pc tbody tr:nth-child(even) td{background:rgba(203,178,148,.28)}
+.muted{color:#7a5428;font-size:11px;margin-top:10px}
+.foot{position:fixed;bottom:0;left:9mm;right:9mm;margin-bottom:5mm;text-align:center;color:#7a5428;font-size:10px;letter-spacing:.08em;border-top:1px solid #cbb294;padding-top:3px;background:#e7d8c3;z-index:2}
+.foot a{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;direction:ltr;color:#7a5428;text-decoration:none;font-weight:700;letter-spacing:.04em}
+.foot svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2}
+.printbtn{position:fixed;top:10px;left:10px;z-index:9;background:#593e23;color:#f3e6d0;border:0;border-radius:99px;padding:8px 16px;font:700 13px Cairo,Tahoma,Arial,sans-serif;cursor:pointer}
+@media print{.printbtn{display:none}}
+</style><div class="bg"></div><div class="wm"><img src="${LOGO}" alt="" onerror="this.parentNode.style.display='none'"><b>COACH SHSHTAWI</b></div>
+<table class="pg"><thead><tr><td><i class="sp"></i></td></tr></thead><tfoot><tr><td><i class="sp2"></i></td></tr></tfoot><tbody><tr><td class="pc">
+<div class="head"><img src="${LOGO}" alt="CS" onerror="this.style.display='none'"><div class="bt"><b>COACH SHSHTAWI</b><small>Train Smart .. Get Stronger</small></div><div class="tt">تقرير المتدرب</div></div>
+<div class="card"><h2>${escHtml(c.name)}</h2><div class="meta"><div>العمر: ${escHtml(c.age||'—')}</div><div>الطول: ${escHtml(c.height||'—')} سم</div><div>الوزن: ${escHtml(c.weight||'—')} كجم</div><div>الهدف: ${escHtml(c.notes||'—')}</div><div>الاشتراك: ${escHtml(c.membershipType||'—')}</div><div>الحالة: ${escHtml(membershipState(c).label)}</div><div>البداية: ${escHtml(c.membershipStart||'—')}</div><div>النهاية: ${escHtml(c.membershipEnd||'—')}</div><div>قيمة الاشتراك: ${escHtml(c.membershipFee||'—')} جنيه</div><div>إجمالي المدفوع: ${paid} جنيه</div></div></div>
  <h2>البرامج (${progs.length})</h2><table><tr><th>اسم البرنامج</th><th>الهدف</th><th>عدد التمارين</th></tr>${progs.map(p=>`<tr><td>${escHtml(p.name)}</td><td>${escHtml(p.goal||'—')}</td><td>${(p.items||[]).length}</td></tr>`).join('')}</table>
  <h2>سجل الأداء</h2><table><tr><th>التاريخ</th><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الوزن</th><th>الحجم</th></tr>${logs.map(x=>`<tr><td>${escHtml(x.date)}</td><td>${escHtml(x.exercise)}</td><td>${escHtml(x.sets)}</td><td>${escHtml(x.reps)}</td><td>${escHtml(x.weight)} كجم</td><td>${escHtml(x.volume)}</td></tr>`).join('')}</table>
  <h2>القياسات</h2><table><tr><th>التاريخ</th><th>الوزن</th><th>الخصر</th><th>الصدر</th><th>الذراع</th><th>الفخذ</th></tr>${measure.map(x=>`<tr><td>${escHtml(x.date)}</td><td>${escHtml(x.weight||'—')}</td><td>${escHtml(x.waist||'—')}</td><td>${escHtml(x.chest||'—')}</td><td>${escHtml(x.arm||'—')}</td><td>${escHtml(x.thigh||'—')}</td></tr>`).join('')}</table>
  <h2>الحضور</h2><table><tr><th>التاريخ</th><th>الحالة</th><th>ملاحظات</th></tr>${att.map(x=>`<tr><td>${escHtml(x.date)}</td><td>${escHtml(x.status)}</td><td>${escHtml(x.notes||'—')}</td></tr>`).join('')}</table>
- <h2>المدفوعات</h2><table><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th></tr>${pay.map(x=>`<tr><td>${escHtml(x.date)}</td><td>${escHtml(x.amount)} جنيه</td><td>${escHtml(x.method)}</td><td>${escHtml(x.notes||'—')}</td></tr>`).join('')}</table><p class="muted">تم إنشاء التقرير بتاريخ ${dateToday()} — البيانات من سجلات التطبيق على هذا الجهاز.</p><button onclick="window.print()">طباعة / حفظ PDF</button><script>window.onload=()=>window.print()<\/script></html>`);
+ <h2>المدفوعات</h2><table><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th></tr>${pay.map(x=>`<tr><td>${escHtml(x.date)}</td><td>${escHtml(x.amount)} جنيه</td><td>${escHtml(x.method)}</td><td>${escHtml(x.notes||'—')}</td></tr>`).join('')}</table><p class="muted">تم إنشاء التقرير بتاريخ ${dateToday()} — البيانات من سجلات التطبيق على هذا الجهاز.</p></td></tr></tbody></table>
+<div class="foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a href="https://www.instagram.com/coach_shshtawy"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>${WA_N?` • <a href="https://wa.me/${WA_N}"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>`:''}</div>
+<button class="printbtn" onclick="window.print()">طباعة / حفظ PDF</button><script>window.onload=()=>window.print()<\/script></html>`);
  win.document.close();
 }
 
