@@ -314,7 +314,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,doc,collection,onSnapshot,addDoc,updateDoc,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -357,8 +357,9 @@ else start();
 let T=null,LOGS=[],day=0,tab='prog';
 function start(){
  const app=initializeApp(CFG);
- const db=initializeFirestore(app,{localCache:persistentLocalCache()});
- signInAnonymously(getAuth(app)).then(()=>{
+ const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+ const auth=getAuth(app);
+ const go=()=>{
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
    $('sync').textContent=s.metadata.fromCache?'غير متصل — بتشتغل من آخر نسخة':'متصل ✓';$('sync').className='status'+(s.metadata.fromCache?' pend':'');
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
@@ -370,10 +371,17 @@ function start(){
    onSnapshot(query(collection(db,'trainees',tid,'replies'),orderBy('createdAt','desc'),limit(100)),{includeMetadataChanges:true},s=>{
     REPLIES=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).reverse();
     if(T){renderProg();renderHist()}},e=>console.error(e));
- }).catch(e=>{console.error(e);msg('<div class="empty">تعذر الاتصال. تأكد من الإنترنت وجرب تاني.</div>')});
+ };
+ auth.authStateReady().then(()=>{
+  if(auth.currentUser)return go();
+  return signInAnonymously(auth).then(go).catch(e=>{console.error(e);
+   if(navigator.onLine===false){go();addEventListener('online',()=>location.reload(),{once:true})}
+   else msg('<div class="empty">تعذر الاتصال. تأكد من الإنترنت وجرب تاني.</div>')})});
+ addEventListener('offline',()=>{$('sync').textContent='غير متصل — بتشتغل من آخر نسخة';$('sync').className='status pend'});
+ addEventListener('online',()=>{$('sync').textContent='رجع النت — جاري المزامنة…';$('sync').className='status pend'});
  window.__savePhoto=(o)=>addDoc(collection(db,'trainees',tid,'photos'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر رفع الصورة — حاول تاني')});
   window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
-   window.__save=(data)=>addDoc(collection(db,'trainees',tid,'logs'),{...data,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر الحفظ — حاول تاني')});
+   window.__save=(data)=>{const ref=doc(collection(db,'trainees',tid,'logs'));setDoc(ref,{...data,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر الحفظ — حاول تاني')});return Promise.resolve(ref)};
    window.__upd=(lid,data)=>updateDoc(doc(db,'trainees',tid,'logs',lid),data).catch(e=>{console.error(e);toast('تعذر التعديل — ممكن وقت التعديل خلص')});
 }
 
