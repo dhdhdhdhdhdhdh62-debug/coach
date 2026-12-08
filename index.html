@@ -1159,7 +1159,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="tagline">Train Smart .. Get Stronger</div>
 <div class="brand-v3"><img class="logo-svg" src="logo-mark.png" alt="Coach Shshtawi">
 <div class="wordmark"><b>COACH SHSHTAWI</b><span>Training System PRO+</span></div></div>
-<button class="thm-btn" id="thm" type="button" aria-label="تبديل الوضع الليلي/النهاري">☀️</button>
+<span style="order:5;display:flex;gap:6px;flex:0 0 auto"><button class="thm-btn" id="lng" type="button" aria-label="تغيير لغة أسماء التمارين" style="font-size:13px;font-weight:800">EN</button><button class="thm-btn" id="thm" type="button" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span>
 </header>
 <section class="hero hero-v2" id="homeHero"><div class="hero-top"><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><div class="hero-time"><div class="home-clock" id="homeClock" aria-label="الوقت الآن"></div><div class="home-date" id="homeDate"></div></div></div><h2 id="homeGreeting">أهلًا يا كوتش</h2><p id="homeSummary">موسوعتك التدريبية وأدواتك في مكان واحد.</p><div class="hero-search"><input id="homeSearch" placeholder="ابحث عن تمرين… مثال: Row أو سحب" onkeydown="if(event.key==='Enter')homeSearchGo()"><button class="btn primary" onclick="homeSearchGo()">بحث في المكتبة</button></div><div class="qk"><button type="button" onclick="go('builder')"><i class="q-plus"></i>برنامج جديد</button><button type="button" onclick="go('clients')"><i class="q-userplus"></i>متدرب</button><button type="button" onclick="go('library')"><i class="q-search"></i>المكتبة</button><button type="button" onclick="var f=document.getElementById('onlineFab');if(f)f.click()"><i class="q-world"></i>أونلاين</button></div></section>
 <div class="stats"><div class="stat"><strong id="exerciseCount">198</strong><span>تمرين في المكتبة</span></div><div class="stat"><strong id="sectionCount">14</strong><span>قسم تدريبي</span></div><div class="stat"><strong id="savedCount">0</strong><span>برنامج محفوظ</span></div></div>
@@ -1265,6 +1265,37 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="panel"><div class="controls"><div class="field"><label for="inSource">البرنامج</label><select id="inSource" onchange="CSH_ENC.intelRender()"></select></div><div class="field"><label for="inFreq">مرات تكرار البرنامج أسبوعيًا</label><input id="inFreq" type="number" min="1" max="14" value="1" onchange="CSH_ENC.intelRender()"></div><div class="field"><label for="inScope">نوع البرنامج</label><select id="inScope" onchange="CSH_ENC.intelRender()"><option value="full">برنامج أسبوع كامل</option><option value="day">يوم واحد من تقسيم</option></select></div><div class="field"><label for="inLoc">مكان التدريب للاقتراحات</label><select id="inLoc" onchange="CSH_ENC.intelRender()"><option value="">أي مكان</option><option value="gym">الجيم</option><option value="home">المنزل</option></select></div></div></div><div id="intelRoot"></div></section>
 </main><footer class="foot">COACH SHSHTAWI • COMPLETE EXERCISE & TRAINING SYSTEM<br>نسخة أولية قابلة للتطوير — المحتوى الأصلي محفوظ داخل مكتبة التمارين.</footer></div><div id="toast" class="toast hidden"></div>
 <script src="exercises.js"></script>
+<script id="csh-lang">
+/* أسماء التمارين بالمصري في العرض بس — البيانات المتخزنة والتصنيف بيفضلوا بالإنجليزي */
+(function(){
+ if(typeof EXERCISES==='undefined')return;
+ var MAP=new Map(),lang='ar';
+ try{if(localStorage.getItem('csh_lang')==='en')lang='en'}catch(e){}
+ EXERCISES.forEach(function(e){if(!e.eg)return;MAP.set(e.en,e.eg);e.alias=(e.alias||'')+' '+e.eg});
+ var changed=new Set();
+ function tr(s){
+  var m=s.match(/^(\s*(?:\d+[.)]\s*)?)([\s\S]*?)(\s*)$/),c=m[2];
+  if(MAP.has(c))return m[1]+MAP.get(c)+m[3];
+  var p=c.split(' | ');if(p.length===2&&p[0]===p[1]&&MAP.has(p[0]))return m[1]+MAP.get(p[0])+m[3];
+  return s.replace(/«([^»]+)»/g,function(a,n){return MAP.has(n)?'«'+MAP.get(n)+'»':a})}
+ function one(n){
+  if(lang!=='ar')return;var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;
+  var s=n.nodeValue,v=tr(s);if(v===s)return;
+  /* option من غير value بيتحفظ نصه، فنثبّت القيمة الإنجليزي الأول */
+  if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',s);
+  n.__en=s;n.__eg=v;changed.add(n);n.nodeValue=v}
+ function walk(r){if(r.nodeType===3)return one(r);if(r.nodeType!==1)return;var w=document.createTreeWalker(r,4),a=[],x;while((x=w.nextNode()))a.push(x);a.forEach(one)}
+ new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')one(m.target);else m.addedNodes.forEach(walk)})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ function label(){var b=document.getElementById('lng');if(b)b.textContent=lang==='ar'?'EN':'عربي'}
+ document.addEventListener('DOMContentLoaded',function(){
+  walk(document.body);label();
+  var b=document.getElementById('lng');if(!b)return;
+  b.onclick=function(){
+   lang=lang==='ar'?'en':'ar';try{localStorage.setItem('csh_lang',lang)}catch(e){}label();
+   if(lang==='ar')walk(document.body);
+   else{changed.forEach(function(n){if(n.nodeValue===n.__eg)n.nodeValue=n.__en});changed.clear()}}});
+})();
+</script>
 <script>
 
 /* ---- library v2: removed-exercise map + training methods ---- */
