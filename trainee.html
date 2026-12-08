@@ -94,7 +94,7 @@ select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chips .chip{flex:0 0 auto;padding:6px 12px;font-size:13px}
 .coachbox{background:#13281c;border:1px solid #2f5d3c;color:#bff0cf;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
 .coachbox.gen{background:#2a2412;border-color:var(--gold);color:var(--gold2)}
-.sv{flex:none;width:46px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:19px;font-weight:800;cursor:pointer}.srow.saved .sv{background:#2f6b45;border-color:#2f6b45;color:#fff}.srow{min-width:0}.sets{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}.srow{display:flex;align-items:center;gap:8px}.srow input{flex:1;min-width:0;width:auto;text-align:center}.sn{width:22px;text-align:center;color:var(--mut);font-size:13px}.srow .x{color:var(--mut)}
+.sv{flex:none;width:46px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:19px;font-weight:800;cursor:pointer}.srow.saved .sv{background:#2f6b45;border-color:#2f6b45;color:#fff}.srow{min-width:0}.sets{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}.srow{display:flex;align-items:center;gap:8px}.srow input{flex:1;min-width:0;width:auto;text-align:center}.sn{width:22px;text-align:center;color:var(--mut);font-size:13px}.srow .x{color:var(--mut)}.st{flex:none;width:34px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#16233b;color:var(--txt);font-size:20px;font-weight:800;line-height:1;cursor:pointer;padding:0;touch-action:manipulation}.st:active{background:#e2b04e;color:#0a1222}.srow input{min-width:0}.lastbtn{border-color:#e2b04e88;color:#e2b04e}
 .sbtns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mini{background:#16233b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
 .log{flex-wrap:wrap}.lx{flex:0 0 100%;font-size:13px;color:var(--mut)}.lx.cn{color:#bff0cf}
 .myrep{margin-top:6px;font-size:13px;color:var(--gold2)}
@@ -469,14 +469,14 @@ const DRAFT={};let progKey='';
 const fbOf=()=>(T&&T.feedback)||{};
 function genFb(){const g=fbOf().general;return g&&g.t?`<div class="coachbox gen">💬 <b>ملاحظة الكابتن على البرنامج:</b>${nw('prog',g.at)} ${esc(g.t)}${repBox('general','general')}</div>`:''}
 function exFb(it){const f=(fbOf().ex||{})['e'+it.id];return f&&f.t?`<div class="coachbox">💬 <b>الكابتن:</b>${nw('prog',f.at)} ${esc(f.t)}${repBox('ex','e'+it.id)}</div>`:''}
-function setRow(i,w,r,sv){return `<div class="srow"><span class="sn">${i+1}</span><input name="w" type="number" inputmode="decimal" min="0" max="1500" step="0.5" placeholder="كجم" value="${esc(w)}" aria-label="وزن الجولة ${i+1}"><span class="x">×</span><input name="r" type="number" inputmode="numeric" min="1" max="1000" placeholder="تكرار" value="${esc(r)}" aria-label="تكرارات الجولة ${i+1}">${sv?`<button type="button" class="sv" data-a="one" aria-label="حفظ الجولة ${i+1}">✓</button>`:''}</div>`}
+function setRow(i,w,r,sv){return `<div class="srow"><span class="sn">${i+1}</span>${sv?`<button type="button" class="st" data-a="wm" aria-label="نقص 2.5 كجم">−</button>`:''}<input name="w" type="number" inputmode="decimal" min="0" max="1500" step="0.5" placeholder="كجم" value="${esc(w)}" aria-label="وزن الجولة ${i+1}">${sv?`<button type="button" class="st" data-a="wp" aria-label="زوّد 2.5 كجم">+</button>`:''}<span class="x">×</span><input name="r" type="number" inputmode="numeric" min="1" max="1000" placeholder="تكرار" value="${esc(r)}" aria-label="تكرارات الجولة ${i+1}">${sv?`<button type="button" class="sv" data-a="one" aria-label="حفظ الجولة ${i+1}">✓</button>`:''}</div>`}
 function setsForm(it){
  const id=String(it.id),d=DRAFT[id]||{},sm=savedSets(id),n=d.w?d.w.length:Math.max(1,Math.min(20,parseInt(it.sets)||3),...Object.keys(sm).map(Number));
  let rows='';for(let i=0;i<n;i++){const s=sm[i+1]||{};rows+=setRow(i,d.w?d.w[i]:(s.weight??''),d.r?d.r[i]:(s.reps??''),true)}
  const rirs=['','0','1','2','3','4','5+'];
  return `<details data-ex="${esc(id)}"${d.open?' open':''}><summary>＋ سجّل أدائك</summary>
  <form data-ex="${esc(id)}" data-name="${esc(it.en||it.ar)}"><div class="sets">${rows}</div>
- <div class="sbtns"><button type="button" class="mini" data-a="add">＋ جولة</button><button type="button" class="mini" data-a="del">− جولة</button></div>
+ <div class="sbtns"><button type="button" class="mini lastbtn" data-a="last">↺ زي المرة اللي فاتت</button><button type="button" class="mini" data-a="add">＋ جولة</button><button type="button" class="mini" data-a="del">− جولة</button></div>
  <details class="more"${(d.rir||d.notes)?' open':''}><summary>⚙️ خيارات إضافية</summary>
  <div class="sbtns"><button type="button" class="mini" data-a="copy">انسخ الجولة ١ للباقي</button>${extraBtn(it)}</div>
  <label>RIR — كام تكرار كان لسه ممكن تعملهم في آخر جولة؟</label>
@@ -491,6 +491,17 @@ function setsAct(f,a,btn){
  if(a==='add'){if(rows().length<20)box.insertAdjacentHTML('beforeend',setRow(rows().length,'','',true))}
  else if(a==='del'){if(rows().length>1)rows()[rows().length-1].remove()}
  else if(a==='drop'||a==='mini'){const rs=rows();if(rs.length<20){const lr=[...rs].reverse().find(x=>x.querySelector('[name=w]').value!=='');const lw=lr?num(lr.querySelector('[name=w]').value):NaN;let w='';if(Number.isFinite(lw))w=a==='mini'?lw:Math.max(0,Math.round(lw*0.8*2)/2);box.insertAdjacentHTML('beforeend',setRow(rs.length,w,'',true))}}
+ else if(a==='wp'||a==='wm'){const rs=rows(),row=btn.closest('.srow'),inp=row.querySelector('[name=w]');
+  let v=inp.value!==''?num(inp.value):num(inp.placeholder);
+  if(!Number.isFinite(v)){const prev=rs[rs.indexOf(row)-1];v=prev?num(prev.querySelector('[name=w]').value):NaN}
+  if(!Number.isFinite(v))v=0;
+  v=Math.max(0,Math.min(1500,Math.round((v+(a==='wp'?2.5:-2.5))*2)/2));inp.value=String(v)}
+ else if(a==='last'){const l=lastLogOf(f.dataset.ex);
+  if(!l){toast('مفيش أداء سابق للتمرين ده');return}
+  const ps=Array.isArray(l.perSet)&&l.perSet.length?l.perSet:Array.from({length:Math.max(1,Number(l.sets)||1)},()=>({weight:l.weight,reps:l.reps}));
+  while(rows().length<Math.min(ps.length,20))box.insertAdjacentHTML('beforeend',setRow(rows().length,'','',true));
+  rows().forEach((x,i)=>{const t=ps[Math.min(i,ps.length-1)];x.querySelector('[name=w]').value=t.weight;x.querySelector('[name=r]').value=t.reps});
+  toast('اتملت زي المرة اللي فاتت ✓')}
  else if(a==='copy'){const r0=rows()[0],w=r0.querySelector('[name=w]').value,r=r0.querySelector('[name=r]').value;rows().slice(1).forEach(x=>{x.querySelector('[name=w]').value=w;x.querySelector('[name=r]').value=r})}
  grab(f);updateLast();markRows(f)}
 const lastLogOf=id=>{const cur=sessIds(id);return LOGS.find(x=>x.kind==='workout'&&String(x.exerciseId)===String(id)&&!cur.has(x.id))};
