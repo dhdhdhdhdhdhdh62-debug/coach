@@ -678,14 +678,21 @@ function saveWorkout(f,only){
   if(it){const gi=grpInfo(it);
    if(gi&&!gi.last){gnote=' — كمّل على التمرين اللي بعده من غير راحة';}
    else{const rs=gi?gi.rest:it.rest;if(rs){rtStop();rtBox();rtTotal=restSecs(rs)*1000;rtEnd=Date.now()+rtTotal;rtTick();rtInt=setInterval(rtTick,250)}}}}
- toast((isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':only!==undefined?'الجولة '+(only+1)+' اتحفظت ✓':'اتسجل ✓')+gnote);
+ const sg=only===undefined?sugOf(exId,Object.values(savedSets(exId))):0;
+ toast((isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':only!==undefined?'الجولة '+(only+1)+' اتحفظت ✓':'اتسجل ✓')+gnote+(sg?' — قفلت كل التكرارات! 💡 جرّب '+sg+' كجم المرة الجاية':''));
  markDone();
  if(isPR&&window.cshRecord)setTimeout(()=>window.cshRecord({exercise:exName(exId,exName_),weight:top.weight,reps:top.reps,name:(T&&T.name)||'',date:today()}),900);
 }
+function sugOf(id,sets){
+ const its=(T&&T.program&&T.program.items)||[],it=its.find(x=>String(x.id)===String(id)&&(Number(x.day)||0)===day)||its.find(x=>String(x.id)===String(id));
+ const rp=String(it&&it.reps||'');if(!/^\s*\d+(\s*[-–]\s*\d+)?\s*$/.test(rp)||!sets||!sets.length)return 0;
+ const tgt=Math.max(...rp.match(/\d+/g).map(Number));
+ if(sets.length<plannedOf(id)||!sets.every(x=>Number(x.reps)>=tgt))return 0;
+ const w=Math.max(...sets.map(x=>Number(x.weight)||0));return w>0?w+2.5:0}
 function updateLast(){
  document.querySelectorAll('.last[data-ex]').forEach(el=>{const l=lastLogOf(el.dataset.ex);
   const bw=Math.max(0,...LOGS.filter(x=>x.kind==='workout'&&String(x.exerciseId)===String(el.dataset.ex)).map(x=>Number(x.weight)||0));
-  el.textContent=l?`آخر مرة (${l.date}): ${fmtSets(l)}${l.rir?' • RIR '+l.rir:''}${bw>0?' • 🏆 أفضل وزن '+bw+' كجم':''}`:''});
+  el.textContent=l?`آخر مرة (${l.date}): ${fmtSets(l)}${l.rir?' • RIR '+l.rir:''}${bw>0?' • 🏆 أفضل وزن '+bw+' كجم':''}${(()=>{const sg=sugOf(el.dataset.ex,Array.isArray(l.perSet)&&l.perSet.length?l.perSet:Array.from({length:Number(l.sets)||1},()=>({weight:l.weight,reps:l.reps})));return sg?' • 💡 جرّب '+sg+' كجم النهارده':''})()}`:''});
  document.querySelectorAll('form[data-ex]').forEach(f=>{const l=lastLogOf(f.dataset.ex),ps=l&&Array.isArray(l.perSet)?l.perSet:[];
   f.querySelectorAll('.srow').forEach((r,i)=>{const s=ps[i]||(l&&!ps.length?{weight:l.weight,reps:l.reps}:null);
    r.querySelector('[name=w]').placeholder=s?String(s.weight):'كجم';r.querySelector('[name=r]').placeholder=s?String(s.reps):'تكرار'})});
