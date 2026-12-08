@@ -94,7 +94,7 @@ select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);p
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chips .chip{flex:0 0 auto;padding:6px 12px;font-size:13px}
 .coachbox{background:#13281c;border:1px solid #2f5d3c;color:#bff0cf;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
 .coachbox.gen{background:#2a2412;border-color:var(--gold);color:var(--gold2)}
-.sv{flex:none;width:46px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:19px;font-weight:800;cursor:pointer}.srow.saved .sv{background:#2f6b45;border-color:#2f6b45;color:#fff}.srow{min-width:0}.sets{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}.srow{display:flex;align-items:center;gap:8px}.srow input{flex:1;min-width:0;width:auto;text-align:center}.sn{width:22px;text-align:center;color:var(--mut);font-size:13px}.srow .x{color:var(--mut)}.st{flex:none;width:34px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#16233b;color:var(--txt);font-size:20px;font-weight:800;line-height:1;cursor:pointer;padding:0;touch-action:manipulation}.st:active{background:#e2b04e;color:#0a1222}.srow input{min-width:0}.lastbtn{border-color:#e2b04e88;color:#e2b04e}
+.sv{flex:none;width:46px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:19px;font-weight:800;cursor:pointer}.srow.saved .sv{background:#2f6b45;border-color:#2f6b45;color:#fff}.srow{min-width:0}.sets{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}.srow{display:flex;align-items:center;gap:8px}.srow input{flex:1;min-width:0;width:auto;text-align:center}.sn{width:22px;text-align:center;color:var(--mut);font-size:13px}.srow .x{color:var(--mut)}.st{flex:none;width:34px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#16233b;color:var(--txt);font-size:20px;font-weight:800;line-height:1;cursor:pointer;padding:0;touch-action:manipulation}.st:active{background:#e2b04e;color:#0a1222}.srow input{min-width:0}.lastbtn{border-color:#e2b04e88;color:#e2b04e}.vidbtn{margin:6px 0}.hab .hl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 6px}.hab .hmut{color:var(--mut);font-size:12px}.hab .hw{display:flex;align-items:center;gap:10px}.hab .hd{flex:1;display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.hab .hd i{width:20px;height:26px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:1.5px solid #3b8fd9;opacity:.45}.hab .hd i.on{background:#3b8fd9;opacity:1}.hab .hw b{min-width:22px;text-align:center;font-size:18px}.hab .chips{display:flex;gap:6px;flex-wrap:wrap}.hab .btn{margin-top:14px;width:100%}.hab p.hmut{margin:10px 0 0}
 .sbtns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mini{background:#16233b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px}
 .log{flex-wrap:wrap}.lx{flex:0 0 100%;font-size:13px;color:var(--mut)}.lx.cn{color:#bff0cf}
 .myrep{margin-top:6px;font-size:13px;color:var(--gold2)}
@@ -599,7 +599,7 @@ function exCard(it,tag,gi0){
  const body=(isNote?'':rb)+inner;
  const mtb=tag?(it.methodNote?`<div class="mtb" dir="ltr">${esc(it.methodNote)}</div>`:''):((it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>`:'');
  return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(exName(it.id,it.en||it.ar))}</h3>${mtb}
- <div class="meta">${m}</div>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${body}</details>`:''}
+ <div class="meta">${m}</div><button type="button" class="mini vidbtn" data-vq="${esc((exName(it.id,it.en||it.ar)||'')+' exercise proper form')}">🎥 شوف فيديو</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${body}</details>`:''}
  ${exFb(it)}<div class="last" data-ex="${id}"></div>
  ${setsForm(it)}</article>`;
 }
@@ -812,10 +812,55 @@ function renderHist(){
  $('hist').querySelectorAll('details[data-cf]').forEach(d=>d.addEventListener('toggle',()=>{CF[d.dataset.cf]=d.open}));
  $('hist').querySelectorAll('details[data-hd]').forEach(d=>d.addEventListener('toggle',()=>{HD[d.dataset.hd]=d.open}));
 }
+
+
+// ===== زرار الفيديو: بحث يوتيوب (محتاج إنترنت) =====
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vq]');if(!b)return;
+ if(navigator.onLine===false){toast('الفيديو محتاج إنترنت — الشرح المكتوب موجود في ℹ️ تفاصيل التمرين');return}
+ window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(b.dataset.vq),'_blank','noopener')});
+// ===== عاداتي اليومية: مية / نوم / أكل =====
+const HAB_W=8;let HAB=null;
+const habKey=()=>'csh_hab_'+tid+'_'+today();
+function habLoad(){
+ if(HAB&&HAB.date===today())return HAB;
+ let o=null;try{o=JSON.parse(localStorage.getItem(habKey())||'null')}catch(e){}
+ if(!o){const l=LOGS.find(x=>x.kind==='habit'&&x.date===today());if(l)o={w:Number(l.water)||0,s:Number(l.sleep)||0,f:l.food||''}}
+ HAB=Object.assign({date:today(),w:0,s:0,f:''},o||{},{date:today()});return HAB}
+function habStore(){try{localStorage.setItem(habKey(),JSON.stringify(HAB))}catch(e){}}
+function habWeek(){
+ const t0=cairoDay0();t0.setDate(t0.getDate()-6);const from=ymd(t0),seen={};
+ LOGS.forEach(l=>{if(l.kind==='habit'&&l.date>=from&&!seen[l.date])seen[l.date]=l});
+ const a=Object.values(seen);if(!a.length)return '';
+ const avg=k=>{const v=a.map(x=>Number(x[k])).filter(n=>n>0);return v.length?Math.round(v.reduce((p,c)=>p+c,0)/v.length*10)/10:0};
+ const w=avg('water'),sl=avg('sleep'),ok=a.filter(x=>x.food==='good').length;
+ return `<p class="hmut">آخر ٧ أيام (${a.length} أيام متسجلة): 💧 متوسط ${w||'—'} كوباية${sl?' • 😴 '+sl+' ساعة':''} • 🍽️ ملتزم ${ok} من ${a.length}</p>`}
+function habInner(){
+ const h=habLoad(),dots=Array.from({length:HAB_W},(_,i)=>`<i class="${i<h.w?'on':''}"></i>`).join('');
+ return `<h3>عاداتي النهارده</h3>
+ <div class="hl"><b>💧 المية</b><span class="hmut">كوباية = ٢٥٠ مل • الهدف ${HAB_W}</span></div>
+ <div class="hw"><button type="button" class="st" data-h="w-" aria-label="نقص كوباية">−</button><div class="hd">${dots}</div><b>${h.w}</b><button type="button" class="st" data-h="w+" aria-label="زوّد كوباية">+</button></div>
+ <div class="hl"><b>😴 النوم</b><span class="hmut">كام ساعة نمت إمبارح؟</span></div>
+ <div class="chips">${[4,5,6,7,8,9,10].map(n=>`<button type="button" class="chip${h.s===n?' on':''}" data-h="s${n}">${n}</button>`).join('')}</div>
+ <div class="hl"><b>🍽️ الأكل</b><span class="hmut">التزامك بالنظام النهارده</span></div>
+ <div class="chips">${[['good','✅ ملتزم'],['mid','🟡 نص نص'],['bad','❌ مش ملتزم']].map(a=>`<button type="button" class="chip${h.f===a[0]?' on':''}" data-h="f${a[0]}">${a[1]}</button>`).join('')}</div>
+ <button type="button" class="btn" data-h="save">حفظ عاداتي</button>${habWeek()}`}
+const habCard=()=>`<section class="ex hab" id="habc">${habInner()}</section>`;
+function habRender(){const e=$('habc');if(e)e.innerHTML=habInner()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,h=habLoad();
+ if(a==='w+')h.w=Math.min(30,h.w+1);
+ else if(a==='w-')h.w=Math.max(0,h.w-1);
+ else if(a[0]==='s'&&a!=='save')h.s=h.s===Number(a.slice(1))?0:Number(a.slice(1));
+ else if(a[0]==='f')h.f=h.f===a.slice(1)?'':a.slice(1);
+ else if(a==='save'){
+  if(!h.w&&!h.s&&!h.f){toast('سجّل حاجة واحدة على الأقل');return}
+  const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;
+  window.__save(o);toast('اتسجل ✓');habStore();habRender();return}
+ habStore();habRender()});
 function renderBody(){
  const oldF=$('bf'),keep=oldF?[...oldF.elements].map(x=>x.value):null;
  const b=LOGS.filter(l=>l.kind==='body');
- $('body').innerHTML=goalHtml()+`<form id="bf" class="ex"><h3>سجّل قياساتك</h3><div class="row">
+ $('body').innerHTML=habCard()+goalHtml()+`<form id="bf" class="ex"><h3>سجّل قياساتك</h3><div class="row">
  <div><label>الوزن (كجم)</label><input name="weight" type="number" inputmode="decimal" step="0.1" min="20" max="400"></div>
  <div><label>الوسط (سم)</label><input name="waist" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
  <div><label>الصدر (سم)</label><input name="chest" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
