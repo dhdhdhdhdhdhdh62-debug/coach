@@ -1137,6 +1137,24 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
 </style><script>/* توقيت مصر: كل التواريخ بتتحسب بتوقيت القاهرة مش UTC (قبل كده بين 12 و2 بعد نص الليل كان بيتسجل تاريخ اليوم اللي فات) */
 window.cairoToday=function(d){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d||new Date())}catch(e){var x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}};
 window.cairoDay0=function(){var p=cairoToday().split('-');return new Date(+p[0],+p[1]-1,+p[2])};</script>
+<style id="nut-css">
+#page-nutrition .nut-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#page-nutrition .nut-grid .full{grid-column:1/-1}
+#page-nutrition .nut-note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+#page-nutrition .nut-big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#page-nutrition .nut-box{background:#0d1520;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+#page-nutrition .nut-box small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+#page-nutrition .nut-box b{display:block;font-size:22px;color:var(--gold2)}
+#page-nutrition .nut-box.main{grid-column:1/-1;border-color:var(--gold)}
+#page-nutrition .nut-box.main b{font-size:30px}
+#page-nutrition .nut-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:10px 0;background:var(--line)}
+#page-nutrition .nut-bar i{display:block;height:100%}
+#page-nutrition .nut-warn{color:var(--red);font-size:12px;margin-top:8px;line-height:1.7}
+#page-nutrition .nut-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+#page-nutrition .nut-leg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px;background:var(--c)}
+html[data-theme=light] #page-nutrition .nut-box{background:#f3e4cc;border-color:#ceb699}
+html[data-theme=light] #page-nutrition .nut-box b{color:#8a4b12}
+</style>
 </head><body>
 <style id="csh-splash-zap">
 #cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
@@ -1176,7 +1194,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 </header>
 <section class="hero hero-v2" id="homeHero"><div class="hero-top"><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><div class="hero-time"><div class="home-clock" id="homeClock" aria-label="الوقت الآن"></div><div class="home-date" id="homeDate"></div></div></div><h2 id="homeGreeting">أهلًا يا كوتش</h2><p id="homeSummary">موسوعتك التدريبية وأدواتك في مكان واحد.</p><div class="hero-search"><input id="homeSearch" placeholder="ابحث عن تمرين… مثال: Row أو سحب" onkeydown="if(event.key==='Enter')homeSearchGo()"><button class="btn primary" onclick="homeSearchGo()">بحث في المكتبة</button></div><div class="qk"><button type="button" onclick="go('builder')"><i class="q-plus"></i>برنامج جديد</button><button type="button" onclick="go('clients')"><i class="q-userplus"></i>متدرب</button><button type="button" onclick="go('library')"><i class="q-search"></i>المكتبة</button><button type="button" onclick="var f=document.getElementById('onlineFab');if(f)f.click()"><i class="q-world"></i>أونلاين</button></div></section>
 <div class="stats"><div class="stat"><strong id="exerciseCount">198</strong><span>تمرين في المكتبة</span></div><div class="stat"><strong id="sectionCount">14</strong><span>قسم تدريبي</span></div><div class="stat"><strong id="savedCount">0</strong><span>برنامج محفوظ</span></div></div>
-<nav class="nav"><button class="active" data-page="home" onclick="go('home')">الرئيسية</button><button data-page="library" onclick="go('library')">مكتبة التمارين</button><button data-page="methods" onclick="go('methods')">طرق التدريب</button><button data-page="builder" onclick="go('builder')">تصميم البرامج</button><button data-page="saved" onclick="go('saved')">برامجي المحفوظة</button><button data-page="clients" onclick="go('clients')">ملفات المتدربين</button><button data-page="client-profile" onclick="go('client-profile')">ملف المتدرب</button><button data-page="membership" onclick="go('membership')">الحضور والاشتراكات</button><button data-page="schedule" onclick="go('schedule')">الجدول الأسبوعي</button><button data-page="progress" onclick="go('progress')">سجل الأداء والتقدم</button><button data-page="dashboard" onclick="go('dashboard')">لوحة التطور</button><button data-page="trainee" onclick="go('trainee')">وضع المتدرب</button><button data-page="intelligence" onclick="go('intelligence')">تحليل البرنامج</button><button data-page="guide" onclick="go('guide')">دليل الاستخدام</button></nav>
+<nav class="nav"><button class="active" data-page="home" onclick="go('home')">الرئيسية</button><button data-page="library" onclick="go('library')">مكتبة التمارين</button><button data-page="methods" onclick="go('methods')">طرق التدريب</button><button data-page="builder" onclick="go('builder')">تصميم البرامج</button><button data-page="saved" onclick="go('saved')">برامجي المحفوظة</button><button data-page="clients" onclick="go('clients')">ملفات المتدربين</button><button data-page="client-profile" onclick="go('client-profile')">ملف المتدرب</button><button data-page="membership" onclick="go('membership')">الحضور والاشتراكات</button><button data-page="schedule" onclick="go('schedule')">الجدول الأسبوعي</button><button data-page="progress" onclick="go('progress')">سجل الأداء والتقدم</button><button data-page="dashboard" onclick="go('dashboard')">لوحة التطور</button><button data-page="trainee" onclick="go('trainee')">وضع المتدرب</button><button data-page="intelligence" onclick="go('intelligence')">تحليل البرنامج</button><button data-page="nutrition" onclick="go('nutrition')">التغذية</button><button data-page="guide" onclick="go('guide')">دليل الاستخدام</button></nav>
 <main>
 <section id="page-home" class="home-dashboard">
 <div class="home-kpis">
@@ -1276,6 +1294,32 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="panel"><div class="controls"><div class="field"><label for="trClient">المتدرب</label><select id="trClient" onchange="CSH_ENC.trChange()"></select></div><div class="field"><label for="trProgram">البرنامج</label><select id="trProgram" onchange="CSH_ENC.trProgram()"></select></div><div class="field"><label for="trDate">تاريخ الحصة</label><input type="date" id="trDate" onchange="CSH_ENC.trDate()"></div></div></div><div id="traineeRoot"></div></section>
 <section id="page-intelligence" class="hidden"><div class="sectionhead"><div><div class="eyebrow">EXERCISE INTELLIGENCE</div><h2>تحليل البرنامج</h2><div class="muted">تقييم حجم التدريب والتوازن والتنوع — التوصيات للمراجعة فقط.</div></div></div>
 <div class="panel"><div class="controls"><div class="field"><label for="inSource">البرنامج</label><select id="inSource" onchange="CSH_ENC.intelRender()"></select></div><div class="field"><label for="inFreq">مرات تكرار البرنامج أسبوعيًا</label><input id="inFreq" type="number" min="1" max="14" value="1" onchange="CSH_ENC.intelRender()"></div><div class="field"><label for="inScope">نوع البرنامج</label><select id="inScope" onchange="CSH_ENC.intelRender()"><option value="full">برنامج أسبوع كامل</option><option value="day">يوم واحد من تقسيم</option></select></div><div class="field"><label for="inLoc">مكان التدريب للاقتراحات</label><select id="inLoc" onchange="CSH_ENC.intelRender()"><option value="">أي مكان</option><option value="gym">الجيم</option><option value="home">المنزل</option></select></div></div></div><div id="intelRoot"></div></section>
+<section id="page-nutrition" class="hidden"><div class="sectionhead"><div><div class="eyebrow">NUTRITION</div><h2>التغذية</h2><div class="muted">حاسبة السعرات والماكروز — ابدأ بالمتدرب أو اكتب القيم يدويًا.</div></div></div>
+<div class="builder">
+<div class="panel"><h3>بيانات الحساب</h3>
+<div class="field"><label for="nutClient">المتدرب</label><select id="nutClient"></select></div>
+<div class="nut-grid">
+<div class="field"><label for="nutSex">الجنس</label><select id="nutSex"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
+<div class="field"><label for="nutAge">العمر (سنة)</label><input id="nutAge" type="number" min="10" max="100" inputmode="numeric"></div>
+<div class="field"><label for="nutHeight">الطول (سم)</label><input id="nutHeight" type="number" min="80" max="250" inputmode="decimal"></div>
+<div class="field"><label for="nutWeight">الوزن (كجم)</label><input id="nutWeight" type="number" min="20" max="350" step="0.1" inputmode="decimal"></div>
+<div class="field full"><label for="nutAct">معدل النشاط</label><select id="nutAct">
+<option value="1.2">خامل — شغل مكتبي وبدون تمرين (×1.2)</option>
+<option value="1.375">خفيف — تمرين ١–٣ أيام أسبوعيًا (×1.375)</option>
+<option value="1.55" selected>متوسط — تمرين ٣–٥ أيام أسبوعيًا (×1.55)</option>
+<option value="1.725">عالي — تمرين ٦–٧ أيام أسبوعيًا (×1.725)</option>
+<option value="1.9">عالي جدًا — تمرين مكثف أو شغل بدني (×1.9)</option></select></div>
+<div class="field"><label for="nutGoal">الهدف</label><select id="nutGoal"><option value="cut">تخسيس</option><option value="keep">ثبات</option><option value="bulk">زيادة</option></select></div>
+<div class="field"><label for="nutAdj">التعديل على السعرات (%)</label><input id="nutAdj" type="number" min="-40" max="40" step="1" inputmode="numeric"></div>
+<div class="field"><label for="nutProt">بروتين (جم لكل كجم)</label><input id="nutProt" type="number" min="0.8" max="4" step="0.1" value="2" inputmode="decimal"></div>
+<div class="field"><label for="nutFat">دهون (% من السعرات)</label><input id="nutFat" type="number" min="10" max="50" step="1" value="25" inputmode="numeric"></div>
+</div>
+<div class="nut-note">الحاسبة تقديرية. أي مرض مزمن (سكر، ضغط، كلى، قلب) أو حمل أو رضاعة لازم يتراجع مع دكتور قبل تطبيق النظام.</div>
+</div>
+<div class="panel"><h3>النتيجة</h3><div id="nutResult"><div class="empty">اكتب العمر والطول والوزن عشان تظهر النتيجة.</div></div>
+<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" type="button" onclick="CSH_NUT.save()">حفظ للمتدرب</button><button class="btn" type="button" onclick="CSH_NUT.copy()">نسخ الملخص</button></div>
+</div>
+</div></section>
 </main><footer class="foot">COACH SHSHTAWI • COMPLETE EXERCISE & TRAINING SYSTEM<br>نسخة أولية قابلة للتطوير — المحتوى الأصلي محفوظ داخل مكتبة التمارين.</footer></div><div id="toast" class="toast hidden"></div>
 <script src="exercises.js"></script>
 <script id="csh-lang">
@@ -4962,4 +5006,69 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
  new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')one(m.target);else [].forEach.call(m.addedNodes,walk)})}).observe(document.body,{subtree:true,childList:true,characterData:true});
  walk(document.body);
 })();
-</script></body></html>
+</script><script id="csh-nutrition">
+/* حاسبة التغذية: Mifflin-St Jeor + معامل النشاط + ماكروز. بتتخزن في csh_nutrition_v1 مفتاحها clientId */
+(function(){
+ var KEY='csh_nutrition_v1',$=function(i){return document.getElementById(i)},last=null;
+ var DEF_ADJ={cut:-20,keep:0,bulk:10};
+ function rd(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+ function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}}
+ function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:0}
+ function fmt(n){return Math.round(n).toLocaleString('en-US')}
+ function clients(){try{return JSON.parse(localStorage.getItem('csh_clients_v1')||'[]')}catch(e){return []}}
+ function fillClients(){
+  var el=$('nutClient');if(!el)return;var prev=el.value;
+  el.innerHTML='<option value="">بدون متدرب (حساب سريع)</option>'+clients().map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'}).join('');
+  if(clients().some(function(c){return c.id===prev}))el.value=prev}
+ function pick(){
+  var id=$('nutClient').value,c=clients().find(function(x){return x.id===id});if(!c)return calc();
+  var st=rd()[id]||{};
+  $('nutAge').value=c.age||'';$('nutHeight').value=c.height||'';$('nutWeight').value=c.weight||'';
+  $('nutSex').value=st.sex||'m';$('nutAct').value=st.act||'1.55';$('nutGoal').value=st.goal||'keep';
+  $('nutAdj').value=st.adj!=null?st.adj:DEF_ADJ[$('nutGoal').value];
+  $('nutProt').value=st.protPerKg||2;$('nutFat').value=st.fatPct||25;calc()}
+ function goalChanged(){$('nutAdj').value=DEF_ADJ[$('nutGoal').value];calc()}
+ function calc(){
+  var sex=$('nutSex').value,age=num('nutAge'),h=num('nutHeight'),w=num('nutWeight'),act=num('nutAct'),adj=num('nutAdj'),pk=num('nutProt'),fp=num('nutFat'),box=$('nutResult');
+  if(!age||!h||!w){last=null;box.innerHTML='<div class="empty">اكتب العمر والطول والوزن عشان تظهر النتيجة.</div>';return}
+  var bmr=10*w+6.25*h-5*age+(sex==='m'?5:-161),tdee=bmr*act,kcal=tdee*(1+adj/100);
+  var p=pk*w,f=kcal*fp/100/9,pk4=p*4,fk=f*9,ck=kcal-pk4-fk,c=ck/4,warn=[];
+  if(c<0){warn.push('البروتين والدهون أكبر من السعرات المستهدفة — قلّل أحدهم.');c=0;ck=0}
+  if(kcal<bmr)warn.push('السعرات المستهدفة أقل من معدل الحرق الأساسي — راجع نسبة التخسيس.');
+  if(kcal<(sex==='m'?1500:1200))warn.push('السعرات أقل من الحد الأدنى المعتاد ('+(sex==='m'?'١٥٠٠':'١٢٠٠')+') — غالبًا مش مناسب بدون إشراف.');
+  var tot=pk4+fk+ck||1,pp=pk4/tot*100,fpp=fk/tot*100,cp=ck/tot*100;
+  last={sex:sex,age:age,height:h,weight:w,act:String(act),goal:$('nutGoal').value,adj:adj,protPerKg:pk,fatPct:fp,bmr:Math.round(bmr),tdee:Math.round(tdee),kcal:Math.round(kcal),protein:Math.round(p),fat:Math.round(f),carbs:Math.round(c)};
+  box.innerHTML='<div class="nut-big">'+
+   '<div class="nut-box"><small>معدل الحرق الأساسي</small><b>'+fmt(bmr)+'</b></div>'+
+   '<div class="nut-box"><small>سعرات الصيانة</small><b>'+fmt(tdee)+'</b></div>'+
+   '<div class="nut-box main"><small>السعرات المستهدفة ('+(adj>0?'+':'')+adj+'٪)</small><b>'+fmt(kcal)+' سعر</b></div>'+
+   '<div class="nut-box"><small>بروتين</small><b>'+fmt(p)+' جم</b></div>'+
+   '<div class="nut-box"><small>دهون</small><b>'+fmt(f)+' جم</b></div>'+
+   '<div class="nut-box" style="grid-column:1/-1"><small>كربوهيدرات</small><b>'+fmt(c)+' جم</b></div></div>'+
+   '<div class="nut-bar"><i style="width:'+pp+'%;background:#6bd6a1"></i><i style="width:'+fpp+'%;background:#f0cc87"></i><i style="width:'+cp+'%;background:#7aa8f0"></i></div>'+
+   '<div class="nut-leg"><span style="--c:#6bd6a1">بروتين '+Math.round(pp)+'٪</span><span style="--c:#f0cc87">دهون '+Math.round(fpp)+'٪</span><span style="--c:#7aa8f0">كارب '+Math.round(cp)+'٪</span></div>'+
+   '<div class="metric"><span>البروتين</span><strong>'+pk+' جم/كجم • '+fmt(pk4)+' سعر</strong></div>'+
+   '<div class="metric"><span>الدهون</span><strong>'+fp+'٪ • '+fmt(fk)+' سعر</strong></div>'+
+   '<div class="metric"><span>الكربوهيدرات</span><strong>الباقي • '+fmt(ck)+' سعر</strong></div>'+
+   warn.map(function(t){return '<div class="nut-warn">⚠ '+t+'</div>'}).join('')}
+ function save(){
+  var id=$('nutClient').value;if(!id){toast('اختار متدرب الأول عشان تحفظ');return}
+  if(!last){toast('كمّل البيانات الأول');return}
+  var o=rd();o[id]=Object.assign({},last,{updated:new Date().toISOString()});
+  if(wr(o))toast('تم حفظ حساب التغذية للمتدرب');else toast('تعذّر الحفظ')}
+ function copy(){
+  if(!last){toast('كمّل البيانات الأول');return}
+  var c=clients().find(function(x){return x.id===$('nutClient').value}),g={cut:'تخسيس',keep:'ثبات',bulk:'زيادة'}[last.goal];
+  var t=(c?'*'+c.name+'*\n':'')+'الهدف: '+g+'\nالسعرات اليومية: '+fmt(last.kcal)+' سعر\nبروتين: '+last.protein+' جم\nكربوهيدرات: '+last.carbs+' جم\nدهون: '+last.fat+' جم\n\n(تقديري — راجع دكتور لو عندك مرض مزمن أو حمل)';
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('تم نسخ الملخص')},function(){toast('تعذّر النسخ')});else toast('تعذّر النسخ')}
+ function init(){
+  fillClients();
+  ['nutSex','nutAge','nutHeight','nutWeight','nutAct','nutAdj','nutProt','nutFat'].forEach(function(i){$(i).addEventListener('input',calc);$(i).addEventListener('change',calc)});
+  $('nutGoal').addEventListener('change',goalChanged);$('nutClient').addEventListener('change',pick);
+  if(!$('nutAdj').value)$('nutAdj').value=DEF_ADJ[$('nutGoal').value];calc()}
+ window.CSH_NUT={save:save,copy:copy,refresh:function(){fillClients();pick()}};
+ var _g=window.go;window.go=function(p){var r=_g.apply(this,arguments);if(p==='nutrition')window.CSH_NUT.refresh();return r};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body></html>
