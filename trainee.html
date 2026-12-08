@@ -285,6 +285,7 @@ html:not([data-theme=light]) body .hrow{background:radial-gradient(circle at 0% 
 #food .mi details{margin-top:5px}#food .mi summary{color:var(--gold2);font-size:13px;cursor:pointer}
 #food .ma{font-size:13px;color:var(--mut);padding:5px 9px;margin-top:5px;border-inline-start:3px solid var(--gold);background:var(--panel2);border-radius:8px}#food .ma b{color:var(--txt)}
 #food .nbar{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:8px 0}#food .nbar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+#food .mb{display:grid;grid-template-columns:52px 1fr 78px;align-items:center;gap:8px;font-size:13px}#food .mb .nbar{margin:5px 0;height:8px}#food .mb b{color:var(--gold2);font-size:12px;text-align:left;direction:ltr}
 #food .adr{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;text-align:center}
 #food .ad i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;max-width:40px;margin:0 auto;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-style:normal;font-weight:800;font-size:15px;color:var(--mut)}
 #food .ad small{display:block;margin-top:4px;color:var(--mut);font-size:11px}
@@ -855,7 +856,8 @@ document.addEventListener('click',e=>{
   window.__save({kind:'pain',date:today(),exerciseId:Number(s.dataset.painSend)||0,exercise:String(s.dataset.pn||'').slice(0,120),note:t});
   box.remove();toast('اتبعت للكابتن ✓ — لو الألم حاد وقّف التمرين')}});
 // ===== عاداتي اليومية: مية / نوم / أكل =====
-const HAB_W=8;let HAB=null;
+function habGoal(){const b=LOGS.filter(l=>l.kind==='body'&&Number(l.weight)>0).sort((a,c)=>String(c.date).localeCompare(String(a.date)))[0];return b?Math.max(8,Math.min(16,Math.round(Number(b.weight)*35/250))):8}
+let HAB=null;
 const habKey=()=>'csh_hab_'+tid+'_'+today();
 function habLoad(){
  if(HAB&&HAB.date===today())return HAB;
@@ -871,9 +873,9 @@ function habWeek(){
  const w=avg('water'),sl=avg('sleep'),ok=a.filter(x=>x.food==='good').length;
  return `<p class="hmut">آخر ٧ أيام (${a.length} أيام متسجلة): 💧 متوسط ${w||'—'} كوباية${sl?' • 😴 '+sl+' ساعة':''} • 🍽️ ملتزم ${ok} من ${a.length}</p>`}
 function habInner(){
- const h=habLoad(),dots=Array.from({length:HAB_W},(_,i)=>`<i class="${i<h.w?'on':''}"></i>`).join('');
+ const h=habLoad(),dots=Array.from({length:habGoal()},(_,i)=>`<i class="${i<h.w?'on':''}"></i>`).join('');
  return `<h3>عاداتي النهارده</h3>
- <div class="hl"><b>💧 المية</b><span class="hmut">كوباية = ٢٥٠ مل • الهدف ${HAB_W}</span></div>
+ <div class="hl"><b>💧 المية</b><span class="hmut">كوباية = ٢٥٠ مل • الهدف ${habGoal()} (${habGoal()*250} مل)</span></div>
  <div class="hw"><button type="button" class="st" data-h="w-" aria-label="نقص كوباية">−</button><div class="hd">${dots}</div><b>${h.w}</b><button type="button" class="st" data-h="w+" aria-label="زوّد كوباية">+</button></div>
  <div class="hl"><b>😴 النوم</b><span class="hmut">كام ساعة نمت إمبارح؟</span></div>
  <div class="chips">${[4,5,6,7,8,9,10].map(n=>`<button type="button" class="chip${h.s===n?' on':''}" data-h="s${n}">${n}</button>`).join('')}</div>
@@ -922,6 +924,11 @@ function checkFoodDone(){
  const s=foodStreak(foodDayMap());
  try{if(navigator.vibrate)navigator.vibrate([60,40,60])}catch(e){}
  if(window.cshParty)window.cshParty('🎉 كملت أكل النهارده!\n'+fN(ek)+' سعر'+(s>1?' • 🔥 '+s+' أيام التزام':'')+' ✅')}
+function macroBars(N,tk){
+ const tg=N.target;if(!tg||!tg.kcal)return '';
+ let p=0,c=0,f=0;(N.meals||[]).forEach((m,i)=>{if(tk[i]&&m.total){p+=Number(m.total.p)||0;c+=Number(m.total.c)||0;f+=Number(m.total.f)||0}});
+ const row=(nm,x,g,col)=>g?`<div class="mb"><span>${nm}</span><div class="nbar"><i style="width:${Math.min(100,Math.round(x/g*100))}%;background:${col}"></i></div><b>${fN(x)}/${fN(g)}</b></div>`:'';
+ return row('بروتين',p,Number(tg.protein),'#6bd6a1')+row('كارب',c,Number(tg.carbs),'#7aa8f0')+row('دهون',f,Number(tg.fat),'#f0cc87')}
 function renderFood(){
  const el=$('food');if(!el)return;const N=T&&T.nutrition;
  const open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.d);
@@ -930,7 +937,7 @@ function renderFood(){
  N.meals.forEach((m,i)=>{if(tk[i]){done++;ek+=Number(m.total&&m.total.k)||0}});
  const tg=N.target;let h='';
  if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
- h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div></section>`;
+ h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,tk)}</section>`;
  h+=adhCard();h+=N.meals.map((m,i)=>{const t=m.total||{};return `<section class="ex meal${tk[i]?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${tk[i]?' on':''}" data-meal="${i}" aria-pressed="${tk[i]?'true':'false'}">${tk[i]?'✓ أكلتها':'أكلتها'}</button></div>`+
   (m.items||[]).map((it,j)=>`<div class="mi"><div class="mn"><b>${esc(it.n)}</b><span>${fq(it)}</span></div>${it.alts&&it.alts.length?`<details data-d="${i}-${j}"><summary>بدائل (${it.alts.length})</summary>${it.alts.map(a=>`<div class="ma">أو <b>${esc(a.n)}</b> — ${fq(a)} <small>• ${fN(a.k)} سعر</small></div>`).join('')}</details>`:''}</div>`).join('')+`</section>`}).join('');
  h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG'))+'':''}</p>`;
