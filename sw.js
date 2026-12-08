@@ -1,7 +1,7 @@
 /* Coach Shshtawi service worker: يخلّي التطبيق يفتح أوفلاين */
 const V='csh-v30';
 const FB='10.12.2';
-const SHELL=['./','./index.html','./trainee.html','./exercises.js','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-mark.png','./icon-maskable-192.png','./icon-maskable-512.png'].concat([1, 2, 11, 12, 17, 18, 24, 40, 46, 53, 56, 57, 62, 82, 91, 92, 95, 107, 110, 118, 121, 125, 130, 133, 134, 136, 138, 142, 149, 151, 154, 156, 162, 165, 166, 184, 187, 192, 202, 207, 214, 218, 222, 225, 228, 229, 233, 235, 237, 248, 250, 252, 253, 254, 259, 261, 264, 266, 267, 268, 288, 292, 293, 296].map(i=>'./ex/'+i+'.webp'));
+const SHELL=['./','./index.html','./trainee.html','./exercises.js','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-mark.png','./icon-maskable-192.png','./icon-maskable-512.png'];
 const FB_ENTRY=['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>'https://www.gstatic.com/firebasejs/'+FB+'/'+f);
 const NET_TIMEOUT=4000; // لو النت ضعيف: بعد 4 ثواني نفتح من الكاش
 
