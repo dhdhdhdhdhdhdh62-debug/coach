@@ -285,6 +285,13 @@ html:not([data-theme=light]) body .hrow{background:radial-gradient(circle at 0% 
 #food .mi details{margin-top:5px}#food .mi summary{color:var(--gold2);font-size:13px;cursor:pointer}
 #food .ma{font-size:13px;color:var(--mut);padding:5px 9px;margin-top:5px;border-inline-start:3px solid var(--gold);background:var(--panel2);border-radius:8px}#food .ma b{color:var(--txt)}
 #food .nbar{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:8px 0}#food .nbar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+#food .adr{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;text-align:center}
+#food .ad i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;max-width:40px;margin:0 auto;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-style:normal;font-weight:800;font-size:15px;color:var(--mut)}
+#food .ad small{display:block;margin-top:4px;color:var(--mut);font-size:11px}
+#food .ad.good i{background:var(--ok);border-color:var(--ok);color:#06210f}
+#food .ad.mid i{background:#d9b44a;border-color:#d9b44a;color:#241b03}
+#food .ad.bad i{background:#5a2a2a;border-color:var(--bad);color:var(--bad)}
+#food .ad.td i{box-shadow:0 0 0 2px var(--gold)}
 #food .meal.ate{border-color:var(--ok)}
 #food .nnote{font-size:12px;color:var(--mut);line-height:1.8;text-align:center;margin:10px 4px}
 html[data-theme=light] #food .tick.on{color:#fff}
@@ -891,6 +898,30 @@ const FK=()=>'csh_meals_'+tid+'_'+today();
 function foodTicks(){try{return JSON.parse(localStorage.getItem(FK())||'{}')||{}}catch(e){return {}}}
 const fN=v=>Number(v||0).toLocaleString('en-US');
 const fq=it=>esc(it.q)+' '+esc(it.u)+(it.u!=='جم'&&it.g?' (≈'+fN(it.g)+' جم)':'');
+const CELE_KEY=()=>'csh_fcele_'+tid+'_'+today();
+function foodDayMap(){const m={};LOGS.forEach(l=>{if(l.kind==='habit'&&l.food&&!m[l.date])m[l.date]=l.food});const h=habLoad();if(h.f)m[today()]=h.f;return m}
+function foodStreak(m){const d=cairoDay0();let s=0;for(let i=0;i<400;i++){const k=ymd(d);if(m[k]==='good')s++;else if(i>0)break;d.setDate(d.getDate()-1)}return s}
+function adhCard(){
+ const m=foodDayMap(),d=cairoDay0();d.setDate(d.getDate()-6);const nm=['ح','ن','ث','ر','خ','ج','س'];let dots='',good=0;
+ for(let i=0;i<7;i++){const k=ymd(d),f=m[k];if(f==='good')good++;
+  dots+=`<div class="ad ${f||'none'}${k===today()?' td':''}"><i>${f==='good'?'✓':f==='mid'?'~':f==='bad'?'✗':''}</i><small>${nm[d.getDay()]}</small></div>`;d.setDate(d.getDate()+1)}
+ const s=foodStreak(m);
+ return `<section class="ex adh"><h3>التزامي بالأكل</h3><div class="hl"><b>${s?'🔥 '+s+' '+(s<11?'أيام':'يوم')+' التزام ورا بعض':'🔥 ابدأ سلسلة التزامك النهارده'}</b><span class="hmut">ملتزم ${good} من ٧ أيام</span></div><div class="adr">${dots}</div></section>`}
+function checkFoodDone(){
+ const N=T&&T.nutrition;if(!N||!Array.isArray(N.meals)||!N.meals.length)return;
+ const tk=foodTicks(),n=N.meals.length;let done=0,ek=0;
+ N.meals.forEach((m,i)=>{if(tk[i]){done++;ek+=Number(m.total&&m.total.k)||0}});
+ const tg=N.target,all=done===n||(tg&&tg.kcal&&done>0&&ek>=tg.kcal*0.98);
+ if(!all)return;
+ let seen=false;try{seen=!!localStorage.getItem(CELE_KEY())}catch(e){}
+ if(seen){toast('كملت أكل النهارده ✅');return}
+ try{localStorage.setItem(CELE_KEY(),'1')}catch(e){}
+ const h=habLoad();h.f='good';habStore();
+ const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;o.food='good';window.__save(o);
+ habRender();renderFood();
+ const s=foodStreak(foodDayMap());
+ try{if(navigator.vibrate)navigator.vibrate([60,40,60])}catch(e){}
+ if(window.cshParty)window.cshParty('🎉 كملت أكل النهارده!\n'+fN(ek)+' سعر'+(s>1?' • 🔥 '+s+' أيام التزام':'')+' ✅')}
 function renderFood(){
  const el=$('food');if(!el)return;const N=T&&T.nutrition;
  const open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.d);
@@ -900,7 +931,7 @@ function renderFood(){
  const tg=N.target;let h='';
  if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
  h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div></section>`;
- h+=N.meals.map((m,i)=>{const t=m.total||{};return `<section class="ex meal${tk[i]?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${tk[i]?' on':''}" data-meal="${i}" aria-pressed="${tk[i]?'true':'false'}">${tk[i]?'✓ أكلتها':'أكلتها'}</button></div>`+
+ h+=adhCard();h+=N.meals.map((m,i)=>{const t=m.total||{};return `<section class="ex meal${tk[i]?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${tk[i]?' on':''}" data-meal="${i}" aria-pressed="${tk[i]?'true':'false'}">${tk[i]?'✓ أكلتها':'أكلتها'}</button></div>`+
   (m.items||[]).map((it,j)=>`<div class="mi"><div class="mn"><b>${esc(it.n)}</b><span>${fq(it)}</span></div>${it.alts&&it.alts.length?`<details data-d="${i}-${j}"><summary>بدائل (${it.alts.length})</summary>${it.alts.map(a=>`<div class="ma">أو <b>${esc(a.n)}</b> — ${fq(a)} <small>• ${fN(a.k)} سعر</small></div>`).join('')}</details>`:''}</div>`).join('')+`</section>`}).join('');
  h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG'))+'':''}</p>`;
  el.innerHTML=h;
@@ -908,7 +939,7 @@ function renderFood(){
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-meal],[data-fsave]');if(!b)return;
  const N=T&&T.nutrition;if(!N||!N.meals)return;
- if(b.dataset.meal!=null){const tk=foodTicks(),i=b.dataset.meal;if(tk[i])delete tk[i];else tk[i]=1;try{localStorage.setItem(FK(),JSON.stringify(tk))}catch(x){}renderFood();return}
+ if(b.dataset.meal!=null){const tk=foodTicks(),i=b.dataset.meal;if(tk[i])delete tk[i];else tk[i]=1;try{localStorage.setItem(FK(),JSON.stringify(tk))}catch(x){}renderFood();if(tk[i])checkFoodDone();return}
  const tk=foodTicks(),n=N.meals.length,done=Object.keys(tk).filter(k=>tk[k]&&+k<n).length;
  if(!done){toast('علّم الوجبات اللي أكلتها الأول');return}
  const f=done===n?'good':(done*2>=n?'mid':'bad'),h=habLoad();h.f=f;habStore();
@@ -1262,11 +1293,11 @@ html:root body #rt.done .t{color:var(--ok)}
 @keyframes cx-fall{to{transform:translate3d(var(--x),110vh,0) rotate(var(--r))}}
 @keyframes cx-card{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%,80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
 </style><script>
-window.cshParty=function(){
+window.cshParty=function(msg){
  var w=document.createElement('div');w.className='cx-party';
  var col=['#ff963d','#e2b04e','#7fe0a8','#ff6b6b','#5b8dff','#ffe9cc'];
  if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))for(var i=0;i<90;i++){var p=document.createElement('i');p.style.cssText='left:'+Math.random()*100+'%;background:'+col[i%col.length]+';animation-duration:'+(1.6+Math.random()*1.2)+'s;animation-delay:'+Math.random()*.5+'s;--x:'+(Math.random()*160-80)+'px;--r:'+(Math.random()*900-450)+'deg';w.appendChild(p)}
- var m=document.createElement('div');m.textContent='🎉 برافو! خلصت تمرين اليوم';w.appendChild(m);
+ var m=document.createElement('div');m.textContent=msg||'🎉 برافو! خلصت تمرين اليوم';if(msg&&msg.indexOf('\n')>-1)m.style.whiteSpace='pre-line';w.appendChild(m);
  document.body.appendChild(w);setTimeout(function(){w.remove()},3400);
 };
 </script><style id="csh-five">
