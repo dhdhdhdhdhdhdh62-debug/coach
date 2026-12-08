@@ -697,6 +697,7 @@ async function pull0(cid,opt){
   const snap=await getDocs(opt.inc&&lastL?query(lc,wh('createdAt','>',lastL-3*864e5),orderBy('createdAt','asc')):query(lc,orderBy('createdAt','asc')));
   const logs=jget('csh_logs_v1',[]),ms=jget('csh_measurements_v1',[]),ex=(typeof EXERCISES!=='undefined')?EXERCISES:[];
   const haveL=new Set(logs.map(x=>x.id)),haveM=new Set(ms.map(x=>x.id));let n=0,ch=0;
+  const habs=jget('csh_habits_v1',[]),pains=jget('csh_pain_v1',[]),haveH=new Set(habs.map(x=>x.id)),havePn=new Set(pains.map(x=>x.id));let hn=0,pn=0;
   snap.forEach(d=>{const x=d.data();mxL=Math.max(mxL,Number(x.createdAt)||0);
     if(x.kind==='workout'){const id='fb_'+d.id,li=haveL.has(id)?logs.findIndex(q=>q.id===id):-1;
       if(li>=0&&x.deleted){logs.splice(li,1);haveL.delete(id);ch++;return}
@@ -709,8 +710,12 @@ async function pull0(cid,opt){
       if(li>=0){Object.assign(logs[li],{sets,reps,weight,perSet:ps,volume:vol,rir:String(x.rir||''),notes:x.notes||'',editedAt:Number(x.editedAt)||0});ch++}
       else{logs.unshift({id,clientId:cid,exerciseId:Number(x.exerciseId)||0,exercise:e.ar||x.exercise,section:e.section||'',primary:e.primary||'',secondary:e.secondary||'',date:x.date,sets,reps,weight,perSet:ps,volume:vol,rir:String(x.rir||''),rpe:'',tempo:'',quality:'',notes:x.notes||'',source:'trainee',editedAt:Number(x.editedAt)||0});n++}}
     else if(x.kind==='body'){const id='fbm_'+d.id;if(haveM.has(id))return;
-      ms.unshift({id,clientId:cid,date:x.date,weight:x.weight!=null?String(x.weight):'',waist:x.waist!=null?String(x.waist):'',chest:x.chest!=null?String(x.chest):'',arm:x.arm!=null?String(x.arm):'',thigh:x.thigh!=null?String(x.thigh):'',notes:x.notes||''});n++}});
+      ms.unshift({id,clientId:cid,date:x.date,weight:x.weight!=null?String(x.weight):'',waist:x.waist!=null?String(x.waist):'',chest:x.chest!=null?String(x.chest):'',arm:x.arm!=null?String(x.arm):'',thigh:x.thigh!=null?String(x.thigh):'',notes:x.notes||''});n++}
+    else if(x.kind==='habit'){const id='fbh_'+d.id;if(!haveH.has(id)){haveH.add(id);habs.unshift({id,clientId:cid,date:x.date,water:Number(x.water)||0,sleep:Number(x.sleep)||0,food:String(x.food||''),at:Number(x.createdAt)||0});hn++}}
+    else if(x.kind==='pain'){const id='fbq_'+d.id;if(!havePn.has(id)){havePn.add(id);pains.unshift({id,clientId:cid,date:x.date,exercise:String(x.exercise||'').slice(0,120),note:String(x.note||'').slice(0,200),at:Number(x.createdAt)||0,done:false});pn++}}});
   if(n||ch){if(!(jset('csh_logs_v1',logs)&&jset('csh_measurements_v1',ms)))throw new Error('مساحة تخزين الجهاز ممتلئة — خد نسخة احتياطية وامسح صور قديمة')}
+  if(hn)jset('csh_habits_v1',habs.slice(0,400));
+  if(pn){jset('csh_pain_v1',pains.slice(0,200));say('⚠️ '+((clients().find(c=>c.id===cid)||{}).name||'متدرب')+' بلّغ عن ألم — شوف "محتاج متابعة" في الرئيسية');try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}}
   if(mxL>lastL){try{LS.setItem(lk,String(mxL))}catch(e){}}
   let np=0;
   try{
@@ -737,13 +742,21 @@ async function pull0(cid,opt){
       rs.forEach(d=>{const x=d.data();mx=Math.max(mx,Number(x.createdAt)||0);if(arr.some(q=>q.id===d.id))return;arr.push({id:d.id,kind:x.kind,ref:x.ref,text:x.text,at:Number(x.createdAt)||0});nr++});
       jset('cshx_replies_'+cid,arr.slice(-60));LS.setItem(RK,String(mx))}
   }catch(e){console.error(e)}
-  return n+np+nr;
+  return n+np+nr+pn;
 }
 
 
 /* ===== v2: عدّاد السجلات الجديدة + سحب تلقائي ===== */
 function newText(n){n=Number(n)||0;const t=n.toLocaleString('ar-EG');if(n===1)return 'سجل جديد';if(n===2)return 'سجلان جديدان';return n>=3&&n<=10?t+' سجلات جديدة':t+' سجل جديد'}
 const totalNew=()=>Object.values(S.newCounts).reduce((a,b)=>a+(Number(b)||0),0);
+function habLine(cid){
+  const hs=jget('csh_habits_v1',[]).filter(x=>x.clientId===cid);if(!hs.length)return '';
+  const d0=new Date();d0.setDate(d0.getDate()-6);const from=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0');
+  const seen={};hs.forEach(x=>{if(x.date>=from&&(!seen[x.date]||x.at>seen[x.date].at))seen[x.date]=x});
+  const a=Object.values(seen).sort((p,q)=>String(q.date).localeCompare(String(p.date)));if(!a.length)return '';
+  const avg=k=>{const v=a.map(x=>Number(x[k])).filter(n=>n>0);return v.length?Math.round(v.reduce((p,c)=>p+c,0)/v.length*10)/10:0};
+  const ok=a.filter(x=>x.food==='good').length,bad=a.filter(x=>x.food==='bad').length,w=avg('water'),sl=avg('sleep'),l=a[0],fl={good:'ملتزم',mid:'نص نص',bad:'مش ملتزم'};
+  return `<div class="ol-s">🌿 عادات آخر ٧ أيام (${a.length} أيام متسجلة): 💧 ${w||'—'} كوباية${sl?' • 😴 '+sl+' ساعة':''} • 🍽️ ملتزم ${ok}${bad?' / مش ملتزم '+bad:''}<br>آخر تسجيل (${esc(l.date)}): 💧 ${l.water||0}${l.sleep?' • 😴 '+l.sleep+' س':''}${l.food?' • 🍽️ '+fl[l.food]:''}</div>`}
 function newChip(cid){const n=S.newCounts[cid];return n?` <span class="ol-new">🔔 ${esc(newText(n))}</span> <button class="ol-l" data-a="seen" data-c="${esc(cid)}">تمت المراجعة</button>`:''}
 function updateFab(){const f=$('onlineFab');if(f){const n=totalNew();f.textContent='🌐 المتدربين أونلاين'+(n?' • 🔔 '+n.toLocaleString('ar-EG'):'')}decorateClients()}
 function decorateClients(){
@@ -1007,7 +1020,7 @@ function render(){
     h+=`<p class="ol-s">${esc(S.user.email||'')} <button class="ol-l" data-a="logout">خروج</button></p>`;
     h+=bkCard();h+=`<div class="ol-c"><b>استرجاع المتدربين وبرامجهم</b><div class="ol-s">بيرجّع المتدربين وبرامجهم وسجلاتهم وصورهم من روابط المتدربين (من غير المدفوعات والحضور — دول في النسخة السحابية فوق).</div><button class="ol-b ol-g" data-a="restore" ${S.busy?'disabled':''}>استرجاع المتدربين فقط</button></div>`;
     if(!cl.length)h+='<p>مفيش متدربين. أضف متدرب من صفحة المتدربين الأول.</p>';
-    cl.forEach(x=>{const l=S.links[x.id];h+=`<div class="ol-c"><b>${esc(x.name)}</b>${newChip(x.id)}`;
+    cl.forEach(x=>{const l=S.links[x.id];h+=`<div class="ol-c"><b>${esc(x.name)}</b>${newChip(x.id)}${habLine(x.id)}`;
       if(!l)h+=`<button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء رابط للمتدرب</button>`;
       else{h+=`<div class="ol-s">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div>
         <div class="ol-r"><select id="olp_${esc(x.id)}">${pr.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')||'<option value="">لا توجد برامج محفوظة</option>'}</select><button class="ol-b" data-a="send" data-c="${esc(x.id)}" ${S.busy||!pr.length?'disabled':''}>إرسال البرنامج</button></div>
@@ -1603,7 +1616,9 @@ function renderHomeDashboard(){
  const memAlerts=clients.map(c=>({c,s:membershipState(c)})).filter(x=>x.s.cls==='expired'||x.s.cls==='soon').sort((a,b)=>(a.s.left??0)-(b.s.left??0));
  const lastLog={};logs.forEach(l=>{if(l.clientId&&(!lastLog[l.clientId]||l.date>lastLog[l.clientId]))lastLog[l.clientId]=l.date});
  const idle=clients.map(c=>{const d=lastLog[c.id];const gap=d?Math.floor((new Date(todayKey)-new Date(d))/86400000):null;return {c,gap}}).filter(x=>x.gap!==null&&x.gap>5).sort((a,b)=>b.gap-a.gap);
- const attn=[...memAlerts.map(x=>`<div class="home-item ${x.s.cls}"><div><strong>${esc(x.c.name)}</strong><small>${x.s.left===null?'':x.s.left<0?'الاشتراك منتهي منذ '+num(Math.abs(x.s.left))+' يوم':'باقي '+num(x.s.left)+' يوم على انتهاء الاشتراك'}</small></div><button class="btn" onclick="openMembership('${esc(x.c.id)}')">فتح</button></div>`),
+ const painList=(()=>{try{return JSON.parse(localStorage.getItem('csh_pain_v1')||'[]').filter(p=>!p.done)}catch(e){return []}})();
+ const painItems=painList.slice(0,3).map(p=>{const c=clients.find(z=>z.id===p.clientId);return `<div class="home-item expired pain"><div><strong>${esc(c?c.name:'متدرب')}</strong><small>⚠️ ألم${p.exercise?' في «'+esc(p.exercise)+'»':''}${p.note?' — '+esc(p.note):''} • ${esc(p.date||'')}</small></div><button class="btn" onclick="openClientProfile('${esc(p.clientId)}')">الملف</button><button class="btn" onclick="cshPainDone('${esc(p.id)}')">تم ✓</button></div>`});
+ const attn=[...painItems,...memAlerts.map(x=>`<div class="home-item ${x.s.cls}"><div><strong>${esc(x.c.name)}</strong><small>${x.s.left===null?'':x.s.left<0?'الاشتراك منتهي منذ '+num(Math.abs(x.s.left))+' يوم':'باقي '+num(x.s.left)+' يوم على انتهاء الاشتراك'}</small></div><button class="btn" onclick="openMembership('${esc(x.c.id)}')">فتح</button></div>`),
   ...idle.slice(0,6).map(x=>`<div class="home-item idle"><div><strong>${esc(x.c.name)}</strong><small>آخر أداء مسجل من ${num(x.gap)} يوم</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`)];
  if(el('homeAttention'))el('homeAttention').innerHTML=attn.length?attn.slice(0,6).join(''):`<div class="empty">${clients.length?'كله تمام — مفيش اشتراكات منتهية ولا متدربين غايبين.':'ضيف أول متدرب عشان تبدأ المتابعة هنا.'}</div>`;
  // KPIs
@@ -3801,8 +3816,10 @@ function renderPhotoCompare(photos){
   if(n.length<8){alert('الرقم غير صحيح');return ''}
   m[id]=n;savePhones(m);return n;
  }
+ window.cshPainDone=function(id){try{var a=JSON.parse(localStorage.getItem('csh_pain_v1')||'[]');a.forEach(function(p){if(p.id===id)p.done=true});localStorage.setItem('csh_pain_v1',JSON.stringify(a))}catch(e){}try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}};
  function msgFor(item,name){
   var first=String(name).split(' ')[0];
+  if(item.classList.contains('pain'))return 'أهلًا '+first+'، شفت إنك بلّغت عن ألم. فين بالظبط ومن إمتى؟ ولو شديد وقّف التمرين ده وهنظبط البرنامج. 🙏';
   if(item.classList.contains('idle'))return 'أهلًا '+first+'، وحشتني تمارينك! بقالك فترة مسجلتش حصة. تحب نظبط الجدول ونرجع بقوة؟ 💪';
   return 'أهلًا '+first+'، بخصوص اشتراكك في التدريب: '+(item.querySelector('small')||{textContent:''}).textContent+'. تحب نجدد ونكمل؟ 🙏';
  }
