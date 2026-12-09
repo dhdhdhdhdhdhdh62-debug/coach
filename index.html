@@ -617,6 +617,23 @@ input[type=checkbox],input[type=radio]{accent-color:#e2b04e}
  #cshPrintSheet .ps-legend{margin-top:12px;font-size:10.5px;color:#54391d;border-top:1px dashed #b89a6b;padding-top:6px}
  #cshPrintSheet .ps-ig{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;direction:ltr;unicode-bidi:isolate;color:#7a5428;text-decoration:none;font-weight:700;letter-spacing:.04em}#cshPrintSheet .ps-ig svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2}
  #cshPrintSheet .ps-foot{position:fixed;bottom:0;left:9mm;right:9mm;margin-bottom:5mm;text-align:center;color:#7a5428;font-size:10px;letter-spacing:.08em;border-top:1px solid #cbb294;padding-top:3px;background:#e7d8c3;z-index:2}
+ #cshPrintSheet .ds-day,#cshPrintSheet .ds-kpi,#cshPrintSheet .ds-bar,#cshPrintSheet .ds-leg,#cshPrintSheet .ds-ban{position:relative;z-index:1}
+ #cshPrintSheet .ds-np{break-before:page;page-break-before:always;padding-top:2mm}
+ #cshPrintSheet .ds-ban{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(135deg,#593e23,#46301a);color:#f6c58c;border-radius:12px;padding:8px 16px;border-bottom:3px solid #f2a45c;font-size:15px;font-weight:800}
+ #cshPrintSheet .ds-ban small{color:#ddb55e;font-size:11px;font-weight:600}
+ #cshPrintSheet .ds-kpi{display:flex;gap:8px;margin:10px 0 6px}
+ #cshPrintSheet .ds-kpi div{flex:1;border:1px solid #cbb294;background:rgba(234,217,193,.82);border-radius:10px;padding:5px 8px;text-align:center}
+ #cshPrintSheet .ds-kpi span{display:block;color:#a8641d;font-size:10.5px;font-weight:700}
+ #cshPrintSheet .ds-kpi b{display:block;font-size:19px;line-height:1.25;color:#593e23;font-weight:900}
+ #cshPrintSheet .ds-kpi small{display:block;color:#6e5538;font-size:10px}
+ #cshPrintSheet .ds-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;border:1px solid #cbb294;margin:2px 0 4px;background:rgba(234,217,193,.82)}
+ #cshPrintSheet .ds-bar i{display:block;height:100%}
+ #cshPrintSheet .ds-leg{display:flex;gap:14px;justify-content:center;font-size:10.5px;color:#54391d;margin-bottom:2px}
+ #cshPrintSheet .ds-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+ #cshPrintSheet table.dt td.nu{width:54px;font-weight:700}
+ #cshPrintSheet table.dt td.qt{width:84px;font-weight:700;color:#2e1d0f}
+ #cshPrintSheet table.dt td.qt small{display:block;color:#6e5538;font-size:10px;font-weight:600}
+ #cshPrintSheet table.dt td.w{width:34px}
 }
 </style>
 <link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Coach Shshtawi"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style id="a11y-v8">
@@ -1403,7 +1420,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div id="dietRemain"></div>
 <div id="dietMeals"></div>
 <div class="dma"><button class="btn primary" type="button" onclick="CSH_DIET.suggest()" style="width:100%;padding:12px;font-size:15px">✨ اقترح نظام</button></div>
-<div class="dma"><button class="btn" type="button" onclick="CSH_DIET.addMeal()">＋ وجبة</button><button class="btn" type="button" onclick="CSH_DIET.copy()">نسخ النظام للواتساب</button><button class="btn danger" type="button" onclick="CSH_DIET.reset()">مسح النظام</button></div>
+<div class="dma"><button class="btn" type="button" onclick="CSH_DIET.addMeal()">＋ وجبة</button><button class="btn" type="button" onclick="CSH_DIET.copy()">نسخ النظام للواتساب</button><button class="btn" type="button" onclick="CSH_DIET.pdf()">PDF النظام</button><button class="btn danger" type="button" onclick="CSH_DIET.reset()">مسح النظام</button></div>
 <div class="dma"><button class="btn primary" type="button" onclick="CSH_DIET.send()" style="width:100%;padding:12px;font-size:15px">إرسال النظام للمتدرب</button></div>
 </div>
 <div id="sugPick" role="dialog" aria-modal="true" aria-label="اقتراح نظام"><div class="fp"><div class="fph"><strong>اقترح نظام</strong><button type="button" onclick="CSH_DIET.closeSug()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="muted">وزّع الماكروز على الوجبات بالنسب دي، وهيرشح أصناف من المكتبة بكميات محسوبة. بعدها عدّل زي ما تحب.</div><div id="sugRows"></div><div id="sugTot" class="dstat"></div><button class="btn primary" type="button" onclick="CSH_DIET.runSug()" style="width:100%;padding:12px;font-size:15px;margin-top:10px">ولّد النظام</button></div></div>
@@ -5466,10 +5483,58 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
    st.meals.forEach(function(m,i){var sh=(+sp[i]||0)/tot;m.items=sh>0?solveMeal(kindOf(m.name),i,{p:tg.protein*sh,c:tg.carbs*sh,f:tg.fat*sh}):[]});
    closeSug();render();save();
    var t=sum(allItems());toast('اتولّد النظام: '+r0(t.kcal)+' من '+r0(tg.kcal)+' سعر — راجع الباقي/الزيادة وعدّل')}
+  /*PDF-START*/
+  function pdfNum(n){return Math.round(n).toLocaleString('en-US')}
+  function pdfBar(t){var p=t.p*4,c=t.c*4,f=t.f*9,s=p+c+f||1,pp=Math.round(p/s*100),cp=Math.round(c/s*100),fp=Math.max(0,100-pp-cp);
+   return '<div class="ds-bar"><i style="width:'+(p/s*100)+'%;background:#593e23"></i><i style="width:'+(c/s*100)+'%;background:#f2a45c"></i><i style="width:'+(f/s*100)+'%;background:#ddb55e"></i></div>'
+    +'<div class="ds-leg"><span><i style="background:#593e23"></i>بروتين '+pp+'٪</span><span><i style="background:#f2a45c"></i>كارب '+cp+'٪</span><span><i style="background:#ddb55e"></i>دهون '+fp+'٪</span></div>'}
+  function pdfKpi(t,tg){var R=[['سعرات','kcal','kcal'],['بروتين (جم)','p','protein'],['كارب (جم)','c','carbs'],['دهون (جم)','f','fat']];
+   return '<div class="ds-kpi">'+R.map(function(r){return '<div><span>'+r[0]+'</span><b>'+pdfNum(t[r[1]])+'</b>'+(tg?'<small>الهدف: '+pdfNum(tg[r[2]])+'</small>':'')+'</div>'}).join('')+'</div>'}
+  function pdfMeal(m){
+   var rows=m.items.map(function(it,i){
+    var alts=(it.alts||[]).map(function(a){return '<em>أو: '+esc(a.n)+' — '+a.q+' '+esc(a.u)+' • '+a.k+' سعر</em>'}).join('');
+    return '<tr><td class="n">'+(i+1)+'</td><td class="ex"><b>'+esc(it.n)+'</b>'+alts+'</td><td class="qt">'+it.q+' '+esc(it.u)+(it.u!=='جم'&&it.g?'<small>≈ '+it.g+' جم</small>':'')+'</td><td class="nu">'+it.k+'</td><td class="nu">'+it.p+'</td><td class="nu">'+it.c+'</td><td class="nu">'+it.f+'</td><td class="w"></td></tr>'}).join('');
+   var T=m.total||{k:0,p:0,c:0,f:0};
+   return '<section class="ps-day"><div class="ps-dh"><span>'+esc(m.name)+'</span><small>'+T.k+' سعر • ب '+T.p+' • ك '+T.c+' • د '+T.f+'</small></div>'
+    +'<table class="dt"><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>سعرات</th><th>بروتين</th><th>كارب</th><th>دهون</th><th>✓</th></tr></thead><tbody>'+rows+'</tbody></table></section>'}
+  function dietSheetHtml(o){
+   var multi=o.days.length>1;
+   var kc=o.days.map(function(x){return pdfNum(x.tg?x.tg.kcal:x.tot.kcal)});
+   var info=[['المتدرب',o.client],['الهدف',o.goal],['السعرات اليومية',multi?'تمرين '+kc[0]+' • راحة '+kc[1]:kc[0]+' سعر'],['الوجبات',o.days[0].meals.length+' وجبات'],['التاريخ',o.date]].filter(function(i){return i[1]})
+    .map(function(i){return '<div><span>'+esc(i[0])+'</span>'+esc(i[1])+'</div>'}).join('');
+   var days=o.days.map(function(x,di){
+    return '<div class="ds-day'+(di>0?' ds-np':'')+'">'+(multi?'<div class="ds-ban"><b>'+esc(x.label)+'</b>'+(x.tg?'<small>الهدف: '+pdfNum(x.tg.kcal)+' سعر • ب '+pdfNum(x.tg.protein)+' • ك '+pdfNum(x.tg.carbs)+' • د '+pdfNum(x.tg.fat)+'</small>':'')+'</div>':'')
+     +pdfKpi(x.tot,x.tg)+pdfBar(x.tot)+x.meals.map(pdfMeal).join('')+'</div>'}).join('');
+   var wa=String(o.wa||'').replace(/\D/g,'');
+   return '<div class="ps-bg"></div><div class="ps-wm"><img src="logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb"><div class="ps-tr"><div class="ps-tc"><div class="ps-head"><img class="ps-logo" src="logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(o.coach&&o.coach!=='Coach Shshtawi'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div>'
+    +'<div class="ps-info">'+info+'</div>'+days
+    +'<div class="ps-legend">القيم تقديرية. الكميات بالجرام للأصناف المطبوخة بعد التسوية. <b>أو:</b> بديل بنفس السعرات تقريبًا. علّم ✓ على كل وجبة بعد ما تاكلها. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.</div>'
+    +'</div></div></div></div>'
+    +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'
+    +(wa.length>=8?' • <a class="ps-ig" href="https://wa.me/'+wa+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>'}
+/*PDF-END*/
+  function printDiet(){
+   var B=bothMeals(),tg=curTg(),tm=B.train?buildMeals(B.train):[],rm=B.rest?buildMeals(B.rest):[];
+   if(!tm.length&&!rm.length){toast('النظام فاضي — أضف أصناف الأول');return}
+   function rawTot(ms){return sum([].concat.apply([],ms.map(function(m){return m.items})))}
+   var days=[];
+   if(tm.length)days.push({label:'يوم التمرين',tg:tg,meals:tm,tot:rawTot(B.train)});
+   if(rm.length)days.push({label:'يوم الراحة',tg:tg?restTg(tg):null,meals:rm,tot:rawTot(B.rest)});
+   if(days.length===1)days[0].label=days[0].label;
+   var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
+   var goal=tg&&tg.goal?{cut:'تخسيس',keep:'ثبات الوزن',bulk:'زيادة الكتلة'}[tg.goal]:'';
+   var o={title:'النظام الغذائي',client:cid()?who():'',goal:goal||'',coach:prof.name||'Coach Shshtawi',wa:window.CSH_WA,
+    date:new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}),days:days};
+   var d=$('cshPrintSheet');if(!d){d=document.createElement('div');d.id='cshPrintSheet';document.body.appendChild(d)}
+   d.innerHTML=dietSheetHtml(o);document.body.classList.add('csh-printing');document.documentElement.classList.add('csh-printing');
+   var tt=document.title;document.title='COACH SHSHTAWI - النظام الغذائي'+(o.client?' - '+o.client:'');
+   var done=function(){document.body.classList.remove('csh-printing');document.documentElement.classList.remove('csh-printing');document.title=tt;window.removeEventListener('afterprint',done)};
+   window.addEventListener('afterprint',done);setTimeout(done,120000);
+   setTimeout(function(){window.print()},80)}
   window.CSH_DIET={
   addMeal:function(){var n=prompt('اسم الوجبة','وجبة '+(st.meals.length+1));if(n&&n.trim()){st.meals.push({id:uid(),name:n.trim(),items:[]});render();save()}},
   reset:function(){if(!confirm('مسح وجبات '+(st.dt==='rest'?'يوم الراحة':'يوم التمرين')+' والرجوع للوجبات الافتراضية؟'))return;st.meals=fresh();render();save()},
-  copy:copyTxt,send:send,closePick:closePick,load:load,suggest:openSug,closeSug:closeSug,runSug:runSug};
+  copy:copyTxt,send:send,closePick:closePick,load:load,suggest:openSug,pdf:printDiet,closeSug:closeSug,runSug:runSug};
  var _g=window.go;window.go=function(p){var r=_g.apply(this,arguments);if(p==='nutrition')setTimeout(load,0);return r};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
