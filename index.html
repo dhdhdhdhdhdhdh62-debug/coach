@@ -1023,7 +1023,7 @@ function cmPanel(cid){
   h+=`<div class="ol-s" style="margin-top:8px">تعليق على أداء (آخر تسجيلاته)</div>`;
   if(!logs.length)h+='<div class="ol-s">مفيش تسجيلات مسحوبة لسه — اضغط "سحب سجلاته".</div>';
   else h+=logs.map(x=>{const lid=String(x.id).slice(3),ps=Array.isArray(x.perSet)&&x.perSet.length?x.perSet.map(q=>q.weight+'×'+q.reps).join(' • ')+' كجم':(x.sets+'×'+x.reps+' بوزن '+x.weight+' كجم');
-    return `<div class="ol-lg"><b>${esc(x.exercise)}</b> <span class="ol-s">${esc(x.date)} • ${esc(ps)}${x.rir?' • RIR '+esc(x.rir):''}</span><input id="oll_${esc(lid)}" maxlength="400" placeholder="تعليقك على الأداء ده" value="${esc(x.coachNote||'')}"><button class="ol-b ol-g" data-a="fb_log" data-c="${c}" data-l="${esc(lid)}" ${dis}>إرسال</button></div>`}).join('');
+    return `<div class="ol-lg"><b>${esc(x.exercise)}</b> <span class="ol-s">${esc(x.date)} • ${esc(ps)}${x.rir?' • RIR '+esc(x.rir):''}</span><input id="oll_${esc(lid)}" maxlength="400" placeholder="تعليقك على الأداء ده" value="${esc(x.coachNote||'')}"><button class="ol-b ol-g" data-a="fb_log" data-c="${c}" data-l="${esc(lid)}" ${dis}>إرسال</button><div class="ol-r">${['🔥 برافو على الرقم الجديد','👏 شغل ممتاز','💪 كمّل كده يا بطل','🎯 ركّز على التكنيك'].map(t=>`<button class="ol-b ol-g" data-a="fb_q" data-c="${c}" data-l="${esc(lid)}" data-t="${esc(t)}" ${dis}>${esc(t)}</button>`).join('')}</div></div>`}).join('');
   return h+'</details>';
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.cm){if(d.open)S.cm.add(d.dataset.cm);else S.cm.delete(d.dataset.cm)}},true);
@@ -1076,6 +1076,7 @@ document.addEventListener('click',async e=>{
   if(a==='fb_gen'||a==='fb_gen_del'){const t=a==='fb_gen'?((($('olg_'+cid)||{}).value)||'').trim().slice(0,600):'';if(a==='fb_gen'&&!t){S.msg='اكتب الملاحظة الأول';return render()}return act(()=>setFb(cid,'general',t),()=>t?'اتبعتت الملاحظة العامة — هتظهر عند المتدرب فورًا':'اتمسحت الملاحظة العامة')}
   if(a==='fb_ex'){const sel=$('olxs_'+cid),t=((($('olxt_'+cid)||{}).value)||'').trim().slice(0,400);if(!sel||!sel.value){S.msg='اختار التمرين';return render()}if(!t){S.msg='اكتب التعليق الأول';return render()}return act(()=>setFb(cid,'e'+sel.value,t),()=>'اتبعت التعليق على التمرين')}
   if(a==='fb_ex_del')return act(()=>setFb(cid,b.dataset.k,''),()=>'اتمسح التعليق')
+  if(a==='fb_q'){return act(()=>setLogNote(cid,b.dataset.l,String(b.dataset.t||'').slice(0,400)),()=>'اتبعت التشجيع ✓')}
   if(a==='fb_log'){const lid=b.dataset.l,t=((($('oll_'+lid)||{}).value)||'').trim().slice(0,400);return act(()=>setLogNote(cid,lid,t),()=>t?'اتبعت التعليق على الأداء':'اتمسح التعليق على الأداء')}
   if(a==='copy'){try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}}
   if(a==='wa'){const c=clients().find(x=>x.id===cid),u=linkFor(cid);const t=`*Coach Shshtawi* 🏋️\nأهلًا ${c?c.name:''} 👋\nده رابط صفحتك الخاصة: ${u}\nافتحه وسجّل تمارينك وقياساتك أول بأول، وبرنامجك هيظهر لك فيه.`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
@@ -1793,8 +1794,9 @@ function renderHomeDashboard(){
  const idle=clients.map(c=>{const d=lastLog[c.id];const gap=d?Math.floor((new Date(todayKey)-new Date(d))/86400000):null;return {c,gap}}).filter(x=>x.gap!==null&&x.gap>5).sort((a,b)=>b.gap-a.gap);
  const painList=(()=>{try{return JSON.parse(localStorage.getItem('csh_pain_v1')||'[]').filter(p=>!p.done)}catch(e){return []}})();
  const painItems=painList.slice(0,3).map(p=>{const c=clients.find(z=>z.id===p.clientId);return `<div class="home-item expired pain"><div><strong>${esc(c?c.name:'متدرب')}</strong><small>⚠️ ألم${p.exercise?' في «'+esc(p.exercise)+'»':''}${p.note?' — '+esc(p.note):''} • ${esc(p.date||'')}</small></div><button class="btn" onclick="openClientProfile('${esc(p.clientId)}')">الملف</button><button class="btn" onclick="cshPainDone('${esc(p.id)}')">تم ✓</button></div>`});
+ const stallItems=(typeof cshStalled==='function'?cshStalled(clients,logs):[]).slice(0,3).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>📌 راكد: «${esc(x.ex||'تمرين')}» ثابت على ${num(x.w)} كجم ٣ حصص ورا بعض — جرّب deload (−١٠٪ أسبوع) أو غيّر التمرين</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
  const attn=[...painItems,...memAlerts.map(x=>`<div class="home-item ${x.s.cls}"><div><strong>${esc(x.c.name)}</strong><small>${x.s.left===null?'':x.s.left<0?'الاشتراك منتهي منذ '+num(Math.abs(x.s.left))+' يوم':'باقي '+num(x.s.left)+' يوم على انتهاء الاشتراك'}</small></div><button class="btn" onclick="openMembership('${esc(x.c.id)}')">فتح</button></div>`),
-  ...idle.slice(0,6).map(x=>`<div class="home-item idle"><div><strong>${esc(x.c.name)}</strong><small>آخر أداء مسجل من ${num(x.gap)} يوم</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`)];
+  ...stallItems,...idle.slice(0,6).map(x=>`<div class="home-item idle"><div><strong>${esc(x.c.name)}</strong><small>آخر أداء مسجل من ${num(x.gap)} يوم</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`)];
  if(el('homeAttention'))el('homeAttention').innerHTML=attn.length?attn.slice(0,6).join(''):`<div class="empty">${clients.length?'كله تمام — مفيش اشتراكات منتهية ولا متدربين غايبين.':'ضيف أول متدرب عشان تبدأ المتابعة هنا.'}</div>`;
  // KPIs
  const activeMem=clients.filter(c=>membershipState(c).cls!=='expired').length;
@@ -4010,21 +4012,29 @@ function renderPhotoCompare(photos){
   m[id]=n;savePhones(m);return n;
  }
  window.cshPainDone=function(id){try{var a=JSON.parse(localStorage.getItem('csh_pain_v1')||'[]');a.forEach(function(p){if(p.id===id)p.done=true});localStorage.setItem('csh_pain_v1',JSON.stringify(a))}catch(e){}try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}};
- function msgFor(item,name){
+ function achv(cid){
+  try{var L=JSON.parse(localStorage.getItem('csh_logs_v1')||'[]').filter(function(l){return l.clientId===cid&&l.date}),cut=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+   var rec=L.filter(function(l){return l.date>=cut}),old=L.filter(function(l){return l.date<cut});if(!rec.length)return '';
+   var days={},vol=0,best={},prev={},pr=0;rec.forEach(function(l){days[l.date]=1;vol+=Number(l.volume)||0;var w=Number(l.weight)||0;best[l.exerciseId]=Math.max(best[l.exerciseId]||0,w)});
+   old.forEach(function(l){var w=Number(l.weight)||0;prev[l.exerciseId]=Math.max(prev[l.exerciseId]||0,w)});
+   Object.keys(best).forEach(function(k){if(prev[k]&&best[k]>prev[k])pr++});
+   var t='\n\n📊 إنجازاتك آخر ٣٠ يوم: '+Object.keys(days).length+' حصة';if(pr)t+='، '+pr+' رقم قياسي جديد 🔥';if(vol>=1000)t+='، رفعت حوالي '+Math.round(vol/1000)+' طن إجمالي';return t+'.'}catch(e){return ''}
+ }
+ function msgFor(item,name,cid){
   var first=String(name).split(' ')[0];
   if(item.classList.contains('pain'))return 'أهلًا '+first+'، شفت إنك بلّغت عن ألم. فين بالظبط ومن إمتى؟ ولو شديد وقّف التمرين ده وهنظبط البرنامج. 🙏';
   if(item.classList.contains('idle'))return 'أهلًا '+first+'، وحشتني تمارينك! بقالك فترة مسجلتش حصة. تحب نظبط الجدول ونرجع بقوة؟ 💪';
-  return 'أهلًا '+first+'، بخصوص اشتراكك في التدريب: '+(item.querySelector('small')||{textContent:''}).textContent+'. تحب نجدد ونكمل؟ 🙏';
+  return 'أهلًا '+first+'، بخصوص اشتراكك في التدريب: '+(item.querySelector('small')||{textContent:''}).textContent+'. تحب نجدد ونكمل؟ 🙏'+achv(cid);
  }
  function decorate(){
   var box=document.getElementById('homeAttention');if(!box)return;
   box.querySelectorAll('.home-item').forEach(function(item){
-   if(item.querySelector('[data-wa]'))return;
+   if(item.querySelector('[data-wa]')||item.classList.contains('stall'))return;
    var b=item.querySelector('button[onclick]');if(!b)return;
    var mm=/\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(!mm)return;
    var id=mm[1],nameEl=item.querySelector('strong'),name=nameEl?nameEl.textContent:'';
    var wa=document.createElement('button');wa.className='btn';wa.type='button';wa.setAttribute('data-wa',id);wa.textContent='واتساب';wa.style.marginInlineStart='6px';
-   wa.onclick=function(){var n=ask(id,name,false);if(!n)return;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msgFor(item,name)),'_blank','noopener')};
+   wa.onclick=function(){var n=ask(id,name,false);if(!n)return;window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msgFor(item,name,id)),'_blank','noopener')};
    var ed=document.createElement('button');ed.className='btn';ed.type='button';ed.textContent='✎';ed.title='تغيير الرقم';ed.setAttribute('aria-label','تغيير رقم واتساب');ed.style.marginInlineStart='4px';ed.style.flex='0 0 auto';
    ed.onclick=function(){ask(id,name,true)};
    b.parentNode.appendChild(wa);b.parentNode.appendChild(ed);
@@ -5885,5 +5895,15 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
  window.renderHomeDashboard=function(){var r=typeof o==='function'?o.apply(this,arguments):undefined;try{paint()}catch(e){console.error(e)}return r};
  try{paint()}catch(e){}
 })();
+</script>
+<script id="coach-stall-v1">
+window.cshStalled=function(clients,logs){var out=[];
+ (clients||[]).forEach(function(c){var by={};
+  (logs||[]).forEach(function(l){if(l.clientId!==c.id||!l.exerciseId||!(Number(l.weight)>0)||!l.date)return;
+   var o=by[l.exerciseId]=by[l.exerciseId]||{ex:l.exercise,d:{}};o.d[l.date]=Math.max(o.d[l.date]||0,Number(l.weight))});
+  Object.keys(by).forEach(function(k){var ds=Object.keys(by[k].d).sort().reverse().slice(0,3);if(ds.length<3)return;
+   if((Date.now()-new Date(ds[0]).getTime())/864e5>21)return;
+   var w=ds.map(function(d){return by[k].d[d]});if(w[0]===w[1]&&w[1]===w[2])out.push({c:c,ex:by[k].ex,w:w[0],last:ds[0]})})});
+ out.sort(function(a,b){return a.last<b.last?1:-1});return out};
 </script>
 </body></html>

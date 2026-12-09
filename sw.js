@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker: يخلّي التطبيق يفتح أوفلاين */
-const V='csh-v51';
+const V='csh-v52';
 const FB='10.12.2';
 const SHELL=['./','./index.html','./trainee.html','./exercises.js','./foods.js','./diet-plans.js','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-mark.png','./icon-maskable-192.png','./icon-maskable-512.png'];
 const FB_ENTRY=['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>'https://www.gstatic.com/firebasejs/'+FB+'/'+f);
