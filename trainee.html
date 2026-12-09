@@ -279,7 +279,10 @@ html:not([data-theme=light]) body .hrow{background:radial-gradient(circle at 0% 
 .cmph i{position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:var(--gold);box-shadow:0 2px 10px rgba(0,0,0,.55)}
 .cmph i::before,.cmph i::after{content:"";position:absolute;top:50%;margin-top:-5px;border:5px solid transparent}.cmph i::before{left:5px;border-right-color:#1a1405;border-left:0}.cmph i::after{right:5px;border-left-color:#1a1405;border-right:0}
 .cmpbox .tg{position:absolute;top:10px;padding:3px 12px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700}.tg.l{left:10px}.tg.r{right:10px}
-.cmpbox input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.cmpbox input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+.cmpbox{touch-action:none;overscroll-behavior:contain}
+#pcmp{overflow-anchor:none}
+.cmpside figure{margin:0}.cmpside img{aspect-ratio:3/4;object-fit:cover;background:#080b12}
 .cmpbtns{display:flex;gap:8px;margin-top:10px}
 @media (prefers-reduced-motion:reduce){.flame,.flame .sp,.bdg .md.on .sh,.cp .lc-a{animation:none!important}}
 </style>
@@ -1741,6 +1744,7 @@ async function pAll(){const d=await pdb();return new Promise((res,rej)=>{const q
 const CMP={a:null,b:null,items:[],dev:{},pick:'a'};
 async function renderCompare(){
  const el=$('pcmp');if(!el)return;
+ const _y=window.scrollY,_h=el.offsetHeight;if(_h)el.style.minHeight=_h+'px';
  try{CMP.items=await pAll()}catch(e){CMP.items=[]}
  const it=CMP.items,has=id=>id==='dev'||it.some(x=>x.id===id);
  if(CMP.a&&!has(CMP.a))CMP.a=null;if(CMP.b&&!has(CMP.b))CMP.b=null;
@@ -1756,6 +1760,7 @@ async function renderCompare(){
  $('cA').onchange=e=>{CMP.a=e.target.value||null;renderCompare()};$('cB').onchange=e=>{CMP.b=e.target.value||null;renderCompare()};
  $('cDa').onclick=()=>{CMP.pick='a';$('cFile').click()};$('cDb').onclick=()=>{CMP.pick='b';$('cFile').click()};
  $('cFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{CMP.dev[CMP.pick]=await compress(f);CMP[CMP.pick]='dev';renderCompare()}catch(err){toast('الصورة مش مقبولة — جرب صورة تانية')}};
+ window.scrollTo(0,_y);
 }
 /* ===== مقارنة جنب بعض ===== */
 const _rc=renderCompare;
@@ -1766,6 +1771,7 @@ renderCompare=async function(){
  if(CMP.side&&box)box.outerHTML='<div class="cmpside" dir="ltr"><figure><img src="'+src('a')+'" alt="قبل"><figcaption>قبل • '+esc(cap('a'))+'</figcaption></figure><figure><img src="'+src('b')+'" alt="بعد"><figcaption>بعد • '+esc(cap('b'))+'</figcaption></figure></div>';
  cp.insertAdjacentHTML('beforeend','<div class="cmpbtns"><button type="button" class="chip" id="cMon">📅 أول الشهر ↔ آخره</button><button type="button" class="chip" id="cSide">'+(CMP.side?'🎚 سلايدر':'↔ جنب بعض')+'</button><button type="button" class="chip" id="cShare">📤 شارك المقارنة</button></div>');
  $('cSide').onclick=()=>{CMP.side=!CMP.side;renderCompare()};
+ const _el=$('pcmp');if(_el){const _y2=window.scrollY;window.scrollTo(0,_y2);requestAnimationFrame(()=>{_el.style.minHeight='';window.scrollTo(0,_y2)})}
  $('cMon').onclick=()=>{const it=CMP.items;if(it.length<2){toast('محتاج صورتين على الأقل');return}
   const last=it[it.length-1],first=it.find(x=>x.ts>=Date.now()-35*864e5&&x.label===last.label&&x.id!==last.id);
   if(!first){toast('مفيش صورة بنفس الوضعية من الشهر ده');return}CMP.a=first.id;CMP.b=last.id;renderCompare()};
