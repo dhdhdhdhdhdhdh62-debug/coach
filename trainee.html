@@ -204,6 +204,9 @@ html[data-theme=light] .mtb{background:#ffe3bf;color:#6b3a0c;border-color:#e8a05
 
 .goal{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 10px}
 .goal .dp-bar{height:10px}.goal-n{font-size:12.5px;color:var(--mut);margin-top:6px}
+.lvb{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700;border:1px solid var(--line);margin-inline-start:6px;white-space:nowrap}
+.lvb.high{color:#ff8a8a;border-color:#ff8a8a66;background:#ff8a8a14}.lvb.mid{color:var(--gold2);border-color:var(--gold);background:#e2b04e14}.lvb.low{color:var(--ok);border-color:#7fe0a866;background:#7fe0a814}
+.lvl{font-size:13px;color:var(--mut);margin:8px 0 0;line-height:1.8}.lvt{font-size:13px;line-height:1.9;margin-top:8px;padding:9px 11px;border:1px dashed var(--line);border-radius:12px}
 .bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .bdg>div{text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
 .bdg b{display:block;font-size:26px;line-height:1.2}.bdg span{display:block;font-size:12.5px;font-weight:700}.bdg small{font-size:11px;color:var(--mut)}
@@ -553,7 +556,7 @@ function setsForm(it){
  <details class="more"${(d.rir||d.notes)?' open':''}><summary>⚙️ خيارات إضافية</summary>
  <div class="sbtns"><button type="button" class="mini" data-a="copy">انسخ الجولة ١ للباقي</button>${extraBtn(it)}</div>
  <label>RIR — كام تكرار كان لسه ممكن تعملهم في آخر جولة؟</label>
- <select name="rir">${rirs.map(v=>`<option value="${v}"${(d.rir||'')===v?' selected':''}>${v===''?'مش محدد':v}</option>`).join('')}</select>
+ <select name="rir">${rirs.map(v=>`<option value="${v}"${(d.rir||'')===v?' selected':''}>${rirTxt(v)}</option>`).join('')}</select>
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(d.notes||'')}</textarea></details>
  <button class="btn" type="submit">حفظ كل الجولات</button></form></details>`}
 function grab(f){const id=f.dataset.ex,rows=[...f.querySelectorAll('.srow')],g=(r,n)=>r.querySelector('[name='+n+']').value;
@@ -782,7 +785,7 @@ function markDone(){
  if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen){fx('day');if(window.cshParty)window.cshParty()}}
  const bar=$('dayProg');if(!bar)return;
  bar.innerHTML=tot?`<bdi dir="ltr">${done}/${tot}</bdi>${done===tot?' ✓':''}`:'';
- const fb=$('dayBar');if(fb)fb.innerHTML=tot?`<div class="dp-bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>`+(done===tot?'<div class="dp-ok">🎉 برافو، خلصت اليوم!</div>':''):''
+ const fb=$('dayBar');if(fb)fb.innerHTML=tot?`<div class="dp-bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>`+(done===tot?'<div class="dp-ok">🎉 برافو، خلصت اليوم!</div>':'')+(()=>{const o=loadOf(LOGS.filter(l=>l.kind==='workout'&&l.date===td));return `<div class="lvl">شدة النهارده: ${o.lv?lvBadge(o)+' (متوسط RIR '+o.avg+')':'سجّل RIR في آخر جولة عشان تعرفها'}</div>`})():''
 }
 
 // ===== شريط الهدف =====
@@ -862,6 +865,26 @@ function askRating(){
   try{localStorage.setItem(ratedK(),'1')}catch(e){}
   b.remove();toast('اتبعت للكابتن ✓')}
 }
+/* ===== شدة الحمل التدريبي: من RIR (٠–١ عالية • ٢–٣ متوسطة • ٤+ خفيفة) ===== */
+const rirTxt=v=>({'':'مش محدد','0':'0 — وصلت للفشل','1':'1 — لسه تكرار واحد','2':'2 — لسه تكراريين','3':'3 — كنت مرتاح','4':'4 — سهل','5+':'5+ — سهل جدًا'})[v]||v;
+const rirNum=r=>{r=String(r==null?'':r);if(!r)return null;if(r==='5+')return 5;const v=parseFloat(r);return isFinite(v)?v:null};
+const LVT={high:'🔥 عالية',mid:'⚡ متوسطة',low:'🌿 خفيفة'};
+function loadOf(a){const r=a.map(l=>rirNum(l.rir)).filter(v=>v!==null),sets=a.reduce((s,l)=>s+(Number(l.sets)||0),0);
+ if(!r.length)return {lv:'',sets,n:0,avg:null};
+ const avg=r.reduce((x,y)=>x+y,0)/r.length;return {lv:avg<=1.5?'high':avg<=3.5?'mid':'low',avg:Math.round(avg*10)/10,sets,n:r.length}}
+const lvBadge=o=>o&&o.lv?`<span class="lvb ${o.lv}">${LVT[o.lv]}</span>`:'';
+function loadCard(w){
+ const d0=cairoDay0(),ago=n=>{const x=new Date(d0);x.setDate(x.getDate()-n);return ymd(x)};
+ const s1=ago(6),s0=ago(13),cur=w.filter(l=>l.date>=s1),prev=w.filter(l=>l.date>=s0&&l.date<s1);
+ if(!cur.length)return '';
+ const c=loadOf(cur),p=loadOf(prev);
+ let tip,head;
+ if(c.n<3){head='محتاج RIR';tip='سجّل RIR في آخر جولة لكل تمرين (من ⚙️ خيارات إضافية) عشان أحسب لك شدة الحمل وأقولك تزوّد ولا تخفّف.'}
+ else if(c.lv==='high'&&p.lv==='high'){head='🔴 خفّف';tip='أسبوعين ورا بعض شدة عالية. اعمل ديلود الأسبوع الجاي: قلّل الجولات للنص وخلّي الأوزان أخف بحوالي ١٠٪، وخلّي RIR ٣ أو أكتر.'}
+ else if(c.lv==='high'){head='🔥 أسبوع عالي';tip='ماشي كويس. خلّيه أسبوع أو اتنين بس، وبعدهم ارجع متوسطة أو اعمل ديلود. ماتفضلش عالية كل الأسابيع.'}
+ else if(c.lv==='low'){head='🌿 خفيفة';tip=(p.lv==='low'?'أسبوعين خفاف ورا بعض — ':'')+'ارفع الحمل: زوّد الوزن ٢.٥–٥٪ أو أضف جولة في الحركات الأساسية لحد ما RIR يبقى ٠–١ في آخر جولة.'}
+ else{head='⚡ متوسطة';tip='مناسبة للبناء. عشان توصل لعالية: زوّد الوزن حوالي ٢.٥٪ أو تكرار في آخر جولة في الحركات الأساسية، بشرط نومك كويس ومفيش ألم. خليها عالية بعد ٢–٣ أسابيع متوسطة، وبعدها ديلود.'}
+ return `<details class="cp cpd" data-cf="load"${CF.load?' open':''}><summary>⚖️ شدة الحمل <small>${head}</small></summary><div class="cmgrid"><div><b>${c.lv?LVT[c.lv].split(' ')[0]:'—'}</b><small>${c.lv?LVT[c.lv].split(' ')[1]:'غير محدد'}</small></div><div><b>${c.avg==null?'—':c.avg}</b><small>متوسط RIR</small></div><div><b>${c.sets}</b><small>جولة (٧ أيام)</small></div></div><div class="lvt">${esc(tip)}</div><div class="lvl">القاعدة: RIR ٠–١ = عالية • ٢–٣ = متوسطة • ٤+ = خفيفة. الأسبوع اللي فات: ${p.lv?LVT[p.lv]:'مفيش بيانات'}.</div></details>`}
 function weekCard(w){
  const n=new Date(),t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const ws=ymd(t0);
  const cur=w.filter(l=>l.date>=ws);if(!cur.length)return '';
@@ -879,10 +902,10 @@ function histDays(w){
  w.forEach(l=>{const d=String(l.date||'');if(!(d in ix)){ix[d]=g.length;g.push({d,a:[]})}g[ix[d]].a.push(l)});
  return g.map((x,i)=>{
   const open=EDIT&&x.a.some(l=>l.id===EDIT.id)?true:(x.d in HD?HD[x.d]:i===0),cn=x.a.some(l=>l.coachNote&&l.coachNote.t);
-  return `<details class="dg" data-hd="${esc(x.d)}"${open?' open':''}><summary><b>${esc(x.d)}</b><small>${x.a.length} تمرين${cn?' • 💬':''}</small></summary>${x.a.map(logHtml).join('')}</details>`}).join('')}
+  return `<details class="dg" data-hd="${esc(x.d)}"${open?' open':''}><summary><b>${esc(x.d)}</b><small>${x.a.length} تمرين${cn?' • 💬':''}</small>${lvBadge(loadOf(x.a))}</summary>${x.a.map(logHtml).join('')}</details>`}).join('')}
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=commitCard()+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?histDays(w):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ $('hist').innerHTML=commitCard()+loadCard(w)+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?histDays(w):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
  const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
  $('hist').querySelectorAll('details[data-cf]').forEach(d=>d.addEventListener('toggle',()=>{CF[d.dataset.cf]=d.open}));
  $('hist').querySelectorAll('details[data-hd]').forEach(d=>d.addEventListener('toggle',()=>{HD[d.dataset.hd]=d.open}));
@@ -1034,7 +1057,7 @@ function xMatch(q){
  const test=(nm,ref,bonus,ix)=>{const W=nm.split(/[\s()]+/);let h=0,w=0;T.forEach(t=>{if(nm.indexOf(t)>-1){h++;if(W.indexOf(t)>-1)w++}});if(!h)return;out.push({ref:ref,s:h/T.length*100+(h===T.length?60:0)+w*12+bonus-nm.length*0.05-ix*0.03+(nm.indexOf(T[0])===0?8:0)})};
  pList().forEach((p,i)=>test(xNorm(p.name),{t:'p',p:p},25,i));
  if(typeof FOODS!=='undefined')FOODS.forEach((f,i)=>test(xNorm(f.name),{t:'f',f:f},0,i));
- return out.sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.ref)}
+ return out.sort((a,b)=>b.s-a.s).slice(0,12).map(x=>x.ref)}
 const xRefName=r=>r.t==='f'?r.f.name:r.p.name;
 const xRefK=r=>r.t==='f'?{k:r.f.kcal,p:r.f.p,c:r.f.c,f:r.f.f}:{k:r.p.k,p:r.p.p||0,c:r.p.c||0,f:r.p.f||0};
 function xOverlay(){let o=$('xfPick');if(o)return o;o=document.createElement('div');o.id='xfPick';
@@ -1268,7 +1291,7 @@ function editForm(l){
  let rows='';for(let i=0;i<W.length;i++)rows+=setRow(i,W[i],R[i]);
  return `<div class="log"><form class="edf" data-id="${esc(l.id)}" style="width:100%"><b>${esc(logName(l))}</b><small style="color:var(--mut)"> • ${esc(l.date)} • تعديل</small><div class="sets">${rows}</div>
  <div class="sbtns"><button type="button" class="mini" data-ed="add">＋ جولة</button><button type="button" class="mini" data-ed="rm">− جولة</button></div>
- <label>RIR</label><select name="rir">${RIRS.map(v=>`<option value="${v}"${rir===v?' selected':''}>${v===''?'مش محدد':v}</option>`).join('')}</select>
+ <label>RIR</label><select name="rir">${RIRS.map(v=>`<option value="${v}"${rir===v?' selected':''}>${rirTxt(v)}</option>`).join('')}</select>
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(nt)}</textarea>
  <button class="btn" type="submit">حفظ التعديل</button><button type="button" class="mini" data-ed="cancel" style="margin-top:8px">إلغاء</button></form></div>`
 }
