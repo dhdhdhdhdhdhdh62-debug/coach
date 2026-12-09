@@ -668,7 +668,7 @@ export function firstSentence(t,max=170){const s=String(t||'').split(/(?<=[.!؟]
 export function buildSnapshot(p,exById){
   const items=(p.items||[]).map(it=>{const e=exById(it.id);if(!e)return null;
     return {id:e.id,ar:e.ar,en:e.en,primary:String(e.primary||'').split('/')[0].trim(),tip:firstSentence(e.execution),
-      sets:it.sets??'',reps:it.reps??'',rest:it.rest??'',load:it.load??'',notes:it.notes??'',day:Number(it.day)||0,method:it.method||'',methodName:((window.TRAINING_METHODS_BY||{})[it.method]||{}).en||'',methodNote:it.methodNote||'',methodAr:((window.TRAINING_METHODS_BY||{})[it.method]||{}).ar||'',group:it.superset||''}}).filter(Boolean);
+      sets:it.sets??'',reps:it.reps??'',rest:it.rest??'',load:it.load??'',notes:it.notes??'',day:Number(it.day)||0,method:it.method||'',methodName:((window.TRAINING_METHODS_BY||{})[it.method]||{}).an||((window.TRAINING_METHODS_BY||{})[it.method]||{}).en||'',methodNote:it.methodNote||'',methodAr:((window.TRAINING_METHODS_BY||{})[it.method]||{}).ar||'',group:it.superset||''}}).filter(Boolean);
   const days=Array.isArray(p.days)&&p.days.length?p.days.map(d=>typeof d==='string'?d:(d&&d.name)||'يوم'):[];
   return {name:p.name||'برنامج',goal:p.goal||'',notes:p.notes||'',days,items};
 }
@@ -1485,7 +1485,7 @@ const TRAINING_METHODS=[{"k":"straight","en":"Straight Sets","cat":"structure","
 const TRAINING_METHODS_BY=Object.fromEntries(TRAINING_METHODS.map(m=>[m.k,m]));
 window.TRAINING_METHODS=TRAINING_METHODS;window.TRAINING_METHODS_BY=TRAINING_METHODS_BY;
 function cshMethodInfo(it){return (it&&it.method&&TRAINING_METHODS_BY[it.method])||null}
-function cshMethodText(it){const m=cshMethodInfo(it);if(!m)return '';return m.en+(it.methodNote?' — '+it.methodNote:'')+(it.superset?' ['+it.superset+']':'')}
+function cshMethodText(it){const m=cshMethodInfo(it);if(!m)return '';return (m.an||m.en)+(it.methodNote?' — '+it.methodNote:'')+(it.superset?' ['+it.superset+']':'')}
 (function(){try{const K='coachShshtawyPrograms',raw=localStorage.getItem(K);if(!raw)return;const all=JSON.parse(raw);if(!Array.isArray(all))return;
  const have=new Set(EXERCISES.map(e=>e.id));let changed=0,dropped=0;
  all.forEach(p=>{if(!p||!Array.isArray(p.items))return;const seen=new Set(),out=[];
@@ -3512,6 +3512,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+<script id="methods-ar">
+/* أسماء وتفاصيل طرق التدريب بالعربي (overlay: بيضيف حقول للعناصر الموجودة من غير ما يغيّر الإنجليزي) */
+(function(){
+var AN={straight:'جولات عادية',pyramid:'هرم تصاعدي',reverse_pyramid:'هرم معكوس (RPT)',cluster:'كلستر ست',fst7:'FST-7 (٧ جولات)',amrap:'جولة لأقصى تكرارات',drop:'دروب سيت',mech_drop:'دروب سيت ميكانيكي',rest_pause:'ريست بوز',myo:'مايو ريبس',forced:'تكرارات إجبارية',partials:'تكرارات جزئية في الإطالة',superset:'سوبر سيت (عضلات متقابلة)',compound_set:'كومباوند سيت',preexhaust:'إجهاد مسبق',postexhaust:'إجهاد لاحق',triset:'تراي سيت',giant:'جاينت سيت',circuit:'سيركت',slow_neg:'نزول بطيء (Negatives)',pause:'تكرارات بوقفة',twentyone:'طريقة الـ21'};
+var NOTE={pyramid:'تصاعدي: 12-10-8-6 وزوّد الوزن كل جولة',reverse_pyramid:'الجولة الأثقل أولًا، وبعدها خفّف 10% كل جولة (وزوّد 1–2 تكرار)',cluster:'مجموعات 2–3 تكرارات وراحة 20 ثانية بينهم',fst7:'7 جولات × 8–12، راحة 30–45 ثانية',amrap:'آخر جولة: أقصى تكرارات بتكنيك نضيف (وقّف قبل الفشل بتكرار أو اتنين)',drop:'دروبات: 2–3 مرات (−20–30% من الوزن) من غير راحة',mech_drop:'غيّر لنسخة أسهل بنفس الوزن من غير راحة',rest_pause:'راحة 15 ثانية × 2–3 ميني-ست بنفس الوزن',myo:'جولة تنشيط + 3–5 ميني-ست (راحة 5 أنفاس)',forced:'الشريك يساعد في آخر 2–3 تكرارات',partials:'اختم بـ5–8 تكرارات جزئية في مرحلة الإطالة',superset:'A1 ← A2 من غير راحة، وبعدها ارتاح 60–90 ثانية',compound_set:'نفس العضلة ورا بعض، والراحة بعد الزوج',preexhaust:'تمرين عزل الأول وبعده المركّب فورًا من غير راحة',postexhaust:'المركّب الأول وبعده العزل على طول',triset:'3 تمارين من غير راحة، وبعدها ارتاح 90–120 ثانية',giant:'4 تمارين أو أكتر من غير راحة، وراحة 2–3 دقايق بعد الدور',circuit:'5–8 محطات، 15–30 ثانية بينهم، و2 دقيقة بين الأدوار',slow_neg:'إيقاع 4-0-1-0 (نزول 4 ثواني)',pause:'وقفة ثانيتين عند أصعب نقطة',twentyone:'7 نص سفلي + 7 نص علوي + 7 كاملين'};
+var EX={pyramid:'Bench Press: 12 @ 60 ← 10 @ 70 ← 8 @ 80 ← 6 @ 87.5',reverse_pyramid:'Pull-Up: 6 ← −10% × 8 ← −10% × 10',cluster:'Squat: 4 مجموعات × 2 تكرار، راحة 20 ثانية، وبعدها راحة 3 دقايق',fst7:'Cable Lateral Raise: 7 × 10، راحة 30–45 ثانية',amrap:'Pull-Up: 3 جولات، وآخر جولة لأقصى تكرارات',drop:'Lateral Raise: 12 ← −25% × 10 ← −25% × 8',mech_drop:'Incline DB Press ← Flat DB Press ← Push-Up',rest_pause:'Leg Press: 10 ← راحة 15 ث ← 4 ← راحة 15 ث ← 3',myo:'Cable Curl: 15 + 4 × (3–5 تكرارات، 5 أنفاس)',forced:'Machine Chest Press: لحد الفشل + 2 تكرار بمساعدة',partials:'Incline Dumbbell Curl: لحد الفشل + 6 تكرارات جزئية في النص السفلي',superset:'A1 Biceps Curl + A2 Triceps Pushdown',compound_set:'A1 Barbell Curl + A2 Hammer Curl',preexhaust:'A1 Pec Deck Fly ← A2 Chest Press Machine',postexhaust:'A1 Leg Press ← A2 Leg Extension',triset:'A1 Incline DB Press + A2 Flat Fly + A3 Push-Up',giant:'كتف: Press ← Lateral Raise ← Front Raise ← Reverse Fly',circuit:'Squat ← Push-Up ← Row ← Plank (3 أدوار)',slow_neg:'إيقاع 4-0-1-0 (نزول 4 ثواني، طلوع ثانية)',pause:'Bench Press: 3 × 6، وقفة ثانيتين على الصدر',twentyone:'Barbell Curl: 7 نص سفلي + 7 نص علوي + 7 كاملين'};
+var LV={'All levels':'كل المستويات','Intermediate':'متوسط','Intermediate+':'متوسط فأعلى','Advanced':'متقدم'};
+var GL={'Hypertrophy':'تضخيم','Strength':'قوة','Endurance':'تحمل','Conditioning':'لياقة','Time-efficiency':'توفير وقت','General':'عام','Fat loss':'حرق دهون'};
+(window.TRAINING_METHODS||[]).forEach(function(m){
+ m.an=AN[m.k]||m.en;
+ if(NOTE[m.k])m.note=NOTE[m.k];
+ if(EX[m.k])m.ex=EX[m.k];
+ m.lvlA=LV[m.lvl]||m.lvl;
+ m.goalA=String(m.goal||'').split(' / ').map(function(g){return GL[g]||g}).join(' / ');
+});
+})();
+</script>
 <script id="methods-v1">
 /* =====================================================================
    Training Methods (v1) — Drop Set, Superset, Pre-Exhaust, ...
@@ -3525,7 +3542,7 @@ var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var say=function(m){try{window.toast(m)}catch(e){}};
 var M=window.TRAINING_METHODS||[],BY=window.TRAINING_METHODS_BY||{};
-var CATS={structure:'Set Structure',intensity:'Intensity Techniques',grouping:'Grouped Sets',tempo:'Tempo & Rep Styles'};
+var CATS={structure:'هيكل الجولات',intensity:'تقنيات شدة',grouping:'تجميع تمارين',tempo:'إيقاع وأسلوب التكرار'};
 var CAT_ORDER=['structure','intensity','grouping','tempo'];
 var LETTERS=['A','B','C','D'];
 var state={cat:'all',q:''};
@@ -3534,16 +3551,16 @@ var state={cat:'all',q:''};
 function options(sel){
  return CAT_ORDER.map(function(c){
   var list=M.filter(function(m){return m.cat===c});
-  return '<optgroup label="'+CATS[c]+'">'+list.map(function(m){return '<option value="'+m.k+'"'+(sel===m.k?' selected':'')+'>'+esc(m.en)+'</option>'}).join('')+'</optgroup>';
+  return '<optgroup label="'+CATS[c]+'">'+list.map(function(m){return '<option value="'+m.k+'"'+(sel===m.k?' selected':'')+'>'+esc(m.an||m.en)+'</option>'}).join('')+'</optgroup>';
  }).join('');
 }
 function itemBlock(it){
  var key=it.method||'straight',m=BY[key]||BY.straight;
- var linkBtn=m.grp?'<button type="button" class="btn" onclick="METH.linkPrev(\''+it.uid+'\')">🔗 Link with previous exercise</button>':'';
- var grp=it.superset?' <span class="mt-badge">Group '+esc(it.superset)+'</span>':'';
- var hint=it.method?'<div class="mt-hint"><b dir="ltr">'+esc(m.en)+'</b> — '+esc(m.ar)+grp+'</div>':(it.superset?'<div class="mt-hint">'+grp+'</div>':'');
- return '<div class="mt-block" data-mt="1"><div class="mt-row"><div class="field"><label>Training Method</label>'+
-  '<select aria-label="Training Method" onchange="METH.set(\''+it.uid+'\',this.value)">'+options(key)+'</select></div>'+
+ var linkBtn=m.grp?'<button type="button" class="btn" onclick="METH.linkPrev(\''+it.uid+'\')">🔗 اربط مع التمرين اللي قبله</button>':'';
+ var grp=it.superset?' <span class="mt-badge">مجموعة '+esc(it.superset)+'</span>':'';
+ var hint=it.method?'<div class="mt-hint"><b>'+esc(m.an||m.en)+'</b> — '+esc(m.ar)+grp+'</div>':(it.superset?'<div class="mt-hint">'+grp+'</div>':'');
+ return '<div class="mt-block" data-mt="1"><div class="mt-row"><div class="field"><label>طريقة التدريب</label>'+
+  '<select aria-label="طريقة التدريب" onchange="METH.set(\''+it.uid+'\',this.value)">'+options(key)+'</select></div>'+
   '<div class="field"><label>تفاصيل الطريقة</label><input value="'+esc(it.methodNote||'')+'" placeholder="'+esc(m.note||'اختياري')+'" onchange="PB.set(\''+it.uid+'\',\'methodNote\',this.value)"></div></div>'+hint+linkBtn+'</div>';
 }
 function wrapBuilder(){
@@ -3575,28 +3592,28 @@ function setMethod(uid,val){
  if(!it.methodNote||(old&&it.methodNote===old.note))it.methodNote=m.note||'';
  if(m.grp&&!it.superset)linkPrev(uid,true);
  PB.render();
- if(m.grp&&!it.superset)say('اضغط «Link with previous exercise» لربط التمرين بالتمرين اللي قبله');
+ if(m.grp&&!it.superset)say('اضغط «اربط مع التمرين اللي قبله» لربط التمرين بالتمرين اللي قبله');
 }
 
 /* ---------------- reference page ---------------- */
 function card(m){
- return '<article class="mt-card"><div class="mt-top"><h3 dir="ltr">'+esc(m.en)+'</h3><div class="mt-tags"><span class="tag">'+CATS[m.cat]+'</span><span class="tag" dir="ltr">'+esc(m.lvl)+'</span><span class="tag" dir="ltr">'+esc(m.goal)+'</span>'+(m.grp?'<span class="tag">Grouped</span>':'')+'</div></div>'+
+ return '<article class="mt-card"><div class="mt-top"><h3>'+esc(m.an||m.en)+' <small dir="ltr" style="font-weight:400;opacity:.65">'+esc(m.en)+'</small></h3><div class="mt-tags"><span class="tag">'+CATS[m.cat]+'</span><span class="tag">'+esc(m.lvlA||m.lvl)+'</span><span class="tag">'+esc(m.goalA||m.goal)+'</span>'+(m.grp?'<span class="tag">مجمّعة</span>':'')+'</div></div>'+
   '<p class="mt-sum">'+esc(m.ar)+'</p>'+
   '<details><summary>طريقة التنفيذ</summary><ol>'+m.how.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></details>'+
   '<div class="mt-best"><b>الأنسب لـ:</b> '+esc(m.best)+'</div>'+
-  '<div class="mt-ex" dir="ltr">'+esc(m.ex)+'</div>'+
+  '<div class="mt-ex">'+esc(m.ex)+'</div>'+
   '<div class="mt-warn">⚠ '+esc(m.warn)+'</div></article>';
 }
 function renderPage(){
  var host=$('methodsHost');if(!host)return;
  var q=state.q.trim().toLowerCase();
- var list=M.filter(function(m){return (state.cat==='all'||m.cat===state.cat)&&(!q||[m.en,m.ar,m.best,m.ex,m.goal].join(' ').toLowerCase().indexOf(q)>-1)});
- var chips=['all'].concat(CAT_ORDER).map(function(c){return '<button type="button" class="mt-chip'+(state.cat===c?' on':'')+'" onclick="METH.cat(\''+c+'\')">'+(c==='all'?'All':CATS[c])+'</button>'}).join('');
+ var list=M.filter(function(m){return (state.cat==='all'||m.cat===state.cat)&&(!q||[m.en,m.an,m.ar,m.best,m.ex,m.goal,m.goalA].join(' ').toLowerCase().indexOf(q)>-1)});
+ var chips=['all'].concat(CAT_ORDER).map(function(c){return '<button type="button" class="mt-chip'+(state.cat===c?' on':'')+'" onclick="METH.cat(\''+c+'\')">'+(c==='all'?'الكل':CATS[c])+'</button>'}).join('');
  host.innerHTML=
   '<div class="mt-rules panel"><h3>قواعد سريعة</h3><ul>'+
   '<li>استخدم 1–2 تقنية شدة فقط في الجلسة، وغالبًا على <b>آخر جولة</b> من التمرين.</li>'+
-  '<li>الأجهزة والكابل وتمارين العزل أنسب للتقنيات عالية الشدة؛ التمارين المركبة الثقيلة خليها Straight Sets أو مع سبوتر.</li>'+
-  '<li>المبتدئ: Straight Sets وSuperset بسيط يكفي. باقي الطرق للمتوسط والمتقدم.</li>'+
+  '<li>الأجهزة والكابل وتمارين العزل أنسب للتقنيات عالية الشدة؛ التمارين المركبة الثقيلة خليها جولات عادية أو مع سبوتر.</li>'+
+  '<li>المبتدئ: جولات عادية وسوبر سيت بسيط يكفي. باقي الطرق للمتوسط والمتقدم.</li>'+
   '<li>اختار الطريقة لكل تمرين من «تصميم البرامج»، وهتظهر للمتدرب في برنامجه.</li></ul>'+
   '<div class="mt-pairs"><b>أزواج Superset جاهزة:</b> <span dir="ltr">Chest + Back</span> • <span dir="ltr">Biceps + Triceps</span> • <span dir="ltr">Quads + Hamstrings</span> • <span dir="ltr">Shoulders + Lats</span> • <span dir="ltr">Abs + Lower Back</span></div></div>'+
   '<div class="controls mt-controls"><div class="field"><label>بحث</label><input id="mtSearch" value="'+esc(state.q)+'" placeholder="مثال: Drop / سوبر" oninput="METH.search(this.value)"></div></div>'+
