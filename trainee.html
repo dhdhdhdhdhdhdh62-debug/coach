@@ -23,7 +23,7 @@ html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#
 @keyframes cs-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #cshSplash .cs-logo{width:min(70vw,300px);height:auto;opacity:0;transform:scale(.88);animation:cs-pop .7s cubic-bezier(.2,.9,.3,1) .05s forwards}@keyframes cs-pop{to{opacity:1;transform:none}}html[data-theme=light] #cshSplash .cs-logo{filter:brightness(.78) saturate(1.25) drop-shadow(0 0 1px #5c3a18)}
 @media print{#cshSplash{display:none!important}}
-.mexp{margin:2px 0 8px;font-size:13.5px;line-height:1.7;color:var(--txt);opacity:.92}.rdy{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:#0a1220}.rh{font-weight:800;color:var(--gold2);margin-bottom:8px}.rq{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}.rq>span{flex:1 0 100%;font-size:13px;color:var(--mut)}.rb{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font:inherit;font-size:13px}.rb.on{background:#d7ad6226;border-color:var(--gold2);color:var(--gold2);font-weight:800}.rlow{margin:8px 0 0;color:#ffb4a8;font-size:13px;line-height:1.7}.rok{margin:8px 0 0;color:#9be3b0;font-size:13px}
+.mexp{margin:2px 0 8px;font-size:13.5px;line-height:1.7;color:var(--txt);opacity:.92}.rdy{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.rh{font-weight:800;color:var(--gold2);margin-bottom:8px}.rq{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}.rq>span{flex:1 0 100%;font-size:13px;color:var(--mut)}.rb{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;font-size:13px}.rb.on{background:var(--gold);border-color:var(--gold);color:#2a1706;font-weight:800}.rlow{margin:8px 0 0;color:var(--bad);font-size:13px;line-height:1.7}.rok{margin:8px 0 0;color:var(--ok);font-size:13px}
 .cmpside{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.cmpside img{width:100%;border-radius:12px;display:block}.cmpside figcaption{text-align:center;font-size:12px;color:var(--mut);margin-top:4px}</style>
 <title>Coach Shshtawi | صفحة المتدرب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -545,6 +545,7 @@ function putSets(id,name,sets,rir,notes){
  const m=new Map((open?p.sets:[]).map(s=>[s.n,s]));sets.forEach(s=>m.set(s.n,s));
  const perSet=[...m.values()].sort((a,b)=>a.n-b.n),top=topOf(perSet);
  const data={sets:perSet.length,reps:top.reps,weight:top.weight,perSet,rir,notes};
+ try{const k=String(id)+'|'+top.weight;window.__prSeen=window.__prSeen||{};const pw=Math.max(0,...LOGS.filter(l=>l.kind==='workout'&&String(l.exerciseId)===String(id)&&l.date!==today()).map(l=>Number(l.weight)||0));if(pw>0&&top.weight>pw&&!window.__prSeen[k]){window.__prSeen[k]=1;toast('🏆 رقم قياسي جديد في '+name+' — '+top.weight+' كجم! برافو عليك 🔥');fx('set')}}catch(e){}
  if(open){p.sets=perSet;window.__upd(p.id,{...data,editedAt:Date.now()});lastLogId=p.id}
  else{const part={id:'',createdAt:Date.now(),sets:perSet};x.parts.push(part);
   // __save بيرجّع المرجع على طول والمزامنة بتكمل في الخلفية

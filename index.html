@@ -739,7 +739,7 @@ async function pull0(cid,opt){
       if(ps.length){const top=ps.reduce((a,b)=>(b.weight>a.weight||(b.weight===a.weight&&b.reps>a.reps))?b:a,ps[0]);sets=ps.length;reps=top.reps;weight=top.weight}
       const vol=ps.length?ps.reduce((n,q)=>n+q.weight*q.reps,0):sets*reps*weight;
       if(li>=0){Object.assign(logs[li],{sets,reps,weight,perSet:ps,volume:vol,rir:String(x.rir||''),notes:x.notes||'',editedAt:Number(x.editedAt)||0});ch++}
-      else{logs.unshift({id,clientId:cid,exerciseId:Number(x.exerciseId)||0,exercise:e.ar||x.exercise,section:e.section||'',primary:e.primary||'',secondary:e.secondary||'',date:x.date,sets,reps,weight,perSet:ps,volume:vol,rir:String(x.rir||''),rpe:'',tempo:'',quality:'',notes:x.notes||'',source:'trainee',editedAt:Number(x.editedAt)||0});n++}}
+      else{logs.unshift({id,clientId:cid,exerciseId:Number(x.exerciseId)||0,exercise:e.ar||x.exercise,section:e.section||'',primary:e.primary||'',secondary:e.secondary||'',date:x.date,sets,reps,weight,perSet:ps,volume:vol,rir:String(x.rir||''),rpe:'',tempo:'',quality:'',notes:x.notes||'',source:'trainee',editedAt:Number(x.editedAt)||0});n++;try{cshPrCheck(cid,logs,logs[0],d.id)}catch(_){}}}
     else if(x.kind==='body'){const id='fbm_'+d.id;if(haveM.has(id))return;
       ms.unshift({id,clientId:cid,date:x.date,weight:x.weight!=null?String(x.weight):'',waist:x.waist!=null?String(x.waist):'',chest:x.chest!=null?String(x.chest):'',arm:x.arm!=null?String(x.arm):'',thigh:x.thigh!=null?String(x.thigh):'',notes:x.notes||''});n++}
     else if(x.kind==='habit'){const id='fbh_'+d.id;if(!haveH.has(id)){haveH.add(id);habs.unshift({id,clientId:cid,date:x.date,water:Number(x.water)||0,sleep:Number(x.sleep)||0,food:String(x.food||''),prot:x.prot?1:0,at:Number(x.createdAt)||0});hn++}}
@@ -1005,6 +1005,8 @@ async function setLogNote(cid,lid,t){
   const logs=jget('csh_logs_v1',[]),it=logs.find(x=>x.id==='fb_'+lid);
   if(it){if(t)it.coachNote=t;else delete it.coachNote;jset('csh_logs_v1',logs)}
 }
+async function ext(fn){try{if(!S.api)await fb();await fn();window.toast&&window.toast('اتبعت للمتدرب ✓');return true}catch(e){console.error(e);window.toast&&window.toast(e&&e.message==='مفيش رابط للمتدرب'?'المتدرب ده مالوش رابط أونلاين لسه':'تعذر الإرسال — افتح «المتدربين أونلاين» وسجّل دخول الأول');return false}}
+window.cshOnline={fb:(cid,key,t)=>ext(()=>setFb(cid,key,t)),note:(cid,lid,t)=>ext(()=>setLogNote(cid,lid,t))};
 function cmPanel(cid){
   const l=S.links[cid];if(!l)return '';const c=esc(cid);
   const fb=l.fb||{},g=(fb.general&&fb.general.t)||'',exs=l.exs||[],exc=fb.ex||{};
@@ -1015,7 +1017,8 @@ function cmPanel(cid){
   const ctx=r=>r.kind==='general'?'الملاحظة العامة':r.kind==='ex'?nm(String(r.ref).slice(1)):(()=>{const q=jget('csh_logs_v1',[]).find(x=>x.id==='fb_'+r.ref);return q?(q.exercise+' • '+q.date):'أداء'})();
   const reps=jget('cshx_replies_'+cid,[]).slice(-5).reverse();
   if(reps.length)h+='<div class="ol-s">↩ ردود المتدرب:</div>'+reps.map(r=>`<div class="ol-lg"><span class="ol-s">${esc(ctx(r))} • ${esc(fmtT(r.at))}</span><div>${esc(r.text)}</div></div>`).join('');
-  h+=`<div class="ol-s">ملاحظة عامة على البرنامج (بتظهر فوق برنامجه)</div><textarea id="olg_${c}" rows="2" maxlength="600" placeholder="مثال: ركّز الأسبوع ده على التحكم في النزول">${esc(g)}</textarea><div class="ol-r"><button class="ol-b" data-a="fb_gen" data-c="${c}" ${dis}>${g?'تحديث':'إرسال'} الملاحظة</button>${g?`<button class="ol-b ol-g" data-a="fb_gen_del" data-c="${c}" ${dis}>مسح</button>`:''}</div>`;
+  h+=(typeof cshReadyLine==='function'?cshReadyLine(cid):'');
+  h+=`<div class="ol-s">ملاحظة عامة على البرنامج (بتظهر فوق برنامجه)</div><textarea id="olg_${c}" rows="2" maxlength="600" placeholder="مثال: ركّز الأسبوع ده على التحكم في النزول">${esc(g)}</textarea><div class="ol-r"><button class="ol-b" data-a="fb_gen" data-c="${c}" ${dis}>${g?'تحديث':'إرسال'} الملاحظة</button>${g?`<button class="ol-b ol-g" data-a="fb_gen_del" data-c="${c}" ${dis}>مسح</button>`:''}</div><div class="ol-r">${qrList().map(t=>`<button class="ol-b ol-g" data-a="fb_qg" data-c="${c}" data-t="${esc(t)}" ${dis}>${esc(t)}</button>`).join('')}<button class="ol-b ol-g" data-a="fb_qe" data-c="${c}" ${dis}>✎ عدّل الردود</button></div>`;
   h+=`<div class="ol-s" style="margin-top:8px">تعليق على تمرين</div>`;
   if(!exs.length)h+='<div class="ol-s">ابعت له برنامج الأول عشان تختار منه التمرين.</div>';
   else h+=`<select id="olxs_${c}">${exs.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')}</select><textarea id="olxt_${c}" rows="2" maxlength="400" placeholder="تعليقك على التمرين ده"></textarea><button class="ol-b" data-a="fb_ex" data-c="${c}" ${dis}>إرسال التعليق</button>`;
@@ -1024,7 +1027,7 @@ function cmPanel(cid){
   h+=`<div class="ol-s" style="margin-top:8px">تعليق على أداء (آخر تسجيلاته)</div>`;
   if(!logs.length)h+='<div class="ol-s">مفيش تسجيلات مسحوبة لسه — اضغط "سحب سجلاته".</div>';
   else h+=logs.map(x=>{const lid=String(x.id).slice(3),ps=Array.isArray(x.perSet)&&x.perSet.length?x.perSet.map(q=>q.weight+'×'+q.reps).join(' • ')+' كجم':(x.sets+'×'+x.reps+' بوزن '+x.weight+' كجم');
-    return `<div class="ol-lg"><b>${esc(x.exercise)}</b> <span class="ol-s">${esc(x.date)} • ${esc(ps)}${x.rir?' • RIR '+esc(x.rir):''}</span><input id="oll_${esc(lid)}" maxlength="400" placeholder="تعليقك على الأداء ده" value="${esc(x.coachNote||'')}"><button class="ol-b ol-g" data-a="fb_log" data-c="${c}" data-l="${esc(lid)}" ${dis}>إرسال</button><div class="ol-r">${['🔥 برافو على الرقم الجديد','👏 شغل ممتاز','💪 كمّل كده يا بطل','🎯 ركّز على التكنيك'].map(t=>`<button class="ol-b ol-g" data-a="fb_q" data-c="${c}" data-l="${esc(lid)}" data-t="${esc(t)}" ${dis}>${esc(t)}</button>`).join('')}</div></div>`}).join('');
+    return `<div class="ol-lg"><b>${esc(x.exercise)}</b> <span class="ol-s">${esc(x.date)} • ${esc(ps)}${x.rir?' • RIR '+esc(x.rir):''}</span><input id="oll_${esc(lid)}" maxlength="400" placeholder="تعليقك على الأداء ده" value="${esc(x.coachNote||'')}"><button class="ol-b ol-g" data-a="fb_log" data-c="${c}" data-l="${esc(lid)}" ${dis}>إرسال</button><div class="ol-r">${qrList().map(t=>`<button class="ol-b ol-g" data-a="fb_q" data-c="${c}" data-l="${esc(lid)}" data-t="${esc(t)}" ${dis}>${esc(t)}</button>`).join('')}</div></div>`}).join('');
   return h+'</details>';
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.cm){if(d.open)S.cm.add(d.dataset.cm);else S.cm.delete(d.dataset.cm)}},true);
@@ -1077,6 +1080,8 @@ document.addEventListener('click',async e=>{
   if(a==='fb_gen'||a==='fb_gen_del'){const t=a==='fb_gen'?((($('olg_'+cid)||{}).value)||'').trim().slice(0,600):'';if(a==='fb_gen'&&!t){S.msg='اكتب الملاحظة الأول';return render()}return act(()=>setFb(cid,'general',t),()=>t?'اتبعتت الملاحظة العامة — هتظهر عند المتدرب فورًا':'اتمسحت الملاحظة العامة')}
   if(a==='fb_ex'){const sel=$('olxs_'+cid),t=((($('olxt_'+cid)||{}).value)||'').trim().slice(0,400);if(!sel||!sel.value){S.msg='اختار التمرين';return render()}if(!t){S.msg='اكتب التعليق الأول';return render()}return act(()=>setFb(cid,'e'+sel.value,t),()=>'اتبعت التعليق على التمرين')}
   if(a==='fb_ex_del')return act(()=>setFb(cid,b.dataset.k,''),()=>'اتمسح التعليق')
+  if(a==='fb_qg'){return act(()=>setFb(cid,'general',String(b.dataset.t||'').slice(0,600)),()=>'اتبعتت للمتدرب ✓ (فوق برنامجه)')}
+  if(a==='fb_qe'){const v=prompt('الردود السريعة (افصل بينهم بـ | — لحد ٦ ردود):',qrList().join(' | '));if(v!==null)window.cshQrSave(v);return render()}
   if(a==='fb_q'){return act(()=>setLogNote(cid,b.dataset.l,String(b.dataset.t||'').slice(0,400)),()=>'اتبعت التشجيع ✓')}
   if(a==='fb_log'){const lid=b.dataset.l,t=((($('oll_'+lid)||{}).value)||'').trim().slice(0,400);return act(()=>setLogNote(cid,lid,t),()=>t?'اتبعت التعليق على الأداء':'اتمسح التعليق على الأداء')}
   if(a==='copy'){try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}}
@@ -1794,10 +1799,11 @@ function renderHomeDashboard(){
  const lastLog={};logs.forEach(l=>{if(l.clientId&&(!lastLog[l.clientId]||l.date>lastLog[l.clientId]))lastLog[l.clientId]=l.date});
  const idle=clients.map(c=>{const d=lastLog[c.id];const gap=d?Math.floor((new Date(todayKey)-new Date(d))/86400000):null;return {c,gap}}).filter(x=>x.gap!==null&&x.gap>5).sort((a,b)=>b.gap-a.gap);
  const painList=(()=>{try{return JSON.parse(localStorage.getItem('csh_pain_v1')||'[]').filter(p=>!p.done)}catch(e){return []}})();
- const painItems=painList.slice(0,3).map(p=>{const c=clients.find(z=>z.id===p.clientId);return `<div class="home-item expired pain"><div><strong>${esc(c?c.name:'متدرب')}</strong><small>⚠️ ألم${p.exercise?' في «'+esc(p.exercise)+'»':''}${p.note?' — '+esc(p.note):''} • ${esc(p.date||'')}</small></div><button class="btn" onclick="openClientProfile('${esc(p.clientId)}')">الملف</button><button class="btn" onclick="cshPainDone('${esc(p.id)}')">تم ✓</button></div>`});
+ const painItems=painList.slice(0,3).map(p=>{const c=clients.find(z=>z.id===p.clientId);return `<div class="home-item expired pain"><div><strong>${esc(c?c.name:'متدرب')}</strong><small>⚠️ ألم${p.exercise?' في «'+esc(p.exercise)+'»':''}${p.note?' — '+esc(p.note):''} • ${esc(p.date||'')}</small></div><button class="btn" onclick="openClientProfile('${esc(p.clientId)}')">الملف</button><button class="btn" onclick="cshPainReply('${esc(p.clientId)}')">رد سريع</button><button class="btn" onclick="cshPainDone('${esc(p.id)}')">تم ✓</button></div>`});
+ const prItems=(typeof cshPrItems==='function'?cshPrItems(clients):[]).slice(0,3).map(p=>`<div class="home-item idle stall"><div><strong>${esc(p.c.name)}</strong><small>🏆 رقم قياسي: ${esc(p.exercise||'تمرين')} — ${num(p.w)} كجم (كان ${num(p.prev)})</small></div><button class="btn" onclick="cshPrCheer('${esc(p.id)}')">🔥 برافو</button><button class="btn" onclick="cshPrDone('${esc(p.id)}')">تم</button></div>`);
  const readyItems=(typeof cshReadyLow==='function'?cshReadyLow(clients):[]).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>🩺 جاهزيته النهارده ضعيفة — خفّف أوزان حصته ١٠٪</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
- const stallItems=(typeof cshStalled==='function'?cshStalled(clients,logs):[]).slice(0,3).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>📌 راكد: «${esc(x.ex||'تمرين')}» ثابت على ${num(x.w)} كجم ٣ حصص ورا بعض — جرّب deload (−١٠٪ أسبوع) أو غيّر التمرين</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
- const attn=[...painItems,...readyItems,...memAlerts.map(x=>`<div class="home-item ${x.s.cls}"><div><strong>${esc(x.c.name)}</strong><small>${x.s.left===null?'':x.s.left<0?'الاشتراك منتهي منذ '+num(Math.abs(x.s.left))+' يوم':'باقي '+num(x.s.left)+' يوم على انتهاء الاشتراك'}</small></div><button class="btn" onclick="openMembership('${esc(x.c.id)}')">فتح</button></div>`),
+ const stallItems=(typeof cshStalled==='function'?cshStalled(clients,logs):[]).slice(0,3).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>📌 راكد: «${esc(x.ex||'تمرين')}» ثابت على ${num(x.w)} كجم ٣ حصص ورا بعض — اختار حل بضغطة:</small></div><button class="btn" onclick="cshStallAct('${esc(x.c.id)}','${esc(x.id)}','deload')">📉 Deload</button><button class="btn" onclick="cshStallAct('${esc(x.c.id)}','${esc(x.id)}','break')">🔥 كسّر الثبات</button><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
+ const attn=[...painItems,...prItems,...readyItems,...memAlerts.map(x=>`<div class="home-item ${x.s.cls}"><div><strong>${esc(x.c.name)}</strong><small>${x.s.left===null?'':x.s.left<0?'الاشتراك منتهي منذ '+num(Math.abs(x.s.left))+' يوم':'باقي '+num(x.s.left)+' يوم على انتهاء الاشتراك'}</small></div><button class="btn" onclick="openMembership('${esc(x.c.id)}')">فتح</button></div>`),
   ...stallItems,...idle.slice(0,6).map(x=>`<div class="home-item idle"><div><strong>${esc(x.c.name)}</strong><small>آخر أداء مسجل من ${num(x.gap)} يوم</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`)];
  if(el('homeAttention'))el('homeAttention').innerHTML=attn.length?attn.slice(0,6).join(''):`<div class="empty">${clients.length?'كله تمام — مفيش اشتراكات منتهية ولا متدربين غايبين.':'ضيف أول متدرب عشان تبدأ المتابعة هنا.'}</div>`;
  // KPIs
@@ -5899,6 +5905,28 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
 })();
 </script>
 <script id="coach-stall-v1">
+window.qrList=function(){var d=['🔥 برافو على الرقم الجديد','👏 شغل ممتاز','💪 كمّل كده يا بطل','🎯 ركّز على التكنيك'];try{var a=JSON.parse(localStorage.getItem('csh_qr_v1')||'null');if(Array.isArray(a)&&a.length)return a.slice(0,6)}catch(e){}return d};
+window.cshQrSave=function(v){var a=String(v||'').split('|').map(function(x){return x.trim().slice(0,80)}).filter(Boolean).slice(0,6);try{if(a.length)localStorage.setItem('csh_qr_v1',JSON.stringify(a));else localStorage.removeItem('csh_qr_v1')}catch(e){}};
+window.cshReadyLine=function(cid){var R=[];try{R=JSON.parse(localStorage.getItem('csh_ready_v1')||'[]')}catch(e){}
+ var cut=new Date(Date.now()-14*864e5).toISOString().slice(0,10),a=R.filter(function(r){return r.clientId===cid&&r.date>=cut});if(a.length<3)return '';
+ var av=function(k){return Math.round(a.reduce(function(n,r){return n+(Number(r[k])||0)},0)/a.length/2*100)};
+ var tot=Math.round(a.reduce(function(n,r){return n+(r.s+r.t+r.p)},0)/a.length/6*100),low=a.filter(function(r){return r.low}).length;
+ return '<div class="ol-s">🩺 جاهزيته آخر ١٤ يوم ('+a.length+' مرة): نوم '+av('s')+'٪ • طاقة '+av('t')+'٪ • راحة العضلات '+av('p')+'٪ — '+(tot<50||low>=a.length/2?'⚠️ نازلة، فكّر في تخفيف الحمل':'✅ كويسة')+'</div>'};
+function cshNeed(){if(!window.cshOnline){window.toast&&window.toast('الإرسال الأونلاين مش جاهز — افتح «المتدربين أونلاين» الأول');return false}return true}
+window.cshStallAct=function(cid,exId,kind){if(!cshNeed())return;
+ var t=kind==='deload'?'الأسبوع ده نزّل الوزن حوالي ١٠٪ ونفّذ النزول بتحكم ٣ ثواني — وبعدها نرجع نزوّد. 💪':'الوزن ثابت بقاله ٣ حصص — في آخر جولة جرّب Rest-Pause: لقرب الفشل، ارتاح ١٥ ثانية وكمّل تكرارات بنفس الوزن. 🔥';
+ window.cshOnline.fb(cid,'e'+exId,t)};
+window.cshPainReply=function(cid){if(!cshNeed())return;window.cshOnline.fb(cid,'general','وصلني بلاغ الألم 🙏 وقّف التمرين اللي بيوجعك وخليك على الخفيف لحد ما نظبطه سوا.')};
+window.cshPrCheck=function(cid,logs,l,did){if(!l||!l.exerciseId||!(Number(l.weight)>0))return;var prev=0,has=false;
+ logs.forEach(function(q){if(q!==l&&q.clientId===cid&&q.exerciseId===l.exerciseId&&q.date<l.date){has=true;prev=Math.max(prev,Number(q.weight)||0)}});
+ if(!has||l.weight<=prev||(Date.now()-new Date(l.date).getTime())/864e5>3)return;
+ var P=[];try{P=JSON.parse(localStorage.getItem('csh_prnew_v1')||'[]')}catch(e){}var id='pr_'+did;if(P.some(function(x){return x.id===id}))return;
+ P.unshift({id:id,lid:did,clientId:cid,exercise:l.exercise,w:l.weight,prev:prev,date:l.date});try{localStorage.setItem('csh_prnew_v1',JSON.stringify(P.slice(0,50)))}catch(e){}};
+window.cshPrItems=function(clients){var P=[];try{P=JSON.parse(localStorage.getItem('csh_prnew_v1')||'[]')}catch(e){}
+ return P.filter(function(p){return !p.done}).map(function(p){var c=(clients||[]).filter(function(x){return x.id===p.clientId})[0];return c?Object.assign({c:c},p):null}).filter(Boolean)};
+window.cshPrDone=function(id){try{var P=JSON.parse(localStorage.getItem('csh_prnew_v1')||'[]');P.forEach(function(p){if(p.id===id)p.done=true});localStorage.setItem('csh_prnew_v1',JSON.stringify(P))}catch(e){}try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}};
+window.cshPrCheer=function(id){if(!cshNeed())return;var P=[];try{P=JSON.parse(localStorage.getItem('csh_prnew_v1')||'[]')}catch(e){}var p=P.filter(function(x){return x.id===id})[0];if(!p)return;
+ Promise.resolve(window.cshOnline.note(p.clientId,p.lid,'🔥 برافو على الرقم الجديد!')).then(function(ok){if(ok)window.cshPrDone(id)})};
 window.cshReadyLow=function(clients){var R=[];try{R=JSON.parse(localStorage.getItem('csh_ready_v1')||'[]')}catch(e){}
  var d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),seen={},out=[];
  R.forEach(function(r){if(r.date!==k||seen[r.clientId])return;seen[r.clientId]=1;var c=(clients||[]).filter(function(x){return x.id===r.clientId})[0];if(c&&r.low)out.push({c:c})});return out};
@@ -5908,7 +5936,7 @@ window.cshStalled=function(clients,logs){var out=[];
    var o=by[l.exerciseId]=by[l.exerciseId]||{ex:l.exercise,d:{}};o.d[l.date]=Math.max(o.d[l.date]||0,Number(l.weight))});
   Object.keys(by).forEach(function(k){var ds=Object.keys(by[k].d).sort().reverse().slice(0,3);if(ds.length<3)return;
    if((Date.now()-new Date(ds[0]).getTime())/864e5>21)return;
-   var w=ds.map(function(d){return by[k].d[d]});if(w[0]===w[1]&&w[1]===w[2])out.push({c:c,ex:by[k].ex,w:w[0],last:ds[0]})})});
+   var w=ds.map(function(d){return by[k].d[d]});if(w[0]===w[1]&&w[1]===w[2])out.push({c:c,ex:by[k].ex,w:w[0],last:ds[0],id:k})})});
  out.sort(function(a,b){return a.last<b.last?1:-1});return out};
 </script>
 </body></html>
