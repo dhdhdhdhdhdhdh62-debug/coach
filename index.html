@@ -618,7 +618,9 @@ input[type=checkbox],input[type=radio]{accent-color:#e2b04e}
  #cshPrintSheet .ps-ig{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;direction:ltr;unicode-bidi:isolate;color:#7a5428;text-decoration:none;font-weight:700;letter-spacing:.04em}#cshPrintSheet .ps-ig svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2}
  #cshPrintSheet .ps-foot{position:fixed;bottom:0;left:9mm;right:9mm;margin-bottom:5mm;text-align:center;color:#7a5428;font-size:10px;letter-spacing:.08em;border-top:1px solid #cbb294;padding-top:3px;background:#e7d8c3;z-index:2}
  #cshPrintSheet .ds-day,#cshPrintSheet .ds-kpi,#cshPrintSheet .ds-bar,#cshPrintSheet .ds-leg,#cshPrintSheet .ds-ban{position:relative;z-index:1}
- #cshPrintSheet .ds-np{break-before:page;page-break-before:always;padding-top:2mm}
+ #cshPrintSheet .ps-tr.dtr{break-inside:avoid;page-break-inside:avoid}
+ #cshPrintSheet .ds-head{break-inside:avoid;position:relative;z-index:1}
+ #cshPrintSheet .ds-np{margin-top:6mm}
  #cshPrintSheet .ds-ban{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(135deg,#593e23,#46301a);color:#f6c58c;border-radius:12px;padding:8px 16px;border-bottom:3px solid #f2a45c;font-size:15px;font-weight:800}
  #cshPrintSheet .ds-ban small{color:#ddb55e;font-size:11px;font-weight:600}
  #cshPrintSheet .ds-kpi{display:flex;gap:8px;margin:10px 0 6px}
@@ -5502,14 +5504,14 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
    var kc=o.days.map(function(x){return pdfNum(x.tg?x.tg.kcal:x.tot.kcal)});
    var info=[['المتدرب',o.client],['الهدف',o.goal],['السعرات اليومية',multi?'تمرين '+kc[0]+' • راحة '+kc[1]:kc[0]+' سعر'],['الوجبات',o.days[0].meals.length+' وجبات'],['التاريخ',o.date]].filter(function(i){return i[1]})
     .map(function(i){return '<div><span>'+esc(i[0])+'</span>'+esc(i[1])+'</div>'}).join('');
-   var days=o.days.map(function(x,di){
-    return '<div class="ds-day'+(di>0?' ds-np':'')+'">'+(multi?'<div class="ds-ban"><b>'+esc(x.label)+'</b>'+(x.tg?'<small>الهدف: '+pdfNum(x.tg.kcal)+' سعر • ب '+pdfNum(x.tg.protein)+' • ك '+pdfNum(x.tg.carbs)+' • د '+pdfNum(x.tg.fat)+'</small>':'')+'</div>':'')
-     +pdfKpi(x.tot,x.tg)+pdfBar(x.tot)+x.meals.map(pdfMeal).join('')+'</div>'}).join('');
+   var R=function(h){return '<div class="ps-tr dtr"><div class="ps-tc">'+h+'</div></div>'},rows=[];
+   rows.push('<div class="ps-head"><img class="ps-logo" src="logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(o.coach&&o.coach!=='Coach Shshtawi'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div><div class="ps-info">'+info+'</div>');
+   o.days.forEach(function(x,di){
+    var head='<div class="ds-day'+(di>0?' ds-np':'')+'"><div class="ds-head">'+(multi?'<div class="ds-ban"><b>'+esc(x.label)+'</b>'+(x.tg?'<small>الهدف: '+pdfNum(x.tg.kcal)+' سعر • ب '+pdfNum(x.tg.protein)+' • ك '+pdfNum(x.tg.carbs)+' • د '+pdfNum(x.tg.fat)+'</small>':'')+'</div>':'')+pdfKpi(x.tot,x.tg)+pdfBar(x.tot)+'</div></div>';
+    x.meals.forEach(function(m,mi){rows.push(mi===0?head+pdfMeal(m):pdfMeal(m))})});
+   rows.push('<div class="ps-legend">القيم تقديرية. الكميات بالجرام للأصناف المطبوخة بعد التسوية. <b>أو:</b> بديل بنفس السعرات تقريبًا. علّم ✓ على كل وجبة بعد ما تاكلها. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.</div>');
    var wa=String(o.wa||'').replace(/\D/g,'');
-   return '<div class="ps-bg"></div><div class="ps-wm"><img src="logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb"><div class="ps-tr"><div class="ps-tc"><div class="ps-head"><img class="ps-logo" src="logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(o.coach&&o.coach!=='Coach Shshtawi'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div>'
-    +'<div class="ps-info">'+info+'</div>'+days
-    +'<div class="ps-legend">القيم تقديرية. الكميات بالجرام للأصناف المطبوخة بعد التسوية. <b>أو:</b> بديل بنفس السعرات تقريبًا. علّم ✓ على كل وجبة بعد ما تاكلها. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.</div>'
-    +'</div></div></div></div>'
+   return '<div class="ps-bg"></div><div class="ps-wm"><img src="logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb">'+rows.map(R).join('')+'</div></div>'
     +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'
     +(wa.length>=8?' • <a class="ps-ig" href="https://wa.me/'+wa+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>'}
 /*PDF-END*/
