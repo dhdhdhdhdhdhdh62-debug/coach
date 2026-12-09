@@ -27,6 +27,7 @@ async function cshGetPushToken() {
   if (!token) throw new Error('لم يتم إنشاء رمز الجهاز');
 
   localStorage.setItem('csh_fcm_token', token);
+  localStorage.setItem('csh_fcm_enabled_at', new Date().toISOString());
   window.dispatchEvent(new CustomEvent('csh:push-ready', { detail: { token } }));
   onMessage(messaging, payload => {
     const n = payload.notification || {};
@@ -40,6 +41,7 @@ async function cshGetPushToken() {
 window.CSHPush = {
   enable: cshGetPushToken,
   getToken: () => localStorage.getItem('csh_fcm_token') || '',
+  getEnabledAt: () => localStorage.getItem('csh_fcm_enabled_at') || '',
   isSupported: () => 'Notification' in window && 'serviceWorker' in navigator
 };
 
