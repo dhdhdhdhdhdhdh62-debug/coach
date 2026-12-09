@@ -474,7 +474,7 @@ function start(){
  addEventListener('online',()=>{$('sync').textContent='رجع النت — جاري المزامنة…';$('sync').className='status pend'});
  window.__savePhoto=(o)=>addDoc(collection(db,'trainees',tid,'photos'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر رفع الصورة — حاول تاني')});
   window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
-   window.__save=(data)=>{const ref=doc(collection(db,'trainees',tid,'logs'));setDoc(ref,{...data,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر الحفظ — حاول تاني')});return Promise.resolve(ref)};
+   window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));setDoc(ref,{...data,createdAt:Date.now()}).catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}toast('تعذر الحفظ — حاول تاني'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
    window.__upd=(lid,data)=>updateDoc(doc(db,'trainees',tid,'logs',lid),data).catch(e=>{console.error(e);toast('تعذر التعديل — ممكن وقت التعديل خلص')});
 }
 
@@ -549,7 +549,7 @@ function putSets(id,name,sets,rir,notes){
  if(open){p.sets=perSet;window.__upd(p.id,{...data,editedAt:Date.now()});lastLogId=p.id}
  else{const part={id:'',createdAt:Date.now(),sets:perSet};x.parts.push(part);
   // __save بيرجّع المرجع على طول والمزامنة بتكمل في الخلفية
-  window.__save({kind:'workout',date:today(),exerciseId:Number(id)||0,exercise:name,...data}).then(r=>{part.id=r.id;lastLogId=r.id;sessSave()});}
+  window.__save({kind:'workout',date:today(),exerciseId:Number(id)||0,exercise:name,...data},()=>{x.parts=x.parts.filter(q=>q!==part);sessSave();try{document.querySelectorAll('form[data-ex]').forEach(markRows)}catch(e){}}).then(r=>{part.id=r.id;lastLogId=r.id;sessSave()});}
  sessSave()}
 function markRows(f){const m=savedSets(f.dataset.ex);
  f.querySelectorAll('.srow').forEach((r,i)=>{const s=m[i+1],w=r.querySelector('[name=w]').value,rp=r.querySelector('[name=r]').value;
@@ -1169,10 +1169,10 @@ function renderHabits(){const el=$('habits');if(!el)return;el.innerHTML=habCard(
 function habRender(){const e=$('habc');if(e)e.innerHTML=habInner();const n=$('habn');if(n)n.innerHTML=habNutriInner();const a=$('hada');if(a)a.innerHTML=adhCard()}
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,h=habLoad();
- if(a==='w+')h.w=Math.min(30,h.w+1);
+ if(a==='w+'){if(h.w<30)fx('drink');h.w=Math.min(30,h.w+1)}
  else if(a==='w-')h.w=Math.max(0,h.w-1);
  else if(a[0]==='s'&&a!=='save')h.s=h.s===Number(a.slice(1))?0:Number(a.slice(1));
- else if(a[0]==='f')h.f=h.f===a.slice(1)?'':a.slice(1);
+ else if(a[0]==='f'){h.f=h.f===a.slice(1)?'':a.slice(1);if(h.f==='good'||h.f==='mid')fx('eat')}
  else if(a==='save'){
   if(!h.w&&!h.s&&!h.f){toast('سجّل حاجة واحدة على الأقل');return}
   const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;
@@ -1417,7 +1417,7 @@ function renderFood(){
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-meal],[data-fsave]');if(!b)return;
  const N=nutView();if(!N||!N.meals)return;
- if(b.dataset.meal!=null){const tk=foodTicks(),i=b.dataset.meal;if(tk[i])delete tk[i];else tk[i]=1;try{localStorage.setItem(FK(),JSON.stringify(tk))}catch(x){}renderFood();if(tk[i])checkFoodDone();return}
+ if(b.dataset.meal!=null){const tk=foodTicks(),i=b.dataset.meal;if(tk[i])delete tk[i];else tk[i]=1;try{localStorage.setItem(FK(),JSON.stringify(tk))}catch(x){}renderFood();if(tk[i]){fx('eat');checkFoodDone()}return}
  const tk=foodTicks(),n=N.meals.length,done=Object.keys(tk).filter(k=>tk[k]&&+k<n).length;
  if(!done){toast('علّم الوجبات اللي أكلتها الأول');return}
  const f=done===n?'good':(done*2>=n?'mid':'bad'),h=habLoad();h.f=f;habStore();
@@ -1573,12 +1573,13 @@ function restSecs(t){t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext,c=new A(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}}
 // ===== صوت + اهتزاز =====
 const fxOn=()=>{try{return localStorage.getItem('csh_fx')!=='0'}catch(e){return true}};
-const SN=[['welcome','👋 ترحيب عند الفتح'],['rest','⏱ تكتكة وانتهاء الراحة'],['pr','🏆 الرقم القياسي وإنهاء اليوم'],['coach','💬 تعليق الكابتن'],['badge','🏅 الأوسمة والشعلة'],['set','✅ حفظ الجولة']];
+const SN=[['welcome','👋 ترحيب عند الفتح'],['rest','⏱ تكتكة وانتهاء الراحة'],['pr','🏆 الرقم القياسي وإنهاء اليوم'],['coach','💬 تعليق الكابتن'],['badge','🏅 الأوسمة والشعلة'],['set','✅ حفظ الجولة'],['drink','💧 صوت شرب المية'],['eat','🍽 صوت الأكل']];
 function sndGet(){try{const g=JSON.parse(localStorage.getItem('csh_snd_v1')||'{}')||{};return {v:typeof g.v==='number'?g.v:.8,off:g.off||{}}}catch(e){return {v:.8,off:{}}}}
 function sndSave(g){try{localStorage.setItem('csh_snd_v1',JSON.stringify(g))}catch(e){}}
 function sndVol(){return Math.max(0,Math.min(1,sndGet().v))}
 function sndOk(k){const m={set:'set',pr:'pr',day:'pr',badge:'badge',flame:'badge',welcome:'welcome',tick:'rest',go:'rest',coach:'coach'};return !sndGet().off[m[k]||k]}
-function fxLbl(){const g=sndGet();return '<label class="autor"><input type="checkbox" id="fxCb"'+(fxOn()?' checked':'')+'> 🔊 صوت واهتزاز</label><div class="sndp"><label>مستوى الصوت <input type="range" id="sndV" min="0" max="100" value="'+Math.round(sndVol()*100)+'"></label>'+SN.map(x=>'<label class="autor"><input type="checkbox" data-snd="'+x[0]+'"'+(g.off[x[0]]?'':' checked')+'> '+x[1]+'</label>').join('')+'</div>'}
+function errLine(){try{const e=JSON.parse(localStorage.getItem('csh_lasterr')||'null');return e?'<div class="hmut" dir="ltr">last save error: '+esc(e.c)+' ('+esc(e.k||'')+') '+new Date(e.t).toLocaleTimeString()+'</div>':''}catch(x){return ''}}
+function fxLbl(){const g=sndGet();return errLine()+'<label class="autor"><input type="checkbox" id="fxCb"'+(fxOn()?' checked':'')+'> 🔊 صوت واهتزاز</label><div class="sndp"><label>مستوى الصوت <input type="range" id="sndV" min="0" max="100" value="'+Math.round(sndVol()*100)+'"></label>'+SN.map(x=>'<label class="autor"><input type="checkbox" data-snd="'+x[0]+'"'+(g.off[x[0]]?'':' checked')+'> '+x[1]+'</label>').join('')+'</div>'}
 document.addEventListener('input',e=>{const r=e.target;if(r&&r.id==='sndV'){const g=sndGet();g.v=Number(r.value)/100;sndSave(g)}});
 document.addEventListener('change',e=>{const r=e.target;if(!r)return;if(r.id==='sndV'){fx('set');return}const k=r.dataset&&r.dataset.snd;if(k){const g=sndGet();if(r.checked)delete g.off[k];else g.off[k]=1;sndSave(g);if(r.checked)fx(k==='rest'?'go':k)}});
 window.addEventListener('pointerdown',()=>{try{if(sessionStorage.getItem('csh_wel'))return;sessionStorage.setItem('csh_wel','1')}catch(e){}if(fxOn()&&sndOk('welcome')){fx('welcome');if(T&&T.name)toast('أهلًا '+String(T.name).split(' ')[0]+' 👋 يلا نبدأ')}},{once:true,capture:true});
@@ -1588,6 +1589,8 @@ function coachPing(){const f=(T&&T.feedback)||{};let ma=Number(f.general&&f.gene
 let _ac=null;
 function acx(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!_ac)_ac=new A();if(_ac.state==='suspended')_ac.resume();return _ac}catch(e){return null}}
 function tone(f,t0,d,v,ty){const c=acx();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=ty||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,(v||.1)*sndVol()*1.25),t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function nz(t0,d,v,f0,f1,q,ty){const c=acx();if(!c)return;try{const n=Math.max(1,Math.floor(c.sampleRate*(d+.05))),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime+t0;s.buffer=b;fl.type=ty||'bandpass';fl.Q.value=q||1;fl.frequency.setValueAtTime(f0,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,(v||.1)*sndVol()*1.25),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(c.destination);s.start(t);s.stop(t+d+.05)}catch(e){}}
+function sweep(f0,f1,t0,d,v){const c=acx();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,(v||.1)*sndVol()*1.25),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function fx(k){
  if(!k||!fxOn()||!sndOk(k))return;
  const vb=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -1599,6 +1602,8 @@ function fx(k){
  else if(k==='tick'){tone(1000,0,.06,.08,'square')}
  else if(k==='go'){tone(784,0,.14,.1,'triangle');tone(1047,.12,.14,.1,'triangle');tone(1568,.24,.32,.1,'triangle')}
  else if(k==='coach'){vb([30,40,30]);tone(988,0,.12,.09);tone(1319,.1,.28,.09)}
+ else if(k==='drink'){vb([20,40,20]);nz(0,.16,.05,2200,900,.7);sweep(170,430,.04,.11,.16);sweep(150,390,.19,.11,.14);sweep(130,330,.34,.14,.12);nz(.04,.46,.035,700,350,.6,'lowpass')}
+ else if(k==='eat'){vb([15,40,15,40,15]);[0,.17,.35].forEach(t=>{nz(t,.07,.22,3200,1500,.9);nz(t,.035,.12,6000,4000,1,'highpass');tone(120,t,.06,.1)});nz(.5,.1,.1,1800,900,.8);sweep(240,110,.68,.13,.1)}
  else if(k==='flame'){vb([40,30,90]);[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.22,.08,'triangle'))}
 }
 function rtBox(){let b=$('rt');if(!b){b=document.createElement('div');b.id='rt';b.innerHTML='<div class="cx-dial"><div class="t" id="rtT">00:00</div></div><button type="button" id="rt30">+30ث</button><button type="button" id="rtX" aria-label="إغلاق">✕</button><div class="rtn" id="rtN"></div>';document.body.appendChild(b);$('rt30').onclick=()=>{rtEnd+=30000;rtTotal+=30000;const x=$('rt');if(x&&x.classList.contains('done')){x.classList.remove('done');clearInterval(rtInt);rtEnd=Date.now()+30000;rtTotal=30000;rtInt=setInterval(rtTick,250)}rtTick()};$('rtX').onclick=rtStop}return b}
