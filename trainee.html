@@ -315,6 +315,20 @@ html[data-theme=light] #food .tick.on{color:#fff}
 #xfPick .xfq{padding:10px 0}
 #xfPick .xfq .xk{margin:10px 0;color:var(--gold2);font-size:14px;line-height:1.8}
 #xfPick .xok{width:100%;background:var(--gold);color:#111;border:0;border-radius:12px;padding:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#xfPick .xfm{overflow-y:auto;flex:1;padding-bottom:6px}
+#xfPick .xfm>input{margin-bottom:8px}
+#xfPick .xfm .xk{margin:6px 0 8px;color:var(--gold2);font-size:14px;line-height:1.8}
+#xfPick .xfm .xfc{flex-wrap:wrap;overflow:visible;padding:2px 0 8px}
+#xfPick .xlb{width:100%;font-size:12px;color:var(--mut);margin:4px 0}
+#xfPick .xman{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#xfPick .xman input{margin:0}
+#xfPick .xsv{grid-column:1/-1;font-size:13px;color:var(--mut);display:flex;align-items:center}
+#xfPick input[type=checkbox]{width:auto;margin-inline-end:6px}
+#xfPick .xtools{display:flex;gap:8px;margin-top:10px}
+#xfPick .xtools button{flex:1;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px 6px;font:inherit;font-size:14px;cursor:pointer}
+#xfPick .xfh>span{display:flex;align-items:center;gap:8px}
+#xfPick .xfh .xbk{font-size:13px;color:var(--gold2)}
+#xfPick video{width:100%;max-height:40vh;border-radius:12px;background:#000;margin-bottom:8px;object-fit:cover}
 </style>
 </head>
 <body>
@@ -968,28 +982,88 @@ const xFM=()=>{if(xFM.m)return xFM.m;const m={};if(typeof FOODS!=='undefined')FO
 const xUnit=f=>f.unit==='جرام'?'جم':f.unit;
 const xNorm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 function xCalc(fid,q){const f=xFM()[fid];return f&&xHas()?foodCalc(f,q):{grams:0,kcal:0,p:0,c:0,f:0}}
-function xTotals(){const t={kcal:0,p:0,c:0,f:0};if(!xHas())return t;xItems().forEach(it=>{const x=xCalc(it.fid,it.qty);t.kcal+=x.kcal;t.p+=x.p;t.c+=x.c;t.f+=x.f});return t}
+function xItem(it){
+ if(it&&it.cust){const g=+it.g||0,k=g/100,c=it.cust;return{name:c.name,qtyTxt:fN(g)+' جم',grams:g,kcal:c.k*k,p:(c.p||0)*k,c:(c.c||0)*k,f:(c.f||0)*k}}
+ const f=xFM()[it&&it.fid];if(!f||!xHas())return null;const x=xCalc(it.fid,it.qty);
+ return Object.assign({name:f.name,qtyTxt:it.g?fN(Math.round(it.g))+' جم':fN(it.qty)+' '+xUnit(f)},x)}
+function xTotals(){const t={kcal:0,p:0,c:0,f:0};xItems().forEach(it=>{const x=xItem(it);if(!x)return;t.kcal+=x.kcal;t.p+=x.p;t.c+=x.c;t.f+=x.f});return t}
 function xLine(x){return fN(Math.round(x.kcal))+' سعر • ب '+fN(Math.round(x.p))+' • ك '+fN(Math.round(x.c))+' • د '+fN(Math.round(x.f))}
 function xCard(){
- if(!xHas())return '';
- const a=xItems(),M=xFM();
- const rows=a.map((it,i)=>{const f=M[it.fid];if(!f)return '';return `<div class="mi"><div class="mn"><b>${esc(f.name)}</b><span>${fN(it.qty)} ${esc(xUnit(f))}</span></div><div class="ma">${xLine(xCalc(it.fid,it.qty))}<button type="button" class="xdel" data-xdel="${i}" aria-label="حذف">✕</button></div></div>`}).join('');
+ const a=xItems();
+ const rows=a.map((it,i)=>{const r=xItem(it);if(!r)return '';return `<div class="mi"><div class="mn"><b>${esc(r.name)}</b><span>${esc(r.qtyTxt)}</span></div><div class="ma">${xLine(r)}<button type="button" class="xdel" data-xdel="${i}" aria-label="حذف">✕</button></div></div>`}).join('');
  const t=xTotals();
- return `<section class="ex xf"><div class="mh"><div><h3>أكلت حاجة برّه النظام؟</h3><small>بتتحسب في سعرات وماكروز يومك</small></div><button type="button" class="tick" data-xadd="1">＋ أضف</button></div>${rows}${a.length?`<div class="hl"><b>إجمالي برّه النظام</b><span class="hmut">${xLine(t)}</span></div>`:''}</section>`}
-let xCat='',xSel=null;
+ return `<section class="ex xf"><div class="mh"><div><h3>أكلت حاجة برّه النظام؟</h3><small>اكتب الأكلة بالجرام أو اسكان الباركود — بتتحسب في سعرات وماكروز يومك</small></div><button type="button" class="tick" data-xadd="1">＋ أضف</button></div>${rows}${a.length?`<div class="hl"><b>إجمالي برّه النظام</b><span class="hmut">${xLine(t)}</span></div>`:''}</section>`}
+let xCat='',xSel=null,xMode='main',xM={list:[],sel:null,q:'',code:'',note:''},xStream=null,xTimer=null;
+/* ===== إضافة بالكتابة (حساب تلقائي من الاسم + الجرامات) + سكان باركود + منتجاتي ===== */
+const PK=()=>'csh_prods_'+tid;
+function pList(){try{const a=JSON.parse(localStorage.getItem(PK())||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function pStore(a){try{localStorage.setItem(PK(),JSON.stringify(a.slice(0,200)))}catch(e){toast('تعذر حفظ المنتج')}}
+function pSave(p){const q=Object.assign({},p);delete q.fresh;const a=pList().filter(x=>q.code?x.code!==q.code:x.name!==q.name);a.unshift(q);pStore(a)}
+const xNum=s=>{const v=parseFloat(String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫،,]/g,'.'));return isFinite(v)?v:0};
+const XSYN={'دجاج':'فراخ','فرخه':'فراخ','حليب':'لبن','خبز':'عيش','رز':'ارز','معكرونه':'مكرونه','باستا':'مكرونه','جبن':'جبنه','بيضه':'بيض','بيضات':'بيض','سمكه':'سمك','شوكولاته':'شيكولاته','شوكولاتة':'شيكولاته','بسكوت':'بسكويت','بيبسي':'كولا','كوكاكولا':'كولا','شاورمه':'شاورما','فلافل':'طعميه','طعميه':'طعميه'};
+const xTok=s=>xNorm(s).split(/[\s\-_.,()/+]+/).filter(Boolean).map(w=>{w=w.replace(/^ال(?=.{3,})/,'');return XSYN[w]||w});
+function xMatch(q){
+ const T=xTok(q);if(!T.length)return [];const out=[];
+ const test=(nm,ref,bonus,ix)=>{const W=nm.split(/[\s()]+/);let h=0,w=0;T.forEach(t=>{if(nm.indexOf(t)>-1){h++;if(W.indexOf(t)>-1)w++}});if(!h)return;out.push({ref:ref,s:h/T.length*100+(h===T.length?60:0)+w*12+bonus-nm.length*0.05-ix*0.03+(nm.indexOf(T[0])===0?8:0)})};
+ pList().forEach((p,i)=>test(xNorm(p.name),{t:'p',p:p},25,i));
+ if(typeof FOODS!=='undefined')FOODS.forEach((f,i)=>test(xNorm(f.name),{t:'f',f:f},0,i));
+ return out.sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.ref)}
+const xRefName=r=>r.t==='f'?r.f.name:r.p.name;
+const xRefK=r=>r.t==='f'?{k:r.f.kcal,p:r.f.p,c:r.f.c,f:r.f.f}:{k:r.p.k,p:r.p.p||0,c:r.p.c||0,f:r.p.f||0};
 function xOverlay(){let o=$('xfPick');if(o)return o;o=document.createElement('div');o.id='xfPick';
- o.innerHTML='<div class="xfp"><div class="xfh"><strong id="xfT">اختار الأكلة</strong><button type="button" data-xclose="1" aria-label="إغلاق">✕</button></div><input id="xfQ" type="search" placeholder="ابحث عن أكلة…" autocomplete="off"><div class="xfc" id="xfC"></div><div class="xfl" id="xfL"></div><div class="xfq hidden" id="xfS"></div></div>';
- document.body.appendChild(o);$('xfQ').addEventListener('input',xList);return o}
+ o.innerHTML='<div class="xfp"><div class="xfh"><strong id="xfT">أضف أكلة برّه النظام</strong><span><button type="button" class="xbk hidden" id="xfBk" data-xback="1">رجوع</button><button type="button" data-xclose="1" aria-label="إغلاق">✕</button></span></div>'
+ +'<div class="xfm" id="xfM"><input id="xfName" type="text" placeholder="اكتب الأكلة (كشري، فراخ مشوية، عيش…)" autocomplete="off"><input id="xfG" type="text" inputmode="decimal" placeholder="الكمية بالجرام" autocomplete="off"><div class="xk" id="xfRes"></div><div class="xfc" id="xfAlt"></div>'
+ +'<div class="xman hidden" id="xfMan"><input id="xmK" type="text" inputmode="decimal" placeholder="سعرات / ١٠٠ جم"><input id="xmP" type="text" inputmode="decimal" placeholder="بروتين / ١٠٠ جم"><input id="xmC" type="text" inputmode="decimal" placeholder="كارب / ١٠٠ جم"><input id="xmF" type="text" inputmode="decimal" placeholder="دهون / ١٠٠ جم"><label class="xsv"><input type="checkbox" id="xmS" checked> احفظها في منتجاتي</label></div>'
+ +'<button type="button" class="xok" data-xok2="1">إضافة ليومي</button><div class="xtools"><button type="button" data-xscan="1">📷 سكان باركود</button><button type="button" data-xbrowse="1">📋 القائمة</button></div><div id="xfMy"></div></div>'
+ +'<div class="xfm hidden" id="xfV"><video id="xfVid" playsinline muted class="hidden"></video><div class="xk" id="xfVs"></div><input id="xfBC" type="text" inputmode="numeric" placeholder="أو اكتب رقم الباركود" autocomplete="off"><button type="button" class="xok" data-xcode="1" style="margin-top:8px">دوّر</button></div>'
+ +'<input id="xfQ" type="search" placeholder="ابحث عن أكلة…" autocomplete="off" class="hidden"><div class="xfc hidden" id="xfC"></div><div class="xfl hidden" id="xfL"></div><div class="xfq hidden" id="xfS"></div></div>';
+ document.body.appendChild(o);
+ $('xfQ').addEventListener('input',xList);
+ $('xfName').addEventListener('input',xName);
+ $('xfG').addEventListener('input',xUpd);
+ $('xfG').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();xAdd()}});
+ $('xfBC').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();xLookup($('xfBC').value)}});
+ return o}
+function xView(v){
+ xMode=v;
+ $('xfM').classList.toggle('hidden',v!=='main');$('xfV').classList.toggle('hidden',v!=='scan');
+ ['xfQ','xfC','xfL'].forEach(i=>$(i).classList.toggle('hidden',v!=='browse'));$('xfS').classList.add('hidden');
+ $('xfBk').classList.toggle('hidden',v==='main');
+ $('xfT').textContent=v==='main'?'أضف أكلة برّه النظام':v==='scan'?'سكان باركود':'اختار من القائمة';
+ if(v!=='scan')xScanStop()}
 function xList(){
+ if(typeof FOODS==='undefined'){$('xfL').innerHTML='<div class="empty" style="padding:16px">القائمة لسه ما اتحمّلتش.</div>';return}
  const q=xNorm($('xfQ').value.trim()),r=FOODS.filter(f=>(!xCat||f.cat===xCat)&&(!q||xNorm(f.name).indexOf(q)>-1)).slice(0,60);
  $('xfL').innerHTML=r.length?r.map(f=>`<div class="xr" data-xf="${f.id}"><div>${esc(f.name)}<small>${esc(f.cat)} • ${f.unit==='جرام'?'لكل ١٠٠ جم':'الوحدة: '+esc(f.unit)+' ('+f.uw+' جم)'}</small></div><b>${fN(Math.round(f.kcal))} سعر/١٠٠ جم</b></div>`).join(''):'<div class="empty" style="padding:16px">مفيش نتيجة.</div>'}
+function xMyRender(){const a=pList().slice(0,8);$('xfMy').innerHTML=a.length?'<div class="xlb">منتجاتي</div><div class="xfc">'+a.map((p,i)=>`<button type="button" data-xprod="${i}">${esc(p.name)}</button>`).join('')+'</div>':''}
 function xOpen(){
- const o=xOverlay();xCat='';xSel=null;$('xfQ').value='';
- $('xfC').innerHTML=['الكل'].concat(FOOD_CATS).map((c,i)=>`<button type="button" data-xc="${i?esc(c):''}" class="${i?'':'on'}">${esc(c)}</button>`).join('');
- $('xfT').textContent='اختار الأكلة';
- ['xfQ','xfC','xfL'].forEach(i=>$(i).classList.remove('hidden'));$('xfS').classList.add('hidden');
- xList();o.classList.add('open')}
-function xClose(){const o=$('xfPick');if(o)o.classList.remove('open');xSel=null}
+ const o=xOverlay();xCat='';xSel=null;xM={list:[],sel:null,q:'',code:'',note:''};
+ $('xfName').value='';$('xfG').value='';['xmK','xmP','xmC','xmF'].forEach(i=>{$(i).value=''});$('xmS').checked=true;$('xfQ').value='';
+ $('xfC').innerHTML=['الكل'].concat(typeof FOOD_CATS!=='undefined'?FOOD_CATS:[]).map((c,i)=>`<button type="button" data-xc="${i?esc(c):''}" class="${i?'':'on'}">${esc(c)}</button>`).join('');
+ xView('main');xMyRender();xUpd();xList();o.classList.add('open');
+ setTimeout(()=>{try{$('xfName').focus()}catch(e){}},80)}
+function xClose(){xScanStop();const o=$('xfPick');if(o)o.classList.remove('open');xSel=null}
+function xName(){const n=$('xfName').value.trim();xM.q=n;xM.note='';xM.list=n?xMatch(n):[];xM.sel=xM.list[0]||null;xUpd()}
+function xPick(r){xM.list=[r];xM.sel=r;xM.note='';$('xfName').value=xRefName(r);if(!xNum($('xfG').value)&&r.p&&r.p.sg)$('xfG').value=r.p.sg;xUpd();setTimeout(()=>{try{$('xfG').focus()}catch(e){}},50)}
+function xUpd(){
+ const n=$('xfName').value.trim(),g=xNum($('xfG').value),R=$('xfRes'),s=xM.sel;
+ $('xfMan').classList.toggle('hidden',!((n||xM.code)&&!s));
+ $('xfAlt').innerHTML=xM.list.length>1?'<div class="xlb">أو قصدك:</div>'+xM.list.map((r,i)=>`<button type="button" data-xalt="${i}" class="${r===s?'on':''}">${esc(xRefName(r))}</button>`).join(''):'';
+ if(!n&&!s){R.textContent=xM.note||'اكتب اسم الأكلة والكمية بالجرام وأنا أحسبها لك تلقائي.';return}
+ if(!s){R.textContent='مش لاقي "'+n+'" في القائمة — اكتب القيم من ملصق المنتج (لكل ١٠٠ جم) مرة واحدة:';return}
+ const K=xRefK(s),m=(g>0?g:100)/100,x={kcal:K.k*m,p:K.p*m,c:K.c*m,f:K.f*m};
+ R.textContent=xRefName(s)+' — '+(g>0?fN(g)+' جم':'لكل ١٠٠ جم')+' ← '+xLine(x)}
+function xAdd(){
+ const n=$('xfName').value.trim(),g=xNum($('xfG').value);
+ if(!n){toast('اكتب اسم الأكلة');return}
+ if(!(g>0)){toast('اكتب الكمية بالجرام');return}
+ const a=xItems(),s=xM.sel;
+ if(s&&s.t==='f'){const f=s.f;a.push({fid:f.id,qty:f.unit==='جرام'?g:g/(f.uw||1),g:g})}
+ else if(s){const p=s.p;a.push({cust:{name:p.name,k:p.k,p:p.p||0,c:p.c||0,f:p.f||0},g:g});if(p.fresh)pSave(p)}
+ else{const k=xNum($('xmK').value);if(!(k>0)){toast('اكتب السعرات لكل ١٠٠ جم');return}
+  const p={name:n,k:k,p:xNum($('xmP').value),c:xNum($('xmC').value),f:xNum($('xmF').value)};if(xM.code)p.code=xM.code;
+  a.push({cust:{name:p.name,k:p.k,p:p.p,c:p.c,f:p.f},g:g});if($('xmS').checked)pSave(p)}
+ xStore(a);xClose();renderFood();toast('اتضافت — واتحسبت في يومك')}
 function xSelect(id){
  const f=xFM()[id];if(!f)return;xSel=id;
  ['xfQ','xfC','xfL'].forEach(i=>$(i).classList.add('hidden'));
@@ -998,15 +1072,54 @@ function xSelect(id){
  S.innerHTML=`<label>الكمية (${esc(xUnit(f))})</label><input id="xfN" type="number" inputmode="decimal" min="0" step="${f.unit==='جرام'?10:0.5}" value="${d}"><div class="xk" id="xfK"></div><button type="button" class="xok" data-xok="1">إضافة ليومي</button>`;
  const upd=()=>{const q=parseFloat($('xfN').value)||0,x=xCalc(id,q);$('xfK').textContent=xLine(x)+(f.uw&&f.unit!=='جرام'?' (≈'+fN(Math.round(x.grams))+' جم)':'')};
  $('xfN').addEventListener('input',upd);upd();setTimeout(()=>{try{$('xfN').select()}catch(e){}},50)}
+async function xScanStart(){
+ xView('scan');const S=$('xfVs'),V=$('xfVid');$('xfBC').value='';V.classList.add('hidden');
+ if(!(window.BarcodeDetector&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){S.textContent='المتصفح ده مش بيقرأ الباركود بالكاميرا — اكتب الرقم اللي تحت الباركود وادوس "دوّر".';return}
+ try{
+  let det;try{det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']})}catch(e){det=new BarcodeDetector()}
+  xStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  V.classList.remove('hidden');V.srcObject=xStream;await V.play();
+  S.textContent='وجّه الكاميرا على الباركود…';
+  xTimer=setInterval(async()=>{if(V.readyState<2||!xTimer)return;try{const r=await det.detect(V);if(r&&r[0]&&r[0].rawValue){const c=r[0].rawValue;xScanStop();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}xLookup(c)}}catch(e){}},350)
+ }catch(e){xScanStop();V.classList.add('hidden');S.textContent='ماقدرتش أفتح الكاميرا (لازم تسمح بالإذن) — اكتب رقم الباركود يدوي وادوس "دوّر".'}}
+function xScanStop(){if(xTimer){clearInterval(xTimer);xTimer=null}if(xStream){xStream.getTracks().forEach(t=>t.stop());xStream=null}const V=$('xfVid');if(V){try{V.srcObject=null}catch(e){}}}
+async function xLookup(raw){
+ const code=String(raw||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+ if(code.length<6){toast('رقم الباركود مش صحيح');return}
+ xScanStop();xView('main');xM={list:[],sel:null,q:'',code:code,note:'بدوّر على المنتج…'};$('xfName').value='';xUpd();
+ const saved=pList().find(p=>p.code===code);
+ if(saved){xPick({t:'p',p:saved});toast('لقيته في منتجاتي');return}
+ let p=null,err=false;
+ try{
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);
+  const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_ar,brands,nutriments,serving_quantity',{signal:ctl.signal});clearTimeout(tm);
+  const j=await r.json();
+  if(j&&j.status===1&&j.product){const pr=j.product,nu=pr.nutriments||{};let k=nu['energy-kcal_100g'];if(k==null&&nu['energy_100g']!=null)k=nu['energy_100g']/4.184;
+   if(k!=null&&isFinite(k)){const nm=[pr.product_name_ar||pr.product_name,pr.brands&&String(pr.brands).split(',')[0]].filter(Boolean).join(' - ');
+    p={code:code,name:nm||('منتج '+code),k:Math.round(k),p:+(+nu.proteins_100g||0).toFixed(1),c:+(+nu.carbohydrates_100g||0).toFixed(1),f:+(+nu.fat_100g||0).toFixed(1),fresh:true};
+    const sg=+pr.serving_quantity;if(sg>0)p.sg=Math.round(sg)}}
+ }catch(e){err=true}
+ if(xMode!=='main'||xM.code!==code)return;
+ if(p){xPick({t:'p',p:p});toast('لقيت المنتج — اكتب الكمية');return}
+ xM.note=(err?'ماقدرتش أوصل لقاعدة المنتجات (النت؟). ':'المنتج ده مش في قاعدة البيانات. ')+'اكتب اسمه وقيمه من الملصق مرة واحدة وهيتحفظ لك برقم الباركود، ولما تسكانه تاني هيطلع علطول.';
+ xUpd();setTimeout(()=>{try{$('xfName').focus()}catch(e){}},50)}
 document.addEventListener('click',e=>{
- const b=e.target.closest&&e.target.closest('[data-xadd],[data-xdel],[data-xf],[data-xclose],[data-xok],[data-xc]');if(!b)return;
- if(b.dataset.xadd){if(!xHas()){toast('مكتبة الأكل لسه ما اتحمّلتش — جرّب تاني');return}xOpen();return}
- if(b.dataset.xclose){xClose();return}
- if(b.dataset.xc!=null){xCat=b.dataset.xc||'';[...$('xfC').children].forEach(x=>x.classList.toggle('on',x===b));xList();return}
- if(b.dataset.xf){xSelect(+b.dataset.xf);return}
- if(b.dataset.xok){const q=parseFloat($('xfN').value);if(!(q>0)){toast('اكتب كمية صحيحة');return}
+ const b=e.target.closest&&e.target.closest('[data-xadd],[data-xdel],[data-xf],[data-xclose],[data-xok],[data-xc],[data-xok2],[data-xscan],[data-xbrowse],[data-xback],[data-xcode],[data-xprod],[data-xalt]');if(!b)return;
+ const d=b.dataset;
+ if(d.xadd){xOpen();return}
+ if(d.xclose){xClose();return}
+ if(d.xok2!=null){xAdd();return}
+ if(d.xscan!=null){xScanStart();return}
+ if(d.xbrowse!=null){xView('browse');xList();return}
+ if(d.xback!=null){if(xMode==='browse'&&!$('xfS').classList.contains('hidden'))xView('browse');else xView('main');return}
+ if(d.xcode!=null){xLookup($('xfBC').value);return}
+ if(d.xprod!=null){const p=pList()[+d.xprod];if(p)xPick({t:'p',p:p});return}
+ if(d.xalt!=null){xM.sel=xM.list[+d.xalt]||xM.sel;xUpd();return}
+ if(d.xc!=null){xCat=d.xc||'';[...$('xfC').children].forEach(x=>x.classList.toggle('on',x===b));xList();return}
+ if(d.xf){xSelect(+d.xf);return}
+ if(d.xok){const q=parseFloat($('xfN').value);if(!(q>0)){toast('اكتب كمية صحيحة');return}
   const a=xItems();a.push({fid:xSel,qty:q});xStore(a);xClose();renderFood();toast('اتضافت — واتحسبت في يومك');return}
- if(b.dataset.xdel!=null){const a=xItems();a.splice(+b.dataset.xdel,1);xStore(a);renderFood()}});
+ if(d.xdel!=null){const a=xItems();a.splice(+d.xdel,1);xStore(a);renderFood()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xdt]');if(!b)return;try{localStorage.setItem(DK(),b.dataset.xdt==='rest'?'rest':'train')}catch(x){}renderFood()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')xClose()});
 function renderFood(){
