@@ -24,7 +24,7 @@ html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#
 #cshSplash .cs-logo{width:min(70vw,300px);height:auto;opacity:0;transform:scale(.88);animation:cs-pop .7s cubic-bezier(.2,.9,.3,1) .05s forwards}@keyframes cs-pop{to{opacity:1;transform:none}}html[data-theme=light] #cshSplash .cs-logo{filter:brightness(.78) saturate(1.25) drop-shadow(0 0 1px #5c3a18)}
 @media print{#cshSplash{display:none!important}}
 .mexp{margin:2px 0 8px;font-size:13.5px;line-height:1.7;color:var(--txt);opacity:.92}.rdy{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.rh{font-weight:800;color:var(--gold2);margin-bottom:8px}.rq{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}.rq>span{flex:1 0 100%;font-size:13px;color:var(--mut)}.rb{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;font-size:13px}.rb.on{background:var(--gold);border-color:var(--gold);color:#2a1706;font-weight:800}.rlow{margin:8px 0 0;color:var(--bad);font-size:13px;line-height:1.7}.rok{margin:8px 0 0;color:var(--ok);font-size:13px}
-.cmpside{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.cmpside img{width:100%;border-radius:12px;display:block}.cmpside figcaption{text-align:center;font-size:12px;color:var(--mut);margin-top:4px}</style>
+.cmpside{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.cmpside img{width:100%;border-radius:12px;display:block}.cmpside figcaption{text-align:center;font-size:12px;color:var(--mut);margin-top:4px}.sndp{margin:6px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}.sndp>label{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0}.sndp input[type=range]{flex:1;accent-color:var(--gold)}</style>
 <title>Coach Shshtawi | صفحة المتدرب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
@@ -456,7 +456,7 @@ function start(){
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
    $('sync').textContent=s.metadata.fromCache?'غير متصل — بتشتغل من آخر نسخة':'متصل ✓';$('sync').className='status'+(s.metadata.fromCache?' pend':'');
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
-   T=s.data();renderAll()});
+   T=s.data();try{coachPing()}catch(e){}renderAll()});
   onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(1000)),{includeMetadataChanges:true},s=>{
    LOGS=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
    const p=LOGS.some(l=>l.pending);if(p){$('sync').textContent='في سجلات مستنية المزامنة…';$('sync').className='status pend'}
@@ -545,7 +545,7 @@ function putSets(id,name,sets,rir,notes){
  const m=new Map((open?p.sets:[]).map(s=>[s.n,s]));sets.forEach(s=>m.set(s.n,s));
  const perSet=[...m.values()].sort((a,b)=>a.n-b.n),top=topOf(perSet);
  const data={sets:perSet.length,reps:top.reps,weight:top.weight,perSet,rir,notes};
- try{const k=String(id)+'|'+top.weight;window.__prSeen=window.__prSeen||{};const pw=Math.max(0,...LOGS.filter(l=>l.kind==='workout'&&String(l.exerciseId)===String(id)&&l.date!==today()).map(l=>Number(l.weight)||0));if(pw>0&&top.weight>pw&&!window.__prSeen[k]){window.__prSeen[k]=1;toast('🏆 رقم قياسي جديد في '+name+' — '+top.weight+' كجم! برافو عليك 🔥');fx('set')}}catch(e){}
+ try{const k=String(id)+'|'+top.weight;window.__prSeen=window.__prSeen||{};const pw=Math.max(0,...LOGS.filter(l=>l.kind==='workout'&&String(l.exerciseId)===String(id)&&l.date!==today()).map(l=>Number(l.weight)||0));if(pw>0&&top.weight>pw&&!window.__prSeen[k]){window.__prSeen[k]=1;toast('🏆 رقم قياسي جديد في '+name+' — '+top.weight+' كجم! برافو عليك 🔥');fx('pr')}}catch(e){}
  if(open){p.sets=perSet;window.__upd(p.id,{...data,editedAt:Date.now()});lastLogId=p.id}
  else{const part={id:'',createdAt:Date.now(),sets:perSet};x.parts.push(part);
   // __save بيرجّع المرجع على طول والمزامنة بتكمل في الخلفية
@@ -1477,6 +1477,7 @@ function commitStats(){
 }
 function flameSvg(st){
  const lv=st<=0?0:st<2?1:st<4?2:st<8?3:4,w=lv?Math.min(92,34+st*8):34;
+ try{const fk='csh_flame_lv',pv=localStorage.getItem(fk);if(pv===null)localStorage.setItem(fk,String(lv));else if(lv>Number(pv)){localStorage.setItem(fk,String(lv));setTimeout(()=>fx('flame'),400)}else if(lv<Number(pv))localStorage.setItem(fk,String(lv))}catch(e){}
  const o=lv?'url(#ff-o)':'var(--line)',i=lv?'url(#ff-i)':'var(--panel2)';
  return `<svg class="flame lv${lv}" viewBox="0 0 64 80" style="width:${w.toFixed(0)}px" role="img" aria-label="سلسلة ${st} أسبوع"><defs><linearGradient id="ff-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#ff6a1a"/><stop offset="1" stop-color="#d3260a"/></linearGradient><linearGradient id="ff-i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffb100"/></linearGradient></defs>`
   +`<path d="M32 2C34 18 52 28 52 50C52 66 43 78 32 78C21 78 12 66 12 50C12 40 17 34 21 28C22 36 26 38 28 38C26 26 28 12 32 2Z" style="fill:${o}"/>`
@@ -1572,22 +1573,39 @@ function restSecs(t){t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext,c=new A(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}}
 // ===== صوت + اهتزاز =====
 const fxOn=()=>{try{return localStorage.getItem('csh_fx')!=='0'}catch(e){return true}};
-function fxLbl(){return '<label class="autor"><input type="checkbox" id="fxCb"'+(fxOn()?' checked':'')+'> 🔊 صوت واهتزاز</label>'}
+const SN=[['welcome','👋 ترحيب عند الفتح'],['rest','⏱ تكتكة وانتهاء الراحة'],['pr','🏆 الرقم القياسي وإنهاء اليوم'],['coach','💬 تعليق الكابتن'],['badge','🏅 الأوسمة والشعلة'],['set','✅ حفظ الجولة']];
+function sndGet(){try{const g=JSON.parse(localStorage.getItem('csh_snd_v1')||'{}')||{};return {v:typeof g.v==='number'?g.v:.8,off:g.off||{}}}catch(e){return {v:.8,off:{}}}}
+function sndSave(g){try{localStorage.setItem('csh_snd_v1',JSON.stringify(g))}catch(e){}}
+function sndVol(){return Math.max(0,Math.min(1,sndGet().v))}
+function sndOk(k){const m={set:'set',pr:'pr',day:'pr',badge:'badge',flame:'badge',welcome:'welcome',tick:'rest',go:'rest',coach:'coach'};return !sndGet().off[m[k]||k]}
+function fxLbl(){const g=sndGet();return '<label class="autor"><input type="checkbox" id="fxCb"'+(fxOn()?' checked':'')+'> 🔊 صوت واهتزاز</label><div class="sndp"><label>مستوى الصوت <input type="range" id="sndV" min="0" max="100" value="'+Math.round(sndVol()*100)+'"></label>'+SN.map(x=>'<label class="autor"><input type="checkbox" data-snd="'+x[0]+'"'+(g.off[x[0]]?'':' checked')+'> '+x[1]+'</label>').join('')+'</div>'}
+document.addEventListener('input',e=>{const r=e.target;if(r&&r.id==='sndV'){const g=sndGet();g.v=Number(r.value)/100;sndSave(g)}});
+document.addEventListener('change',e=>{const r=e.target;if(!r)return;if(r.id==='sndV'){fx('set');return}const k=r.dataset&&r.dataset.snd;if(k){const g=sndGet();if(r.checked)delete g.off[k];else g.off[k]=1;sndSave(g);if(r.checked)fx(k==='rest'?'go':k)}});
+window.addEventListener('pointerdown',()=>{try{if(sessionStorage.getItem('csh_wel'))return;sessionStorage.setItem('csh_wel','1')}catch(e){}if(fxOn()&&sndOk('welcome')){fx('welcome');if(T&&T.name)toast('أهلًا '+String(T.name).split(' ')[0]+' 👋 يلا نبدأ')}},{once:true,capture:true});
+function coachPing(){const f=(T&&T.feedback)||{};let ma=Number(f.general&&f.general.at)||0;Object.values(f.ex||{}).forEach(x=>{if(x&&x.at)ma=Math.max(ma,Number(x.at)||0)});
+ const k='csh_fbheard_'+tid;let pv=0;try{pv=Number(localStorage.getItem(k))||0}catch(e){}
+ if(ma>pv){try{localStorage.setItem(k,String(ma))}catch(e){}if(pv){fx('coach');toast('💬 الكابتن سابلك تعليق جديد')}}}
 let _ac=null;
 function acx(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!_ac)_ac=new A();if(_ac.state==='suspended')_ac.resume();return _ac}catch(e){return null}}
-function tone(f,t0,d,v,ty){const c=acx();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=ty||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.1,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function tone(f,t0,d,v,ty){const c=acx();if(!c)return;try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=ty||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,(v||.1)*sndVol()*1.25),t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function fx(k){
- if(!k||!fxOn())return;
+ if(!k||!fxOn()||!sndOk(k))return;
  const vb=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
  if(k==='set'){vb(25);tone(660,0,.12,.09);tone(990,.07,.16,.08)}
  else if(k==='pr'){vb([60,40,60,40,140]);[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.22,.1,'triangle'))}
  else if(k==='day'){vb([80,50,80,50,220]);[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.3,.1,'triangle'))}
  else if(k==='badge'){vb([40,30,40]);tone(880,0,.15,.09);tone(1175,.1,.25,.09)}
+ else if(k==='welcome'){vb(30);[523,659,784].forEach((f,i)=>tone(f,i*.13,.55,.07))}
+ else if(k==='tick'){tone(1000,0,.06,.08,'square')}
+ else if(k==='go'){tone(784,0,.14,.1,'triangle');tone(1047,.12,.14,.1,'triangle');tone(1568,.24,.32,.1,'triangle')}
+ else if(k==='coach'){vb([30,40,30]);tone(988,0,.12,.09);tone(1319,.1,.28,.09)}
+ else if(k==='flame'){vb([40,30,90]);[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.22,.08,'triangle'))}
 }
 function rtBox(){let b=$('rt');if(!b){b=document.createElement('div');b.id='rt';b.innerHTML='<div class="cx-dial"><div class="t" id="rtT">00:00</div></div><button type="button" id="rt30">+30ث</button><button type="button" id="rtX" aria-label="إغلاق">✕</button><div class="rtn" id="rtN"></div>';document.body.appendChild(b);$('rt30').onclick=()=>{rtEnd+=30000;rtTotal+=30000;const x=$('rt');if(x&&x.classList.contains('done')){x.classList.remove('done');clearInterval(rtInt);rtEnd=Date.now()+30000;rtTotal=30000;rtInt=setInterval(rtTick,250)}rtTick()};$('rtX').onclick=rtStop}return b}
 function rtStop(){clearInterval(rtInt);rtInt=null;const b=$('rt');if(b)b.remove()}
 function rtTick(){const left=Math.max(0,Math.round((rtEnd-Date.now())/1000)),b=rtBox();b.style.setProperty('--p',rtTotal?Math.min(100,Math.max(0,(rtEnd-Date.now())/rtTotal*100)):0);$('rtT').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');{const hn=$('rtN');if(hn&&hn.textContent!==(window.__rtNext||''))hn.textContent=window.__rtNext||''}
- if(left<=0&&!b.classList.contains('done')){b.classList.add('done');clearInterval(rtInt);rtInt=null;beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('خلصت الراحة — يلا للجولة الجاية 💪');setTimeout(()=>{if($('rt')&&$('rt').classList.contains('done'))rtStop()},8000)}}
+ if(left>3)window.__rtL=null;else if(left>0&&window.__rtL!==left){window.__rtL=left;fx('tick')}
+ if(left<=0&&!b.classList.contains('done')){b.classList.add('done');clearInterval(rtInt);rtInt=null;if(!fxOn())beep();else fx('go');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('خلصت الراحة — يلا للجولة الجاية 💪');setTimeout(()=>{if($('rt')&&$('rt').classList.contains('done'))rtStop()},8000)}}
 document.addEventListener('click',e=>{const b=e.target.closest('.rest');if(!b)return;{const a=b.closest('article.ex');window.__rtNext=a?nextSetHint(a.dataset.id):''}rtStop();rtBox();rtTotal=restSecs(b.dataset.rest)*1000;rtEnd=Date.now()+rtTotal;rtTick();rtInt=setInterval(rtTick,250)});
 
 // ===== صورة البرنامج للمشاركة =====
