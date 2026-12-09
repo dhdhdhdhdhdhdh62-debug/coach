@@ -1192,7 +1192,7 @@ function habInner(){
 const habCard=()=>`<section class="ex hab" id="habc">${habInner()}</section>`;
 function habNutriInner(){
  const N=nutView();
- if(!N||!Array.isArray(N.meals)||!N.meals.length)return '<h3>تغذيتي النهارده</h3><div class="hmut">لسه مفيش نظام غذائي — تقدر تختار نظام جاهز من تبويب «نظامي».</div><button type="button" class="btn" data-gofood="1">افتح نظامي</button>';
+ if(!N||!Array.isArray(N.meals)||!N.meals.length)return '<h3>تغذيتي النهارده</h3><div class="hmut">لسه مفيش نظام غذائي — أول ما الكابتن يبعته هيظهر في تبويب «نظامي».</div><button type="button" class="btn" data-gofood="1">افتح نظامي</button>';
  const tk=foodTicks(),n=N.meals.length;let done=0,ek=0;N.meals.forEach((m,i)=>{if(tk[i]){done++;ek+=Number(m.total&&m.total.k)||0}});ek+=Math.round(xTotals().kcal);
  const tg=N.target;
  return `<h3>تغذيتي النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,tk)}<button type="button" class="btn" data-gofood="1">افتح نظامي</button>`}
@@ -1213,9 +1213,10 @@ document.addEventListener('click',e=>{
 const DK=()=>'csh_dtype_'+tid+'_'+today();
 function dayType(){try{return localStorage.getItem(DK())==='rest'?'rest':'train'}catch(e){return 'train'}}
 const SPK=()=>'csh_selfplan_'+tid;
-function selfPlan(){let id='';try{id=localStorage.getItem(SPK())||''}catch(e){}if(!id||typeof CSH_PLANS==='undefined')return null;const p=CSH_PLANS.find(x=>x.id===id);return p?{meals:p.meals,target:p.target,planName:p.name,self:true}:null}
+function selfPlan(){return null;/* اختيار المتدرب لنظام جاهز اتلغى — النظام بيجي من الكابتن بس */let id='';try{id=localStorage.getItem(SPK())||''}catch(e){}if(!id||typeof CSH_PLANS==='undefined')return null;const p=CSH_PLANS.find(x=>x.id===id);return p?{meals:p.meals,target:p.target,planName:p.name,self:true}:null}
 function selfBar(N){return N&&N.self?`<section class="ex"><div class="mh"><div><h3>${esc(N.planName)}</h3><small>نظام جاهز اخترته بنفسك — لما الكابتن يبعت لك نظامك هيحل محله</small></div><button type="button" class="tick" data-planchange="1">غيّر</button></div></section>`:''}
 function planPicker(){
+ return '<div class="empty">الكابتن لسه ماحطش لك نظام غذائي.<br>أول ما يبعته هيظهر هنا.</div>';
  if(typeof CSH_PLANS==='undefined')return '';
  return `<section class="ex"><h3>ابدأ بنظام جاهز</h3><div class="hmut">الكابتن لسه ماحطش لك نظام مخصوص. اختار نظام جاهز مناسب لهدفك لحد ما يبعت لك نظامك، ولو بعت نظام هيحل محله تلقائي.</div></section>`+CSH_PLANS.map(p=>`<section class="ex"><div class="mh"><div><h3>${esc(p.name)}</h3><small>${esc(p.goal)} • ${p.meals.length} وجبات<br>بروتين ${fN(p.target.protein)} • كارب ${fN(p.target.carbs)} • دهون ${fN(p.target.fat)} (جم)</small><div class="hmut" style="margin-top:4px">${esc(p.desc)}</div></div><button type="button" class="tick" data-plan="${esc(p.id)}">ابدأ</button></div></section>`).join('')}
 document.addEventListener('click',e=>{
