@@ -2093,5 +2093,20 @@ document.addEventListener('click',function(e){
  var toLight=document.documentElement.dataset.theme!=='light';
  play(toLight?'birds':'crickets')},true);
 })();
+/* بطاقة تفعيل إشعارات المتدرب */
+(function(){
+  function init(){
+    if(document.getElementById('cshPushCard'))return;
+    var host=document.querySelector('.wrap,main')||document.body;
+    var style=document.createElement('style');style.textContent='#cshPushCard{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:15px 17px;border:1px solid #536b91;border-radius:18px;background:linear-gradient(135deg,#17263b,#101a2a);box-shadow:0 10px 26px #0003}#cshPushCard .csh-push-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#d7ad6222;color:#f0cc87;font-size:22px;flex:0 0 auto}#cshPushCard h3{margin:0 0 3px;font-size:15px}#cshPushCard p{margin:0;color:#aebbd0;font-size:12px;line-height:1.6}.csh-push-copy{flex:1;min-width:0}.csh-push-btn{white-space:nowrap;min-height:40px;padding:8px 13px}.csh-push-state{display:block;margin-top:4px;font-size:11px;color:#91a6c4}@media(max-width:560px){#cshPushCard{align-items:flex-start;flex-wrap:wrap}.csh-push-btn{width:100%}}html[data-theme=light] #cshPushCard{background:linear-gradient(135deg,#f1dfc7,#ead5b7);border-color:#c9a878}html[data-theme=light] #cshPushCard p{color:#684b2e}';document.head.appendChild(style);
+    var card=document.createElement('section');card.id='cshPushCard';card.setAttribute('aria-live','polite');card.innerHTML='<div class="csh-push-icon" aria-hidden="true">🔔</div><div class="csh-push-copy"><h3>تنبيهات التمرين</h3><p>فعّل الإشعارات عشان يوصلك تحديث البرنامج ورسائل الكابتن والتنبيهات المهمة.</p><span class="csh-push-state" id="cshPushState">جارٍ فحص حالة الإشعارات…</span></div><button type="button" class="btn primary csh-push-btn" id="cshPushBtn">تفعيل الإشعارات</button>';
+    host.insertBefore(card,host.firstChild);
+    var b=card.querySelector('#cshPushBtn'),s=card.querySelector('#cshPushState');
+    function refresh(){var supported=window.CSHPush&&CSHPush.isSupported();if(!supported){s.textContent='المتصفح لا يدعم إشعارات الهاتف';b.disabled=true;return}var p=Notification.permission;if(p==='granted'){s.textContent='الإشعارات مفعّلة على هذا الجهاز';b.textContent='الإشعارات مفعّلة';b.disabled=true}else if(p==='denied'){s.textContent='الإشعارات مرفوضة. فعّلها من إعدادات المتصفح.';b.textContent='راجع إعدادات المتصفح';b.disabled=true}else{s.textContent='اضغط الزر للسماح بتنبيهات التمرين';}}
+    b.addEventListener('click',async function(){b.disabled=true;b.textContent='جاري التفعيل…';s.textContent='بنطلب إذن الإشعارات من المتصفح…';try{await window.CSHPush.enable();s.textContent='تم تفعيل الإشعارات على هذا الجهاز';b.textContent='الإشعارات مفعّلة';}catch(e){s.textContent=e&&e.message?e.message:'تعذر تفعيل الإشعارات';b.disabled=false;b.textContent='حاول مرة أخرى';refresh();}});
+    window.addEventListener('csh:push-ready',refresh);window.addEventListener('csh:push-error',refresh);refresh();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 </script>
 </body></html>
