@@ -53,6 +53,7 @@ main{padding:12px;max-width:640px;margin:auto}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.meta span{background:var(--panel2);border-radius:99px;padding:3px 10px;font-size:13px}
 .tip{color:#c9d3e3;font-size:13px;margin:6px 0}.note{color:var(--gold2);font-size:13px}
 .last{color:var(--ok);font-size:13px;margin-top:6px}
+.sug{margin-top:6px;padding:8px 10px;border:1px solid var(--gold);border-radius:12px;background:#16233b;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.sug b{color:var(--gold2);font-size:15px}.sug .why{color:var(--mut);flex:1 1 100%}.sug:empty{display:none}
 details{margin-top:8px}summary{cursor:pointer;color:var(--gold2);padding:8px 0}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 label{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
@@ -678,7 +679,7 @@ function exCard(it,tag,gi0){
  const mtb=tag?(it.methodNote?`<div class="mtb" dir="ltr">${esc(it.methodNote)}</div>`:''):((it.methodName||it.group)?`<div class="mtb" dir="ltr">⚡ ${esc(it.methodName||'Superset')}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>`:'');
  return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(exName(it.id,it.en||it.ar))}</h3>${mtb}
  <div class="meta">${m}</div><button type="button" class="mini vidbtn" data-vq="${esc((exName(it.id,it.en||it.ar)||'')+' exercise proper form')}">🎥 شوف فيديو</button><button type="button" class="mini painbtn" data-pain="${id}" data-pn="${esc(exName(it.id,it.en||it.ar)||'')}">⚠️ حسيت بألم</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${GIFS.has(Number(it.id))?`<figure class="exgif"><img loading="lazy" decoding="async" width="300" height="200" src="${GIFD[it.id]}" alt="شكل حركة التمرين"><figcaption>رسم توضيحي للحركة — الجهاز أو القبضة ممكن تختلف شوية</figcaption></figure>`:''}${body}</details>`:''}
- ${exFb(it)}<div class="last" data-ex="${id}"></div>
+ ${exFb(it)}<div class="last" data-ex="${id}"></div><div class="sug" data-ex="${id}"></div>
  ${setsForm(it)}</article>`;
 }
 
@@ -761,6 +762,43 @@ function saveWorkout(f,only){
  markDone();
  if(isPR&&window.cshRecord)setTimeout(()=>window.cshRecord({exercise:exName(exId,exName_),weight:top.weight,reps:top.reps,name:(T&&T.name)||'',date:today()}),900);
 }
+/* ===== هدف النهارده: اقتراح وزن وتكرارات الجلسة الجاية من آخر جلسة (double progression) ===== */
+const PROG_SKIP=new Set(['pyramid','reverse_pyramid','cluster','fst7','amrap','drop','mech_drop','rest_pause','myo','forced','partials','slow_neg','pause','twentyone']);
+function repRange(rp){const m=String(rp||'').match(/^\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*$/);if(!m)return null;const a=Number(m[1]),b=Number(m[2]||m[1]);return a>0&&b>0?{lo:Math.min(a,b),hi:Math.max(a,b)}:null}
+function nextTarget(id){
+ const l=lastLogOf(id);if(!l)return null;
+ const its=(T&&T.program&&T.program.items)||[],it=its.find(x=>String(x.id)===String(id)&&(Number(x.day)||0)===day)||its.find(x=>String(x.id)===String(id));
+ if(!it||PROG_SKIP.has(it.method||''))return null;
+ const R=repRange(it.reps);if(!R)return null;
+ const ps=(Array.isArray(l.perSet)&&l.perSet.length?l.perSet:Array.from({length:Math.max(1,Number(l.sets)||1)},()=>({weight:l.weight,reps:l.reps})))
+  .map(s=>({w:Number(s.weight),r:Number(s.reps)})).filter(s=>Number.isFinite(s.w)&&s.w>=0&&Number.isFinite(s.r)&&s.r>0);
+ if(!ps.length)return null;
+ const topW=Math.max(...ps.map(s=>s.w)),ws=ps.filter(s=>s.w===topW),minR=Math.min(...ws.map(s=>s.r)),planned=plannedOf(id);
+ const rv=l.rir==='5+'?5:(l.rir===''||l.rir==null?null:Number(l.rir)),rirN=Number.isFinite(rv)?rv:null;
+ const rnd=v=>Math.round(v*2)/2;
+ let w=topW,r=R.lo,why='',kind='hold';
+ if(ws.length<planned){r=Math.max(R.lo,Math.min(R.hi,minR));why='المرة اللي فاتت ما كملتش كل الجولات — كمّلها كلها بنفس الوزن.'}
+ else if(minR>=R.hi){
+  if(topW===0){r=R.hi;why='وصلت لأعلى التكرارات بوزن الجسم — جرّب نسخة أصعب أو زوّد حمل.';kind='up'}
+  else{const inc=(rirN!==null&&rirN>=4)?5:2.5;w=rnd(topW+inc);r=R.lo;kind='up';why='قفلت '+R.hi+' تكرار في كل الجولات'+(rirN!==null&&rirN>=4?' وكان سهل':'')+' — زوّد الوزن '+inc+' كجم وابدأ من '+R.lo+'.'}}
+ else if(minR<R.lo){r=R.lo;why='ثبّت الوزن واثبت على '+R.lo+' تكرار على الأقل في كل جولة قبل ما تزوّد.'}
+ else{const step=(rirN!==null&&rirN>=3)?2:1;r=Math.min(R.hi,minR+step);why='ثبّت الوزن وزوّد التكرارات — الهدف توصل '+R.hi+' في كل الجولات.'}
+ return {w,r,sets:planned,why,kind,lo:R.lo,hi:R.hi}}
+function renderTargets(){
+ document.querySelectorAll('.sug[data-ex]').forEach(el=>{
+  const id=el.dataset.ex;if(exDone(id)){el.innerHTML='';return}
+  const t=nextTarget(id);if(!t){el.innerHTML='';return}
+  const wtxt=t.w>0?t.w+' كجم × ':'',ic=t.kind==='up'?'🎯⬆️':'🎯';
+  el.innerHTML=`<span>${ic} هدف النهارده: <b dir="ltr">${wtxt}${t.r}</b></span><button type="button" class="mini" data-sugapply="${esc(id)}">طبّق على الجولات</button><span class="why">${esc(t.why)}</span>`})}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-sugapply]');if(!b)return;
+ const id=b.dataset.sugapply,t=nextTarget(id),f=document.querySelector('form[data-ex="'+id+'"]');if(!t||!f)return;
+ const box=f.querySelector('.sets');if(!box)return;
+ const rows=()=>[...box.querySelectorAll('.srow')];
+ while(rows().length<Math.min(t.sets,20))box.insertAdjacentHTML('beforeend',setRow(rows().length,'','',true));
+ rows().forEach(r=>{r.querySelector('[name=w]').value=t.w>0?String(t.w):(r.querySelector('[name=w]').value||'0');r.querySelector('[name=r]').value=String(t.r)});
+ const d=f.closest('details');if(d)d.open=true;
+ grab(f);markRows(f);toast('اتملت بهدف النهارده ✓ — عدّل لو محتاج')});
 function sugOf(id,sets){
  const its=(T&&T.program&&T.program.items)||[],it=its.find(x=>String(x.id)===String(id)&&(Number(x.day)||0)===day)||its.find(x=>String(x.id)===String(id));
  const rp=String(it&&it.reps||'');if(!/^\s*\d+(\s*[-–]\s*\d+)?\s*$/.test(rp)||!sets||!sets.length)return 0;
@@ -774,7 +812,7 @@ function updateLast(){
  document.querySelectorAll('form[data-ex]').forEach(f=>{const l=lastLogOf(f.dataset.ex),ps=l&&Array.isArray(l.perSet)?l.perSet:[];
   f.querySelectorAll('.srow').forEach((r,i)=>{const s=ps[i]||(l&&!ps.length?{weight:l.weight,reps:l.reps}:null);
    r.querySelector('[name=w]').placeholder=s?String(s.weight):'كجم';r.querySelector('[name=r]').placeholder=s?String(s.reps):'تكرار'})});
- markDone();
+ renderTargets();markDone();
 }
 function markDone(){
  {const gb=$('goalBox');if(gb)gb.innerHTML=goalHtml()}
