@@ -6221,4 +6221,21 @@ function mk(){var a=document.getElementById('csnBtn');if(!a)return false;if(docu
 var n=0;(function t(){if(mk()||++n>20)return;setTimeout(t,300)})();
 })();
 </script>
-</body></html>
+<script id="csh-quick-search">
+(function(){
+  function focusSearch(){
+    var home=document.getElementById('homeSearch'),library=document.getElementById('search');
+    var target=library&&library.offsetParent!==null?library:home;
+    if(!target){return}
+    if(target===home&&typeof window.go==='function')window.go('home');
+    setTimeout(function(){target.focus();if(target.select)target.select()},0);
+  }
+  document.addEventListener('keydown',function(e){
+    var tag=(e.target&&e.target.tagName||'').toLowerCase();
+    var editing=tag==='input'||tag==='textarea'||tag==='select'||(e.target&&e.target.isContentEditable);
+    if((e.key==='k'&&(e.ctrlKey||e.metaKey))||(!editing&&e.key==='/')){
+      e.preventDefault();focusSearch();
+    }
+  });
+})();
+</script></body></html>
