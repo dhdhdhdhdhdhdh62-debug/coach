@@ -24,7 +24,7 @@ html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#
 #cshSplash .cs-logo{width:min(70vw,300px);height:auto;opacity:0;transform:scale(.88);animation:cs-pop .7s cubic-bezier(.2,.9,.3,1) .05s forwards}@keyframes cs-pop{to{opacity:1;transform:none}}html[data-theme=light] #cshSplash .cs-logo{filter:brightness(.78) saturate(1.25) drop-shadow(0 0 1px #5c3a18)}
 @media print{#cshSplash{display:none!important}}
 .mexp{margin:2px 0 8px;font-size:13.5px;line-height:1.7;color:var(--txt);opacity:.92}.rdy{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:#0a1220}.rh{font-weight:800;color:var(--gold2);margin-bottom:8px}.rq{display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap}.rq>span{flex:1 0 100%;font-size:13px;color:var(--mut)}.rb{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font:inherit;font-size:13px}.rb.on{background:#d7ad6226;border-color:var(--gold2);color:var(--gold2);font-weight:800}.rlow{margin:8px 0 0;color:#ffb4a8;font-size:13px;line-height:1.7}.rok{margin:8px 0 0;color:#9be3b0;font-size:13px}
-</style>
+.cmpside{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.cmpside img{width:100%;border-radius:12px;display:block}.cmpside figcaption{text-align:center;font-size:12px;color:var(--mut);margin-top:4px}</style>
 <title>Coach Shshtawi | صفحة المتدرب</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
@@ -642,7 +642,7 @@ function rdyCard(){
  const row=(k,n)=>`<div class="rq"><span>${n}</span>${[0,1,2].map(v=>`<button type="button" class="rb${r[k]===v?' on':''}" data-rdy="${k}" data-v="${v}">${k==='p'?P[v]:L[v]}</button>`).join('')}</div>`;
  const done=r.s!=null&&r.t!=null&&r.p!=null;
  return `<section class="rdy"><div class="rh">🩺 جاهزيتك النهارده</div>${Q.map(q=>row(q[0],q[1])).join('')}${done?(rdyLow()?'<p class="rlow">⚠️ جاهزيتك ضعيفة — خفّف الأوزان حوالي ١٠٪ والتزم بالتكنيك. زرار «زي المرة اللي فاتت» هينزّل الوزن ١٠٪ تلقائيًا. لو في وجع حاد وقّف وبلّغ الكابتن.</p>':'<p class="rok">✅ جاهزيتك كويسة — كمّل بالخطة زي ما هي.</p>'):''}</section>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rdy]');if(!b)return;const r=rdyGet()||{};r[b.dataset.rdy]=Number(b.dataset.v);try{localStorage.setItem(RDYK(),JSON.stringify(r))}catch(_){}renderProg()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rdy]');if(!b)return;const r=rdyGet()||{};r[b.dataset.rdy]=Number(b.dataset.v);if(r.s!=null&&r.t!=null&&r.p!=null){const sg=''+r.s+r.t+r.p;if(r.sent!==sg&&window.__save){r.sent=sg;window.__save({kind:'ready',date:today(),s:r.s,t:r.t,p:r.p,low:(r.s+r.t+r.p)<=3})}}try{localStorage.setItem(RDYK(),JSON.stringify(r))}catch(_){}renderProg()});
 function mxBlock(it){const M=METH[it.method];return M&&M.ar?'<p class="mexp">'+esc(M.ar)+'</p>'+howBlock(it):''}
 /* ===== طرق التدريب: شرح + تجميع السوبر سيت ===== */
 const METH={"pyramid":{"en":"Pyramid","ar":"كل جولة بوزن أعلى وتكرارات أقل من اللي قبلها (تسخين تدريجي مدمج في الجولات).","how":["ابدأ بوزن متوسط وتكرارات أعلى (12 مثلًا).","زوّد الوزن وقلّل التكرارات في كل جولة (10 ← 8 ← 6).","ارتاح راحة كافية في الجولات الثقيلة."],"warn":"ما توصلش للفشل في الجولات الأولى عشان ما تتعبش قبل الجولات الأثقل."},"reverse_pyramid":{"en":"Reverse Pyramid (RPT)","ar":"الجولة الأثقل أولًا وانت مرتاح، وبعدها تنزّل الوزن شوية وتزوّد التكرارات.","how":["اعمل تسخين كافي، وبعدين الجولة الأثقل (مثلًا 6 تكرارات بجودة).","نزّل الوزن حوالي 10% وزوّد 1–2 تكرار في الجولة التالية.","كرر لجولتين أو تلاتة بعد الجولة الأولى مع راحة 2–3 د."],"warn":"الجولة الأولى لازم تتأدّى بتكنيك ممتاز؛ التسخين مهم جدًا."},"cluster":{"en":"Cluster Sets","ar":"تقسيم الجولة لمجموعات صغيرة (2–3 تكرارات) بينها راحة قصيرة 15–30 ثانية عشان تحافظ على وزن ثقيل.","how":["اختار وزن ثقيل (حوالي 85–90% من أقصى وزن).","اعمل 2–3 تكرارات وارتاح 15–30 ثانية والبار في مكانه.","كرر لحد ما تكمل 6–10 تكرارات كلها، وبعدها ارتاح راحة كاملة."],"warn":"يحتاج خبرة في التكنيك؛ استخدم راك أمان أو سبوتر."},"fst7":{"en":"FST-7","ar":"في آخر تمرين للعضلة: 7 جولات تكرارات متوسطة وراحة قصيرة جدًا لزيادة الضخ والتمدد العضلي.","how":["اختار تمرين عزل أو جهاز في آخر الجلسة للعضلة.","اعمل 7 جولات × 8–12 تكرار.","الراحة بين الجولات 30–45 ثانية فقط."],"warn":"تعب شديد وألم عضلي بعدها؛ استخدمها لعضلة أو عضلتين في الأسبوع بس."},"amrap":{"en":"AMRAP Set","ar":"آخر جولة بأكبر عدد تكرارات نظيفة بوزن ثابت — مقياس بسيط لتقدمك.","how":["اعمل الجولات العادية بشكل طبيعي.","في آخر جولة كمّل لحد ما تقف قبل الفشل بتكرار أو اتنين (تكنيك نضيف).","سجّل عدد التكرارات وحاول تكسره الجلسة الجاية."],"warn":"ما تكملش لو التكنيك بدأ يبوظ."},"drop":{"en":"Drop Set","ar":"تكمل بعد الفشل بتخفيف الوزن على طول من غير راحة تقريبًا.","how":["اعمل الجولة لحد ما تقارب الفشل.","نزّل الوزن 20–30% فورًا (راحة أقل من 10 ثواني).","كمّل لقرب الفشل تاني، وكرر 1–3 مرات (Drops)."],"warn":"ما تستخدمهاش في تمارين تحمّل الظهر الثقيلة (سكوات/ديدلفت). جولة Drop أو اتنين للعضلة في الجلسة كفاية."},"mech_drop":{"en":"Mechanical Drop Set","ar":"بدل ما تخفف الوزن، بتغيّر الوضع لنسخة أسهل من نفس التمرين وبنفس الوزن.","how":["ابدأ بالنسخة الأصعب لحد قرب الفشل.","غيّر فورًا للنسخة الأسهل بنفس الوزن (مثلًا من مائل لمستوي).","كمّل لقرب الفشل، وممكن تضيف نسخة تالتة."],"warn":"محتاج تجهيز المكان قبل ما تبدأ عشان ما تضيعش وقت في التغيير."},"rest_pause":{"en":"Rest-Pause","ar":"جولة لقرب الفشل ثم راحة قصيرة جدًا وتكمل بنفس الوزن لتكرارات إضافية.","how":["اعمل الجولة لقرب الفشل بتكنيك سليم.","ارتاح 10–20 ثانية والوزن ثابت.","اعمل تكرارات إضافية لقرب الفشل، وكرر مرتين أو تلاتة."],"warn":"شديدة على الجهاز العصبي؛ مرة واحدة في الجلسة وللمستوى المتقدم."},"myo":{"en":"Myo-Reps","ar":"جولة تنشيط كبيرة، وبعدها جولات صغيرة بتكرارات قليلة وراحة 5 أنفاس — حجم عالي في وقت قصير.","how":["جولة التنشيط: 12–20 تكرار لقرب الفشل.","ارتاح حوالي 5 أنفاس عميقة (10–15 ثانية).","اعمل 3–5 تكرارات بنفس الوزن، وكرر لحد 3–5 مرات أو لما تقل التكرارات عن 3."],"warn":"اختار تمرين بتكنيك ثابت؛ مش مناسبة للتمارين المركبة الثقيلة."},"forced":{"en":"Forced Reps","ar":"شريك يساعدك بخفة في آخر 1–3 تكرارات بعد ما توصل للفشل.","how":["اوصل للفشل في التكرارات العادية.","الشريك يساعد بأقل قوة ممكنة عشان تكمل 1–3 تكرارات.","النزول (السالب) تتحكم فيه بنفسك."],"warn":"للمتقدمين فقط ومع شريك واعي؛ ما تعملهاش في كل جلسة."},"partials":{"en":"Lengthened Partials","ar":"بعد الفشل في المدى الكامل بتكمل تكرارات جزئية في الجزء المُطال (قرب الإطالة) من الحركة.","how":["اعمل الجولة بالمدى الكامل لحد الفشل.","كمّل 5–8 تكرارات جزئية في النصف المُطال من الحركة.","اتحكم في الحركة وما تعتمدش على الارتداد."],"warn":"اختار حمل تقدر تتحكم فيه عند الإطالة؛ ما تستخدمهاش مع ألم مفصلي."},"superset":{"en":"Superset (Antagonist)","ar":"تمرينين لعضلتين متقابلتين ورا بعض بدون راحة، وبعدها راحة بعد الزوج كله.","how":["اختار عضلتين متقابلتين (صدر/ظهر، باي/تراي، فخذ أمامي/خلفي).","اعمل التمرين الأول وبعده التاني على طول.","ارتاح 60–90 ثانية بعد الزوج وكرر."],"warn":"رتّب الأجهزة قريبة من بعض؛ في الزحمة ممكن تضيع ميزة الوقت."},"compound_set":{"en":"Compound Set","ar":"تمرينين لنفس العضلة ورا بعض بدون راحة.","how":["اختار تمرينين لنفس العضلة بزاويتين مختلفتين.","اعمل التاني فورًا بعد الأول.","ارتاح 90–120 ثانية بعد الزوج."],"warn":"إجهاد موضعي كبير؛ قلل الوزن مقارنة بالجولات العادية."},"preexhaust":{"en":"Pre-Exhaust","ar":"تمرين عزل الأول لإجهاد العضلة، وبعده مباشرة تمرين مركّب لنفس العضلة.","how":["ابدأ بتمرين عزل لحد قرب الفشل.","انتقل فورًا للتمرين المركّب.","قلّل وزن المركّب عن المعتاد."],"warn":"الوزن في المركّب هيقل — ده طبيعي ومقصود."},"postexhaust":{"en":"Post-Exhaust","ar":"تمرين مركّب أولًا بوزن ثقيل وبعده مباشرة تمرين عزل لنفس العضلة.","how":["ابدأ بالتمرين المركّب بوزن ثقيل.","انتقل فورًا لتمرين عزل لنفس العضلة.","ارتاح بعد الزوج."],"warn":"قلّل وزن العزل؛ العضلة بتكون متعبة."},"triset":{"en":"Tri-Set","ar":"تلات تمارين ورا بعض بدون راحة (لنفس العضلة أو لعضلات مختلفة).","how":["اختار 3 تمارين متناسقة.","اعملهم ورا بعض بدون راحة.","ارتاح 90–120 ثانية بعد الثلاثة وكرر 2–3 مرات."],"warn":"قلل الأوزان عن المعتاد، وخلي التكنيك أولوية."},"giant":{"en":"Giant Set","ar":"أربع تمارين أو أكتر لنفس العضلة ورا بعض بدون راحة.","how":["اختار 4–5 تمارين لنفس العضلة بزوايا مختلفة.","اعملهم ورا بعض بدون راحة.","ارتاح 2–3 دقايق وكرر مرة أو مرتين."],"warn":"مجهودة جدًا؛ استخدم أوزان خفيفة نسبيًا وجلسة واحدة أسبوعيًا للعضلة."},"circuit":{"en":"Circuit","ar":"سلسلة من 5–8 تمارين تلف عليها بالتناوب بين عضلات مختلفة براحة قصيرة.","how":["اختار 5–8 تمارين لعضلات مختلفة.","اعمل كل تمرين 30–45 ثانية أو 12–15 تكرار.","ارتاح 15–30 ثانية بين التمارين و2 دقيقة بين الدورات (2–4 دورات)."],"warn":"مش الأنسب لبناء القوة القصوى؛ اختار أوزان خفيفة ومتوسطة."},"slow_neg":{"en":"Slow Negatives (Eccentric)","ar":"النزول (السالب) بطيء ومتحكم فيه 3–5 ثواني بدل ما تنزل بسرعة.","how":["اعمل الصعود بشكل عادي.","انزل في 3–5 ثواني بتحكم كامل.","اختار وزن أخف شوية عن المعتاد."],"warn":"بيزوّد الألم العضلي المتأخر؛ ادخلها تدريجيًا."},"pause":{"en":"Pause Reps","ar":"وقفة ثانية إلى 3 ثواني عند أصعب نقطة في الحركة من غير ارتداد.","how":["انزل بتحكم لنقطة الأصعب (غالبًا أسفل الحركة).","وقّف 1–3 ثواني مع الحفاظ على الشد.","اطلع بقوة ومن غير ارتداد."],"warn":"قلّل الوزن شوية عن الجولات العادية."},"twentyone":{"en":"21s","ar":"سبع تكرارات للنصف السفلي + سبع للنصف العلوي + سبع كاملة، من غير راحة.","how":["7 تكرارات من البداية لنص الحركة.","7 تكرارات من نص الحركة للنهاية.","7 تكرارات بالمدى الكامل — 21 تكرار متواصلة."],"warn":"استخدم حوالي 50–60% من وزن الكيرل المعتاد."}};
@@ -1070,9 +1070,46 @@ function histDays(w){
  return g.map((x,i)=>{
   const open=EDIT&&x.a.some(l=>l.id===EDIT.id)?true:(x.d in HD?HD[x.d]:i===0),cn=x.a.some(l=>l.coachNote&&l.coachNote.t);
   return `<details class="dg" data-hd="${esc(x.d)}"${open?' open':''}><summary><b>${esc(x.d)}</b><small>${x.a.length} تمرين${cn?' • 💬':''}</small>${lvBadge(loadOf(x.a))}</summary>${x.a.map(logHtml).join('')}</details>`}).join('')}
+/* ===== تقرير الشهر ===== */
+function mrCard(){return '<section class="rdy"><div class="rh">📄 تقرير الشهر</div><p class="mexp">صفحة واحدة بأرقامك: الحصص، الأوزان، الأرقام القياسية والالتزام. ابعتها واتساب.</p><button type="button" class="btn" id="mrBtn">📤 ابعت تقرير الشهر</button></section>'}
+function mrText(c,t,x,y,f,col,al,mw){c.font=f;c.fillStyle=col;c.textAlign=al||'right';mw?c.fillText(t,x,y,mw):c.fillText(t,x,y)}
+async function mrShare(blob,name){const f=new File([blob],name,{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Coach Shshtawy'});fx('set')}catch(e){if(!e||e.name!=='AbortError')showImgs([blob])}}else showImgs([blob])}
+async function monthReport(btn){
+ const old=btn.textContent;btn.disabled=true;btn.textContent='جاري تجهيز التقرير…';
+ try{
+  try{await Promise.all([document.fonts.load('800 40px Cairo'),document.fonts.load('600 30px Cairo')])}catch(e){}
+  const logo=await loadImg('logo-mark.png').catch(()=>null),mk=today().slice(0,7);
+  const W=LOGS.filter(l=>l.kind==='workout'),M=W.filter(l=>String(l.date).startsWith(mk));
+  const days=new Set(M.map(l=>l.date));
+  const vol=M.reduce((n,l)=>n+(Array.isArray(l.perSet)&&l.perSet.length?l.perSet.reduce((a,q)=>a+(Number(q.weight)||0)*(Number(q.reps)||0),0):(Number(l.weight)||0)*(Number(l.reps)||0)*(Number(l.sets)||1)),0);
+  const best=arr=>{const o={};arr.forEach(l=>{const w=Number(l.weight)||0;if(!o[l.exerciseId]||w>o[l.exerciseId].w)o[l.exerciseId]={w,n:l.exercise}});return o};
+  const bm=best(M),bp=best(W.filter(l=>String(l.date)<mk));
+  const prs=Object.keys(bm).filter(k=>bp[k]&&bm[k].w>bp[k].w).map(k=>({n:exName(k,bm[k].n),a:bp[k].w,b:bm[k].w})).sort((x,y)=>(y.b-y.a)-(x.b-x.a)).slice(0,5);
+  const B=LOGS.filter(l=>l.kind==='body'&&Number(l.weight)>0&&String(l.date).startsWith(mk)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const dw=B.length>1?Math.round((Number(B[B.length-1].weight)-Number(B[0].weight))*10)/10:null;
+  const dpw=((T&&T.program&&T.program.days)||[]).length,exp=dpw?Math.max(1,Math.round(dpw*new Date().getDate()/7)):0,pct=exp?Math.min(100,Math.round(days.size/exp*100)):null;
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');c.direction='rtl';
+  const g=c.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#0b111a');g.addColorStop(1,'#14233f');c.fillStyle=g;c.fillRect(0,0,1080,1350);
+  c.strokeStyle='#d7ad62';c.lineWidth=4;c.strokeRect(24,24,1032,1302);
+  if(logo)c.drawImage(logo,60,60,120,120);
+  mrText(c,'تقرير الشهر',1020,120,'800 64px Cairo,sans-serif','#f0cc87');
+  mrText(c,new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'}),1020,180,'600 36px Cairo,sans-serif','#9fb0c8');
+  const st=[[String(days.size),'حصة اتسجلت'],[vol>=1000?(Math.round(vol/100)/10)+' طن':Math.round(vol)+' كجم','إجمالي الأوزان'],[pct==null?'—':pct+'٪','الالتزام بالجدول'],[dw==null?'—':(dw>0?'+':'')+dw+' كجم','تغيّر الوزن']];
+  st.forEach((s,i)=>{const x=i%2?80:580,y=250+Math.floor(i/2)*190;c.fillStyle='#ffffff12';c.fillRect(x,y,440,160);c.strokeStyle='#d7ad6255';c.lineWidth=2;c.strokeRect(x,y,440,160);
+   mrText(c,s[0],x+220,y+90,'800 62px Cairo,sans-serif','#f0cc87','center',400);mrText(c,s[1],x+220,y+138,'600 30px Cairo,sans-serif','#9fb0c8','center')});
+  mrText(c,'🏆 أرقامك القياسية',1020,700,'800 44px Cairo,sans-serif','#f0cc87');
+  if(prs.length)prs.forEach((p,i)=>{const y=770+i*88;mrText(c,p.n,1020,y,'700 32px Cairo,sans-serif','#eef2f8','right',600);mrText(c,p.a+' ← '+p.b+' كجم',60,y,'800 32px Cairo,sans-serif','#9be3b0','left')});
+  else mrText(c,'لسه مفيش رقم قياسي الشهر ده — الجاي قريب 💪',1020,780,'600 32px Cairo,sans-serif','#9fb0c8');
+  mrText(c,'Coach Shshtawy',540,1290,'800 36px Cairo,sans-serif','#d7ad62','center');
+  await mrShare(await new Promise(r=>cv.toBlob(r,'image/png')),'month-report.png');
+ }catch(e){console.error(e);toast('تعذر تجهيز التقرير — جرب تاني')}
+ btn.disabled=false;btn.textContent=old;
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mrBtn');if(b)monthReport(b)});
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=commitCard()+loadCard(w)+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?histDays(w):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ $('hist').innerHTML=mrCard()+commitCard()+loadCard(w)+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?histDays(w):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
  const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
  $('hist').querySelectorAll('details[data-cf]').forEach(d=>d.addEventListener('toggle',()=>{CF[d.dataset.cf]=d.open}));
  $('hist').querySelectorAll('details[data-hd]').forEach(d=>d.addEventListener('toggle',()=>{HD[d.dataset.hd]=d.open}));
@@ -1659,6 +1696,29 @@ async function renderCompare(){
  $('cDa').onclick=()=>{CMP.pick='a';$('cFile').click()};$('cDb').onclick=()=>{CMP.pick='b';$('cFile').click()};
  $('cFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{CMP.dev[CMP.pick]=await compress(f);CMP[CMP.pick]='dev';renderCompare()}catch(err){toast('الصورة مش مقبولة — جرب صورة تانية')}};
 }
+/* ===== مقارنة جنب بعض ===== */
+const _rc=renderCompare;
+renderCompare=async function(){
+ await _rc();const cp=document.querySelector('#pcmp .cp');if(!cp)return;
+ const src=s=>CMP[s]==='dev'?CMP.dev[s]:((CMP.items.find(x=>x.id===CMP[s])||{}).data||''),cap=s=>CMP[s]==='dev'?'من الجهاز':(((CMP.items.find(x=>x.id===CMP[s])||{}).date)||'');
+ const box=cp.querySelector('.cmpbox');
+ if(CMP.side&&box)box.outerHTML='<div class="cmpside" dir="ltr"><figure><img src="'+src('a')+'" alt="قبل"><figcaption>قبل • '+esc(cap('a'))+'</figcaption></figure><figure><img src="'+src('b')+'" alt="بعد"><figcaption>بعد • '+esc(cap('b'))+'</figcaption></figure></div>';
+ cp.insertAdjacentHTML('beforeend','<div class="cmpbtns"><button type="button" class="chip" id="cMon">📅 أول الشهر ↔ آخره</button><button type="button" class="chip" id="cSide">'+(CMP.side?'🎚 سلايدر':'↔ جنب بعض')+'</button><button type="button" class="chip" id="cShare">📤 شارك المقارنة</button></div>');
+ $('cSide').onclick=()=>{CMP.side=!CMP.side;renderCompare()};
+ $('cMon').onclick=()=>{const it=CMP.items;if(it.length<2){toast('محتاج صورتين على الأقل');return}
+  const last=it[it.length-1],first=it.find(x=>x.ts>=Date.now()-35*864e5&&x.label===last.label&&x.id!==last.id);
+  if(!first){toast('مفيش صورة بنفس الوضعية من الشهر ده');return}CMP.a=first.id;CMP.b=last.id;renderCompare()};
+ $('cShare').onclick=async()=>{const a=src('a'),b=src('b');if(!a||!b){toast('اختار صورتين الأول');return}
+  try{try{await document.fonts.load('800 40px Cairo')}catch(e){}
+   const [ia,ib]=await Promise.all([loadImg(a),loadImg(b)]),logo=await loadImg('logo-mark.png').catch(()=>null);
+   const cv=document.createElement('canvas');cv.width=1080;cv.height=1100;const c=cv.getContext('2d');c.fillStyle='#0b111a';c.fillRect(0,0,1080,1100);
+   const fit=(im,x)=>{const w=500,h=780,r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r;c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,150,w,h)};
+   fit(ia,30);fit(ib,550);
+   mrText(c,'قبل • '+cap('a'),280,970,'700 34px Cairo,sans-serif','#f0cc87','center',480);mrText(c,'بعد • '+cap('b'),800,970,'700 34px Cairo,sans-serif','#f0cc87','center',480);
+   if(logo)c.drawImage(logo,30,20,100,100);mrText(c,'تقدّمي مع Coach Shshtawy',540,85,'800 44px Cairo,sans-serif','#d7ad62','center');
+   await mrShare(await new Promise(r=>cv.toBlob(r,'image/png')),'compare.png')
+  }catch(e){console.error(e);toast('تعذر تجهيز الصورة')}};
+};
 function renderPhotos(){
  const el=$('photos');if(!el||$('pf'))return;
  el.innerHTML=`<form id="pf" class="ex"><h3>صورة التقدم 📸</h3><p class="tip">ارفع صورة (أمامي / جانبي / خلفي) والكابتن هيحفظها ويقارن بينها وبين صورك القديمة. الصور بتوصل للكابتن بس.</p>

@@ -743,6 +743,7 @@ async function pull0(cid,opt){
     else if(x.kind==='body'){const id='fbm_'+d.id;if(haveM.has(id))return;
       ms.unshift({id,clientId:cid,date:x.date,weight:x.weight!=null?String(x.weight):'',waist:x.waist!=null?String(x.waist):'',chest:x.chest!=null?String(x.chest):'',arm:x.arm!=null?String(x.arm):'',thigh:x.thigh!=null?String(x.thigh):'',notes:x.notes||''});n++}
     else if(x.kind==='habit'){const id='fbh_'+d.id;if(!haveH.has(id)){haveH.add(id);habs.unshift({id,clientId:cid,date:x.date,water:Number(x.water)||0,sleep:Number(x.sleep)||0,food:String(x.food||''),prot:x.prot?1:0,at:Number(x.createdAt)||0});hn++}}
+    else if(x.kind==='ready'){const id='fbr_'+d.id,R=jget('csh_ready_v1',[]);if(!R.some(q=>q.id===id)){R.unshift({id,clientId:cid,date:x.date,s:Number(x.s),t:Number(x.t),p:Number(x.p),low:!!x.low});jset('csh_ready_v1',R.slice(0,200))}}
     else if(x.kind==='pain'){const id='fbq_'+d.id;if(!havePn.has(id)){havePn.add(id);pains.unshift({id,clientId:cid,date:x.date,exercise:String(x.exercise||'').slice(0,120),note:String(x.note||'').slice(0,200),at:Number(x.createdAt)||0,done:false});pn++}}});
   if(n||ch){if(!(jset('csh_logs_v1',logs)&&jset('csh_measurements_v1',ms)))throw new Error('مساحة تخزين الجهاز ممتلئة — خد نسخة احتياطية وامسح صور قديمة')}
   if(hn){jset('csh_habits_v1',habs.slice(0,400));try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}}
@@ -1794,8 +1795,9 @@ function renderHomeDashboard(){
  const idle=clients.map(c=>{const d=lastLog[c.id];const gap=d?Math.floor((new Date(todayKey)-new Date(d))/86400000):null;return {c,gap}}).filter(x=>x.gap!==null&&x.gap>5).sort((a,b)=>b.gap-a.gap);
  const painList=(()=>{try{return JSON.parse(localStorage.getItem('csh_pain_v1')||'[]').filter(p=>!p.done)}catch(e){return []}})();
  const painItems=painList.slice(0,3).map(p=>{const c=clients.find(z=>z.id===p.clientId);return `<div class="home-item expired pain"><div><strong>${esc(c?c.name:'متدرب')}</strong><small>⚠️ ألم${p.exercise?' في «'+esc(p.exercise)+'»':''}${p.note?' — '+esc(p.note):''} • ${esc(p.date||'')}</small></div><button class="btn" onclick="openClientProfile('${esc(p.clientId)}')">الملف</button><button class="btn" onclick="cshPainDone('${esc(p.id)}')">تم ✓</button></div>`});
+ const readyItems=(typeof cshReadyLow==='function'?cshReadyLow(clients):[]).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>🩺 جاهزيته النهارده ضعيفة — خفّف أوزان حصته ١٠٪</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
  const stallItems=(typeof cshStalled==='function'?cshStalled(clients,logs):[]).slice(0,3).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>📌 راكد: «${esc(x.ex||'تمرين')}» ثابت على ${num(x.w)} كجم ٣ حصص ورا بعض — جرّب deload (−١٠٪ أسبوع) أو غيّر التمرين</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
- const attn=[...painItems,...memAlerts.map(x=>`<div class="home-item ${x.s.cls}"><div><strong>${esc(x.c.name)}</strong><small>${x.s.left===null?'':x.s.left<0?'الاشتراك منتهي منذ '+num(Math.abs(x.s.left))+' يوم':'باقي '+num(x.s.left)+' يوم على انتهاء الاشتراك'}</small></div><button class="btn" onclick="openMembership('${esc(x.c.id)}')">فتح</button></div>`),
+ const attn=[...painItems,...readyItems,...memAlerts.map(x=>`<div class="home-item ${x.s.cls}"><div><strong>${esc(x.c.name)}</strong><small>${x.s.left===null?'':x.s.left<0?'الاشتراك منتهي منذ '+num(Math.abs(x.s.left))+' يوم':'باقي '+num(x.s.left)+' يوم على انتهاء الاشتراك'}</small></div><button class="btn" onclick="openMembership('${esc(x.c.id)}')">فتح</button></div>`),
   ...stallItems,...idle.slice(0,6).map(x=>`<div class="home-item idle"><div><strong>${esc(x.c.name)}</strong><small>آخر أداء مسجل من ${num(x.gap)} يوم</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`)];
  if(el('homeAttention'))el('homeAttention').innerHTML=attn.length?attn.slice(0,6).join(''):`<div class="empty">${clients.length?'كله تمام — مفيش اشتراكات منتهية ولا متدربين غايبين.':'ضيف أول متدرب عشان تبدأ المتابعة هنا.'}</div>`;
  // KPIs
@@ -5897,6 +5899,9 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
 })();
 </script>
 <script id="coach-stall-v1">
+window.cshReadyLow=function(clients){var R=[];try{R=JSON.parse(localStorage.getItem('csh_ready_v1')||'[]')}catch(e){}
+ var d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),seen={},out=[];
+ R.forEach(function(r){if(r.date!==k||seen[r.clientId])return;seen[r.clientId]=1;var c=(clients||[]).filter(function(x){return x.id===r.clientId})[0];if(c&&r.low)out.push({c:c})});return out};
 window.cshStalled=function(clients,logs){var out=[];
  (clients||[]).forEach(function(c){var by={};
   (logs||[]).forEach(function(l){if(l.clientId!==c.id||!l.exerciseId||!(Number(l.weight)>0)||!l.date)return;
