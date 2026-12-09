@@ -1282,12 +1282,38 @@ html[data-theme=light] #foodPick .fr b,html[data-theme=light] #dietPanel .dmt{co
 <p class="cs-sub" id="cshSplashSub">لوحة الكابتن</p>
 </div>
 <script>(function(){var el=document.getElementById('cshSplash');if(!el)return;
+var zc=null,zp=false;
+function zS(){try{var g=JSON.parse(localStorage.getItem('csh_snd_v1')||'{}')||{};return{v:typeof g.v==='number'?g.v:.8,off:g.off||{}}}catch(e){return{v:.8,off:{}}}}
+function zOn(){try{if(localStorage.getItem('csh_fx')==='0')return false}catch(e){}return !zS().off.logo}
+function zCtx(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!zc)zc=new A();return zc}catch(e){return null}}
+function zPlay(c,o){
+ var vol=Math.max(0,Math.min(1,zS().v)),m=c.createDynamicsCompressor();m.threshold.value=-12;m.ratio.value=8;m.connect(c.destination);
+ var b0=c.currentTime+.03;
+ function nz(t,d,v,f0,f1,q,ty,att){if(t+d<o)return;var s=Math.max(0,t-o),n=Math.floor(c.sampleRate*(d+.05)),bf=c.createBuffer(1,n,c.sampleRate),a=bf.getChannelData(0),i;for(i=0;i<n;i++)a[i]=Math.random()*2-1;var sr=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(),T=b0+s;sr.buffer=bf;fl.type=ty||'bandpass';fl.Q.value=q||1;fl.frequency.setValueAtTime(f0,T);fl.frequency.exponentialRampToValueAtTime(f1,T+d);g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(Math.max(.0001,v*vol*1.4),T+(att||.01));g.gain.exponentialRampToValueAtTime(.0001,T+d);sr.connect(fl);fl.connect(g);g.connect(m);sr.start(T);sr.stop(T+d+.05)}
+ function os(ty,f0,f1,t,d,v,att){if(t+d<o)return;var s=Math.max(0,t-o),oc=c.createOscillator(),g=c.createGain(),T=b0+s;oc.type=ty;oc.frequency.setValueAtTime(f0,T);oc.frequency.exponentialRampToValueAtTime(f1,T+d);g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(Math.max(.0001,v*vol*1.4),T+(att||.012));g.gain.exponentialRampToValueAtTime(.0001,T+d);oc.connect(g);g.connect(m);oc.start(T);oc.stop(T+d+.05)}
+ nz(.05,.72,.2,250,3600,1.1,'bandpass',.62);os('triangle',120,900,.05,.72,.06,.6);
+ nz(.78,.16,.5,7000,900,.5,'bandpass',.004);os('sawtooth',3200,140,.78,.2,.13,.004);
+ os('sine',120,28,.8,.7,.6,.008);nz(.8,.9,.38,500,70,.6,'lowpass',.01);
+ nz(.92,.1,.38,6000,1200,.6,'bandpass',.003);os('sawtooth',2600,260,.92,.12,.08,.003);
+ nz(.9,1.5,.3,240,45,.5,'lowpass',.2);
+ [1568,2093,2637,3136].forEach(function(f,i){os('triangle',f,f*1.002,1.02+i*.09,.4,.07,.01)});
+ os('triangle',110,110.5,1.05,1,.16,.05);os('triangle',164.8,165,1.05,1,.12,.05);
+ try{if(navigator.vibrate)setTimeout(function(){navigator.vibrate([40,30,120,50,220])},Math.max(0,(.78-o)*1000))}catch(e){}}
+function zGo(t0){
+ if(!zOn())return;var c=zCtx();if(!c)return;
+ function run(){if(zp||c.state!=='running')return;var o=(Date.now()-t0)/1000;if(o>2)return;zp=true;window.__zapTry=1;zPlay(c,Math.max(0,o))}
+ function res(){try{var r=c.resume();if(r&&r.then)r.then(run,function(){})}catch(e){}}
+ if(c.state==='running')run();else res();
+ var h=function(){if(zp||Date.now()-t0>2000)return;window.__zapTry=1;res()};
+ ['pointerdown','touchstart','keydown'].forEach(function(ev){window.addEventListener(ev,h,{once:true,capture:true})})}
+window.cshZap=function(){var c=zCtx();if(!c)return;var go=function(){zPlay(c,0)};try{var r=c.resume();if(r&&r.then)r.then(go,go);else go()}catch(e){go()}};
+
 function kill(){if(el&&el.parentNode)el.parentNode.removeChild(el);el=null}
 try{if(sessionStorage.getItem('csh_splash_v1')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){kill();return}sessionStorage.setItem('csh_splash_v1','1')}catch(e){}
 var n=document.getElementById('cshSplashName'),s=document.getElementById('cshSplashSub');
 try{var p=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{};if(p.name&&n)n.textContent=String(p.name).slice(0,40);if(p.title&&s)s.textContent=String(p.title).slice(0,50)}catch(e){}
 
-var t0=Date.now(),done=false;
+var t0=Date.now(),done=false;zGo(t0);
 function out(){if(done||!el)return;done=true;el.classList.add('cs-out');setTimeout(kill,450)}
 function ready(){setTimeout(out,Math.max(0,2100-(Date.now()-t0)))}
 if(document.readyState==='complete')ready();else addEventListener('load',ready);

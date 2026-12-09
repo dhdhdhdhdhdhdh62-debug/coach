@@ -371,9 +371,35 @@ html[data-theme=light] #food .tick.on{color:#fff}
 <p class="cs-sub" id="cshSplashSub">صفحتك مع الكابتن</p>
 </div>
 <script>(function(){var el=document.getElementById('cshSplash');if(!el)return;
+var zc=null,zp=false;
+function zS(){try{var g=JSON.parse(localStorage.getItem('csh_snd_v1')||'{}')||{};return{v:typeof g.v==='number'?g.v:.8,off:g.off||{}}}catch(e){return{v:.8,off:{}}}}
+function zOn(){try{if(localStorage.getItem('csh_fx')==='0')return false}catch(e){}return !zS().off.logo}
+function zCtx(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!zc)zc=new A();return zc}catch(e){return null}}
+function zPlay(c,o){
+ var vol=Math.max(0,Math.min(1,zS().v)),m=c.createDynamicsCompressor();m.threshold.value=-12;m.ratio.value=8;m.connect(c.destination);
+ var b0=c.currentTime+.03;
+ function nz(t,d,v,f0,f1,q,ty,att){if(t+d<o)return;var s=Math.max(0,t-o),n=Math.floor(c.sampleRate*(d+.05)),bf=c.createBuffer(1,n,c.sampleRate),a=bf.getChannelData(0),i;for(i=0;i<n;i++)a[i]=Math.random()*2-1;var sr=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(),T=b0+s;sr.buffer=bf;fl.type=ty||'bandpass';fl.Q.value=q||1;fl.frequency.setValueAtTime(f0,T);fl.frequency.exponentialRampToValueAtTime(f1,T+d);g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(Math.max(.0001,v*vol*1.4),T+(att||.01));g.gain.exponentialRampToValueAtTime(.0001,T+d);sr.connect(fl);fl.connect(g);g.connect(m);sr.start(T);sr.stop(T+d+.05)}
+ function os(ty,f0,f1,t,d,v,att){if(t+d<o)return;var s=Math.max(0,t-o),oc=c.createOscillator(),g=c.createGain(),T=b0+s;oc.type=ty;oc.frequency.setValueAtTime(f0,T);oc.frequency.exponentialRampToValueAtTime(f1,T+d);g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(Math.max(.0001,v*vol*1.4),T+(att||.012));g.gain.exponentialRampToValueAtTime(.0001,T+d);oc.connect(g);g.connect(m);oc.start(T);oc.stop(T+d+.05)}
+ nz(.05,.72,.2,250,3600,1.1,'bandpass',.62);os('triangle',120,900,.05,.72,.06,.6);
+ nz(.78,.16,.5,7000,900,.5,'bandpass',.004);os('sawtooth',3200,140,.78,.2,.13,.004);
+ os('sine',120,28,.8,.7,.6,.008);nz(.8,.9,.38,500,70,.6,'lowpass',.01);
+ nz(.92,.1,.38,6000,1200,.6,'bandpass',.003);os('sawtooth',2600,260,.92,.12,.08,.003);
+ nz(.9,1.5,.3,240,45,.5,'lowpass',.2);
+ [1568,2093,2637,3136].forEach(function(f,i){os('triangle',f,f*1.002,1.02+i*.09,.4,.07,.01)});
+ os('triangle',110,110.5,1.05,1,.16,.05);os('triangle',164.8,165,1.05,1,.12,.05);
+ try{if(navigator.vibrate)setTimeout(function(){navigator.vibrate([40,30,120,50,220])},Math.max(0,(.78-o)*1000))}catch(e){}}
+function zGo(t0){
+ if(!zOn())return;var c=zCtx();if(!c)return;
+ function run(){if(zp||c.state!=='running')return;var o=(Date.now()-t0)/1000;if(o>2)return;zp=true;window.__zapTry=1;zPlay(c,Math.max(0,o))}
+ function res(){try{var r=c.resume();if(r&&r.then)r.then(run,function(){})}catch(e){}}
+ if(c.state==='running')run();else res();
+ var h=function(){if(zp||Date.now()-t0>2000)return;window.__zapTry=1;res()};
+ ['pointerdown','touchstart','keydown'].forEach(function(ev){window.addEventListener(ev,h,{once:true,capture:true})})}
+window.cshZap=function(){var c=zCtx();if(!c)return;var go=function(){zPlay(c,0)};try{var r=c.resume();if(r&&r.then)r.then(go,go);else go()}catch(e){go()}};
+
 function kill(){if(el&&el.parentNode)el.parentNode.removeChild(el);el=null}
 try{if(sessionStorage.getItem('csh_splash_v1')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){kill();return}sessionStorage.setItem('csh_splash_v1','1')}catch(e){}
-var t0=Date.now(),done=false;
+var t0=Date.now(),done=false;zGo(t0);
 function out(){if(done||!el)return;done=true;el.classList.add('cs-out');setTimeout(kill,450)}
 function ready(){setTimeout(out,Math.max(0,2100-(Date.now()-t0)))}
 if(document.readyState==='complete')ready();else addEventListener('load',ready);
@@ -777,7 +803,7 @@ function saveWorkout(f,only){
  else{if(metaNew&&Date.now()-last.createdAt<EDIT_MS)window.__upd(last.id,{rir,notes,editedAt:Date.now()});sessSave()}
  grab(f);markRows(f);
  const nowDone=exDone(exId),dayDone=!wasDone&&nowDone&&allDayDone(exId);
- fx(isPR?'pr':(dayDone?'':'set'));
+ fx(isPR?'pr':(dayDone?'':((!wasDone&&nowDone)?'iron':'set')));
  if(dayDone)setTimeout(askRating,1400);
  let gnote='';
  if(changed.length&&autoRest()){const its=((T&&T.program&&T.program.items)||[]),it=its.find(a=>String(a.id)===String(exId)&&(Number(a.day)||0)===day)||its.find(a=>String(a.id)===String(exId));
@@ -1169,9 +1195,9 @@ function renderHabits(){const el=$('habits');if(!el)return;el.innerHTML=habCard(
 function habRender(){const e=$('habc');if(e)e.innerHTML=habInner();const n=$('habn');if(n)n.innerHTML=habNutriInner();const a=$('hada');if(a)a.innerHTML=adhCard()}
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,h=habLoad();
- if(a==='w+'){if(h.w<30)fx('drink');h.w=Math.min(30,h.w+1)}
+ if(a==='w+'){if(h.w<30)fx('drink');h.w=Math.min(30,h.w+1);if(h.w===habGoal())setTimeout(()=>fx('goal'),600)}
  else if(a==='w-')h.w=Math.max(0,h.w-1);
- else if(a[0]==='s'&&a!=='save')h.s=h.s===Number(a.slice(1))?0:Number(a.slice(1));
+ else if(a[0]==='s'&&a!=='save'){h.s=h.s===Number(a.slice(1))?0:Number(a.slice(1));if(h.s)fx('sleep')}
  else if(a[0]==='f'){h.f=h.f===a.slice(1)?'':a.slice(1);if(h.f==='good'||h.f==='mid')fx('eat')}
  else if(a==='save'){
   if(!h.w&&!h.s&&!h.f){toast('سجّل حاجة واحدة على الأقل');return}
@@ -1573,7 +1599,7 @@ function restSecs(t){t=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext,c=new A(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}}
 // ===== صوت + اهتزاز =====
 const fxOn=()=>{try{return localStorage.getItem('csh_fx')!=='0'}catch(e){return true}};
-const SN=[['welcome','👋 ترحيب عند الفتح'],['rest','⏱ تكتكة وانتهاء الراحة'],['pr','🏆 الرقم القياسي وإنهاء اليوم'],['coach','💬 تعليق الكابتن'],['badge','🏅 الأوسمة والشعلة'],['set','✅ حفظ الجولة'],['drink','💧 صوت شرب المية'],['eat','🍽 صوت الأكل']];
+const SN=[['welcome','👋 ترحيب عند الفتح'],['rest','⏱ تكتكة وانتهاء الراحة'],['pr','🏆 الرقم القياسي وإنهاء اليوم'],['coach','💬 تعليق الكابتن'],['badge','🏅 الأوسمة والشعلة'],['set','✅ حفظ الجولة'],['drink','💧 صوت شرب المية'],['eat','🍽 صوت الأكل'],['logo','⚡ شعار البرق عند الفتح'],['iron','🏋️ صوت الحديد لما تخلّص تمرين'],['goal','🎯 هدف المية'],['sleep','😴 تسجيل النوم']];
 function sndGet(){try{const g=JSON.parse(localStorage.getItem('csh_snd_v1')||'{}')||{};return {v:typeof g.v==='number'?g.v:.8,off:g.off||{}}}catch(e){return {v:.8,off:{}}}}
 function sndSave(g){try{localStorage.setItem('csh_snd_v1',JSON.stringify(g))}catch(e){}}
 function sndVol(){return Math.max(0,Math.min(1,sndGet().v))}
@@ -1582,7 +1608,7 @@ function errLine(){try{const e=JSON.parse(localStorage.getItem('csh_lasterr')||'
 function fxLbl(){const g=sndGet();return errLine()+'<label class="autor"><input type="checkbox" id="fxCb"'+(fxOn()?' checked':'')+'> 🔊 صوت واهتزاز</label><div class="sndp"><label>مستوى الصوت <input type="range" id="sndV" min="0" max="100" value="'+Math.round(sndVol()*100)+'"></label>'+SN.map(x=>'<label class="autor"><input type="checkbox" data-snd="'+x[0]+'"'+(g.off[x[0]]?'':' checked')+'> '+x[1]+'</label>').join('')+'</div>'}
 document.addEventListener('input',e=>{const r=e.target;if(r&&r.id==='sndV'){const g=sndGet();g.v=Number(r.value)/100;sndSave(g)}});
 document.addEventListener('change',e=>{const r=e.target;if(!r)return;if(r.id==='sndV'){fx('set');return}const k=r.dataset&&r.dataset.snd;if(k){const g=sndGet();if(r.checked)delete g.off[k];else g.off[k]=1;sndSave(g);if(r.checked)fx(k==='rest'?'go':k)}});
-window.addEventListener('pointerdown',()=>{try{if(sessionStorage.getItem('csh_wel'))return;sessionStorage.setItem('csh_wel','1')}catch(e){}if(fxOn()&&sndOk('welcome')){fx('welcome');if(T&&T.name)toast('أهلًا '+String(T.name).split(' ')[0]+' 👋 يلا نبدأ')}},{once:true,capture:true});
+window.addEventListener('pointerdown',()=>{try{if(sessionStorage.getItem('csh_wel'))return;sessionStorage.setItem('csh_wel','1')}catch(e){}if(fxOn()&&sndOk('welcome')){if(!window.__zapTry)fx('welcome');if(T&&T.name)toast('أهلًا '+String(T.name).split(' ')[0]+' 👋 يلا نبدأ')}},{once:true,capture:true});
 function coachPing(){const f=(T&&T.feedback)||{};let ma=Number(f.general&&f.general.at)||0;Object.values(f.ex||{}).forEach(x=>{if(x&&x.at)ma=Math.max(ma,Number(x.at)||0)});
  const k='csh_fbheard_'+tid;let pv=0;try{pv=Number(localStorage.getItem(k))||0}catch(e){}
  if(ma>pv){try{localStorage.setItem(k,String(ma))}catch(e){}if(pv){fx('coach');toast('💬 الكابتن سابلك تعليق جديد')}}}
@@ -1604,6 +1630,10 @@ function fx(k){
  else if(k==='coach'){vb([30,40,30]);tone(988,0,.12,.09);tone(1319,.1,.28,.09)}
  else if(k==='drink'){vb([20,40,20]);nz(0,.16,.05,2200,900,.7);sweep(170,430,.04,.11,.16);sweep(150,390,.19,.11,.14);sweep(130,330,.34,.14,.12);nz(.04,.46,.035,700,350,.6,'lowpass')}
  else if(k==='eat'){vb([15,40,15,40,15]);[0,.17,.35].forEach(t=>{nz(t,.07,.22,3200,1500,.9);nz(t,.035,.12,6000,4000,1,'highpass');tone(120,t,.06,.1)});nz(.5,.1,.1,1800,900,.8);sweep(240,110,.68,.13,.1)}
+ else if(k==='logo'){if(window.cshZap)window.cshZap()}
+ else if(k==='iron'){vb([30,20,60]);[[0,1],[.2,.75]].forEach(a=>{const t=a[0],s=a[1];nz(t,.05,.25*s,4200,2500,1);tone(520*s,t,.5,.07);tone(1170*s,t,.4,.06);tone(1840*s,t,.3,.04);tone(90,t,.15,.14*s)})}
+ else if(k==='goal'){vb([40,30,40,30,120]);[0,.08,.16].forEach((t,i)=>sweep(300+i*120,700+i*150,t,.09,.12));[784,988,1319,1568].forEach((f,i)=>tone(f,.3+i*.08,.3,.09,'triangle'))}
+ else if(k==='sleep'){vb(20);[659,523,392].forEach((f,i)=>tone(f,i*.22,.7,.06))}
  else if(k==='flame'){vb([40,30,90]);[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.22,.08,'triangle'))}
 }
 function rtBox(){let b=$('rt');if(!b){b=document.createElement('div');b.id='rt';b.innerHTML='<div class="cx-dial"><div class="t" id="rtT">00:00</div></div><button type="button" id="rt30">+30ث</button><button type="button" id="rtX" aria-label="إغلاق">✕</button><div class="rtn" id="rtN"></div>';document.body.appendChild(b);$('rt30').onclick=()=>{rtEnd+=30000;rtTotal+=30000;const x=$('rt');if(x&&x.classList.contains('done')){x.classList.remove('done');clearInterval(rtInt);rtEnd=Date.now()+30000;rtTotal=30000;rtInt=setInterval(rtTick,250)}rtTick()};$('rtX').onclick=rtStop}return b}
