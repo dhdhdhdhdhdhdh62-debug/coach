@@ -2100,4 +2100,25 @@ document.addEventListener('click',function(e){
  play(toLight?'birds':'crickets')},true);
 })();
 </script>
+<style id="csh-fixed-shell">
+/* صفحة ثابتة: الهيدر فوق والتابات تحت ثابتين، والمحتوى بس هو اللي بيسكرول جواه */
+html:root,html:root body{height:100%;overflow:hidden;overscroll-behavior:none}
+html:root body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:0!important}
+html:root body>header{flex:none;width:100%;max-width:640px;box-sizing:border-box;margin:0 auto}
+#shell{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+#shell::-webkit-scrollbar{display:none}
+/* من غير حركة دخول لما تغيّر التاب */
+html:root main:not(.hidden){animation:none!important}
+</style>
+<script id="csh-fixed-shell-js">(function(){
+var ids=['msg','uiTop','prog','hist','body','photos','food','habits','igFoot'];
+var first=document.getElementById('msg')||document.getElementById('prog');if(!first)return;
+var sh=document.createElement('div');sh.id='shell';first.parentNode.insertBefore(sh,first);
+ids.forEach(function(i){var e=document.getElementById(i);if(e)sh.appendChild(e)});
+/* الكود القديم كان بيستخدم سكرول الصفحة — بنحوّله لسكرول المحتوى */
+var _st=window.scrollTo.bind(window);
+window.scrollTo=function(a,b){var t=(a&&typeof a==='object')?(a.top||0):(b||0);try{sh.scrollTo({top:t,left:0})}catch(e){sh.scrollTop=t}};
+try{Object.defineProperty(window,'scrollY',{configurable:true,get:function(){return sh.scrollTop}});Object.defineProperty(window,'pageYOffset',{configurable:true,get:function(){return sh.scrollTop}})}catch(e){}
+document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',function(){sh.scrollTop=0})});
+})();</script>
 </body></html>
