@@ -46,6 +46,8 @@ const APP_SHELL = [
   './foods.js',
   './diet-plans.js',
   './firebase-config.js',
+  './push.js',
+  './features.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

@@ -1,0 +1,114 @@
+/* Coach Shshtawy — backend-ready features: push token, chat, supplements */
+const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+
+(function(){
+  'use strict';
+  const traineeMode = /trainee/i.test(location.pathname);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const key = (name, id) => `csh_${name}_${id || 'general'}`;
+  const read = (k, fallback) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fallback : v; } catch (_) { return fallback; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const tidFromUrl = () => decodeURIComponent(location.hash.replace(/^#/, '')) || localStorage.getItem('csh_active_trainee') || '';
+  let activeTid = traineeMode ? tidFromUrl() : localStorage.getItem('csh_active_trainee') || '';
+  let role = traineeMode ? 'trainee' : 'coach';
+  let api = null;
+  let unsub = null;
+
+  async function firestore(){
+    if(api) return api;
+    const cfg = window.FIREBASE_CONFIG || window.firebaseConfig;
+    if(!cfg || !cfg.apiKey) throw new Error('Firebase config غير موجود');
+    const [{getApps, initializeApp}, Au, Fs] = await Promise.all([
+      import(CSH_FEATURE_FB + 'firebase-app.js'),
+      import(CSH_FEATURE_FB + 'firebase-auth.js'),
+      import(CSH_FEATURE_FB + 'firebase-firestore.js')
+    ]);
+    const appName = 'csh-features';
+    const app = getApps().find(a => a.name === appName) || initializeApp(cfg, appName);
+    const auth = Au.getAuth(app);
+    if(!auth.currentUser) await Au.signInAnonymously(auth);
+    api = { db: Fs.getFirestore(app), auth, ...Fs };
+    return api;
+  }
+
+  function status(text, good){
+    const el = document.getElementById('cshFeatureStatus');
+    if(el){ el.textContent = text; el.className = 'csh-feature-status' + (good ? ' good' : ''); }
+  }
+
+  async function registerToken(){
+    if(!window.CSHPush || !CSHPush.getToken()) return;
+    try {
+      const f = await firestore();
+      const token = CSHPush.getToken();
+      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+      const id = Array.from(new Uint8Array(hash)).map(x => x.toString(16).padStart(2,'0')).join('').slice(0,40);
+      await f.setDoc(f.doc(f.db, 'pushTokens', id), {
+        token, role, traineeId: activeTid || null, updatedAt: Date.now(), platform: navigator.userAgent.slice(0,120)
+      }, { merge: true });
+      status('تمت مزامنة جهاز الإشعارات مع Firestore', true);
+    } catch(e){
+      status('التوكن محفوظ محليًا؛ Firestore يحتاج مراجعة Rules', false);
+    }
+  }
+
+  function messages(){ return read(key('chat', activeTid), []); }
+  function supplements(){ return read(key('supplements', activeTid), []); }
+  function renderMessages(){
+    const box = document.getElementById('cshMessages'); if(!box) return;
+    const rows = messages();
+    box.innerHTML = rows.length ? rows.map(m => `<div class="csh-msg ${m.from===role?'mine':''}"><b>${m.from==='coach'?'الكابتن':'المتدرب'}</b><span>${esc(m.text)}</span><small>${new Date(m.createdAt).toLocaleString('ar-EG')}</small></div>`).join('') : '<div class="csh-empty">مفيش رسائل لسه. ابدأ المحادثة.</div>';
+    box.scrollTop = box.scrollHeight;
+  }
+  function renderSupplements(){
+    const box = document.getElementById('cshSupplements'); if(!box) return;
+    const rows = supplements();
+    box.innerHTML = rows.length ? rows.map((x,i) => `<div class="csh-supp"><div><b>${esc(x.name)}</b><small>${esc(x.dose||'بدون جرعة')}${x.time?' • '+esc(x.time):''}</small></div><button type="button" data-supp-done="${i}" class="csh-mini ${x.doneToday?'done':''}">${x.doneToday?'تم اليوم':'سجّل اليوم'}</button><button type="button" data-supp-del="${i}" class="csh-mini danger">حذف</button></div>`).join('') : '<div class="csh-empty">مفيش مكملات مضافة.</div>';
+  }
+  async function syncMessage(message){
+    if(!activeTid) return;
+    try { const f=await firestore(); await f.addDoc(f.collection(f.db,'trainees',activeTid,'messages'), message); status('تمت مزامنة الرسالة مع Firestore', true); } catch(_){ status('الرسالة محفوظة محليًا وستحتاج Rules للمزامنة', false); }
+  }
+  async function sendMessage(text){
+    text = String(text||'').trim(); if(!text) return;
+    const m={text,from:role,createdAt:Date.now(),id:crypto.randomUUID ? crypto.randomUUID() : String(Date.now())};
+    const rows=messages(); rows.push(m); write(key('chat',activeTid),rows); renderMessages(); await syncMessage(m);
+  }
+  async function syncSupplements(){
+    if(!activeTid) return;
+    try { const f=await firestore(); await f.setDoc(f.doc(f.db,'trainees',activeTid),{supplements:supplements(),supplementsUpdatedAt:Date.now()},{merge:true}); status('تمت مزامنة المكملات مع Firestore', true); } catch(_){ status('المكملات محفوظة محليًا وستتزامن بعد ضبط Rules', false); }
+  }
+  function addSupplement(){
+    const name=prompt('اسم المكمل؟'); if(!name||!name.trim()) return;
+    const dose=prompt('الجرعة أو الوصف؟','حسب توجيه الكابتن') || '';
+    const time=prompt('الموعد (اختياري)؟','') || '';
+    const rows=supplements(); rows.push({name:name.trim(),dose,time,doneToday:false,createdAt:Date.now()}); write(key('supplements',activeTid),rows); renderSupplements(); syncSupplements();
+  }
+  function open(){
+    const old=document.getElementById('cshFeaturesModal'); if(old){old.hidden=false;return;}
+    const modal=document.createElement('div'); modal.id='cshFeaturesModal'; modal.innerHTML=`<div class="csh-feature-backdrop" data-close-feature></div><section class="csh-feature-panel" role="dialog" aria-modal="true" aria-labelledby="cshFeatureTitle"><button class="csh-feature-close" type="button" data-close-feature>×</button><h2 id="cshFeatureTitle">${traineeMode?'تواصلك مع الكابتن':'متابعة المتدرب'}</h2>${!traineeMode?'<label class="csh-tid-label">معرّف المتدرب<input id="cshTid" placeholder="الصق ID المتدرب هنا" value="'+esc(activeTid)+'"></label><button type="button" class="csh-mini" id="cshSetTid">فتح المحادثة</button>':''}<div class="csh-feature-tabs"><button class="active" data-ftab="chat">💬 الشات</button><button data-ftab="supp">💊 المكملات</button></div><div id="cshFeatureStatus" class="csh-feature-status">محليًا الآن — Firestore اختياري</div><div id="cshFeatureChat"><div id="cshMessages" class="csh-messages"></div><form id="cshChatForm" class="csh-chat-form"><input id="cshChatInput" maxlength="600" placeholder="اكتب رسالة…" autocomplete="off"><button class="btn primary" type="submit">إرسال</button></form></div><div id="cshFeatureSupp" hidden><div id="cshSupplements"></div><button type="button" class="btn primary" id="cshAddSupp">＋ إضافة مكمل</button></div></section>`;
+    document.body.appendChild(modal); renderMessages(); renderSupplements();
+    modal.addEventListener('click', e=>{
+      if(e.target.closest('[data-close-feature]')) modal.hidden=true;
+      const tab=e.target.closest('[data-ftab]'); if(tab){modal.querySelectorAll('[data-ftab]').forEach(x=>x.classList.toggle('active',x===tab)); document.getElementById('cshFeatureChat').hidden=tab.dataset.ftab!=='chat'; document.getElementById('cshFeatureSupp').hidden=tab.dataset.ftab!=='supp';}
+      const done=e.target.closest('[data-supp-done]'); if(done){const rows=supplements();const i=Number(done.dataset.suppDone);rows[i].doneToday=!rows[i].doneToday;write(key('supplements',activeTid),rows);renderSupplements();syncSupplements();}
+      const del=e.target.closest('[data-supp-del]'); if(del){const rows=supplements();rows.splice(Number(del.dataset.suppDel),1);write(key('supplements',activeTid),rows);renderSupplements();syncSupplements();}
+      if(e.target.id==='cshAddSupp')addSupplement();
+      if(e.target.id==='cshSetTid'){activeTid=document.getElementById('cshTid').value.trim();localStorage.setItem('csh_active_trainee',activeTid);renderMessages();renderSupplements();status(activeTid?'تم اختيار المتدرب محليًا':'اكتب ID المتدرب أولًا',!!activeTid);}
+    });
+    modal.querySelector('#cshChatForm').addEventListener('submit',e=>{e.preventDefault();const input=modal.querySelector('#cshChatInput');sendMessage(input.value);input.value='';input.focus();});
+    if(activeTid) listenRemote();
+  }
+  async function listenRemote(){
+    if(!activeTid) return;
+    try { const f=await firestore(); if(unsub)unsub(); const q=f.query(f.collection(f.db,'trainees',activeTid,'messages'),f.orderBy('createdAt','asc'),f.limit(100)); unsub=f.onSnapshot(q,snap=>{const remote=snap.docs.map(d=>({id:d.id,...d.data()}));if(remote.length){write(key('chat',activeTid),remote);renderMessages();status('الشات متصل بـ Firestore',true);}}); } catch(_){ status('الشات المحلي يعمل؛ تعذر الاتصال بـ Firestore',false); }
+  }
+  function install(){
+    if(document.getElementById('cshFeaturesBtn'))return;
+    const style=document.createElement('style'); style.textContent='.csh-feature-launch{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 134px);z-index:9988;border:1px solid #765b2b;background:#e2b04e;color:#1a1405;border-radius:99px;padding:10px 14px;font:700 13px Cairo,system-ui;box-shadow:0 6px 20px #0008}.csh-feature-launch:hover{filter:brightness(1.08)}#cshFeaturesModal{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:16px}#cshFeaturesModal[hidden]{display:none}.csh-feature-backdrop{position:absolute;inset:0;background:#000b}.csh-feature-panel{position:relative;width:min(100%,560px);max-height:min(760px,92vh);overflow:auto;background:#111a28;color:#f4f6fb;border:1px solid #344c70;border-radius:22px;padding:20px;direction:rtl}.csh-feature-panel h2{margin:0 0 12px;color:#f0cc87}.csh-feature-close{position:absolute;left:13px;top:10px;border:0;background:none;color:#d7ad62;font-size:28px}.csh-feature-tabs{display:flex;gap:8px;margin:14px 0}.csh-feature-tabs button{flex:1;padding:10px;border:1px solid #334b70;border-radius:12px;background:#0b111a;color:#cbd5e4}.csh-feature-tabs button.active{background:#d7ad62;color:#17130c;font-weight:800}.csh-feature-status{font-size:11px;color:#9eb0c9;margin:8px 0}.csh-feature-status.good{color:#77dca8}.csh-messages{display:grid;gap:8px;min-height:180px;max-height:360px;overflow:auto;padding:4px}.csh-msg{display:grid;gap:2px;max-width:84%;padding:9px 11px;border:1px solid #304666;border-radius:14px;background:#172437;justify-self:start}.csh-msg.mine{justify-self:end;background:#3b2e16;border-color:#876a32}.csh-msg b{font-size:11px;color:#f0cc87}.csh-msg span{font-size:13px;white-space:pre-wrap}.csh-msg small{font-size:10px;color:#92a4bc}.csh-empty{text-align:center;color:#91a0b5;padding:35px 10px}.csh-chat-form{display:flex;gap:8px;margin-top:10px}.csh-chat-form input,.csh-tid-label input{flex:1;min-width:0;background:#0b111a;border:1px solid #304666;color:#fff;border-radius:12px;padding:10px}.csh-tid-label{display:grid;gap:5px;font-size:12px;color:#aebbd0}.csh-tid-label+.csh-mini{margin-top:7px}.csh-supp{display:flex;align-items:center;gap:7px;margin:8px 0;padding:10px;border:1px solid #304666;background:#172437;border-radius:13px}.csh-supp>div{flex:1;min-width:0}.csh-supp b,.csh-supp small{display:block}.csh-supp small{font-size:11px;color:#9eb0c9}.csh-mini{border:1px solid #50698d;background:#172437;color:#e6edf7;border-radius:9px;padding:7px 9px;font:inherit;font-size:11px}.csh-mini.done{background:#1c5b43;border-color:#5fc995}.csh-mini.danger{color:#ffb2b2}.csh-feature-panel .btn{margin-top:12px;width:100%}@media(max-width:560px){.csh-feature-launch{left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 130px);font-size:12px}}html[data-theme=light] .csh-feature-panel{background:#f7ead8;color:#3b2108;border-color:#c9a878}html[data-theme=light] .csh-msg{background:#f0dfc5;border-color:#c9a878}'; document.head.appendChild(style);
+    const b=document.createElement('button');b.id='cshFeaturesBtn';b.className='csh-feature-launch';b.type='button';b.textContent=traineeMode?'💬 الشات والمكملات':'💬 متابعة المتدربين';b.addEventListener('click',open);document.body.appendChild(b);
+    window.addEventListener('csh:push-ready',registerToken); if(window.CSHPush&&CSHPush.getToken())registerToken();
+  }
+  window.CSHFeatures={open,sendMessage,registerToken};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+})();
