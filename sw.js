@@ -1,45 +1,203 @@
-/* Coach Shshtawi service worker: يخلّي التطبيق يفتح أوفلاين */
-const V='csh-v57';
-const FB='10.12.2';
-const SHELL=['./','./index.html','./trainee.html','./exercises.js','./foods.js','./diet-plans.js','./firebase-config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-mark.png','./icon-maskable-192.png','./icon-maskable-512.png'];
-const FB_ENTRY=['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>'https://www.gstatic.com/firebasejs/'+FB+'/'+f);
-const NET_TIMEOUT=4000; // لو النت ضعيف: بعد 4 ثواني نفتح من الكاش
+/* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
+const CACHE_NAME = 'csh-v58';
+const FONT_CACHE = 'csh-fonts-v2';
+const FB_VERSION = '10.12.2';
+const NETWORK_TIMEOUT = 4500;
 
-// تخزين مكتبات Firebase وكل الملفات اللي بتستوردها (بشكل متداخل) وقت التثبيت
-async function cacheFirebase(c,url,seen){
-  if(seen.has(url))return;seen.add(url);
-  try{
-    const res=await fetch(url);
-    if(!res.ok)return;
-    await c.put(url,res.clone());
-    const txt=await res.text();
-    const re=/(?:from|import)\s*["'](https:\/\/www\.gstatic\.com\/firebasejs\/[^"']+\.js)["']|["'](\.\/[^"']+\.js)["']/g;let m;const next=[];
-    while((m=re.exec(txt))){next.push(m[1]||new URL(m[2],url).href)}
-    await Promise.all(next.map(u=>cacheFirebase(c,u,seen)));
-  }catch(e){}
+// الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
+const APP_SHELL = [
+  './',
+  './index.html',
+  './trainee.html',
+  './exercises.js',
+  './foods.js',
+  './diet-plans.js',
+  './firebase-config.js',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './logo-mark.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png'
+];
+
+const FIREBASE_ENTRY = [
+  'firebase-app.js',
+  'firebase-auth.js',
+  'firebase-firestore.js'
+].map(file => `https://www.gstatic.com/firebasejs/${FB_VERSION}/${file}`);
+
+const STATIC_DESTINATIONS = new Set([
+  'document', 'script', 'style', 'image', 'font', 'manifest', 'worker'
+]);
+
+function isSameOrigin(url) {
+  return url.origin === self.location.origin;
 }
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(async c=>{
-  await Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})));
-  const seen=new Set();await Promise.all(FB_ENTRY.map(u=>cacheFirebase(c,u,seen)));
-}))});
-// النسخة الجديدة بتستنى لحد ما المستخدم يضغط "تحديث" في الصفحة
-self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='csh-fonts').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 
-function timeout(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);res(v)},er=>{clearTimeout(t);rej(er)})})}
+function isStaticRequest(request) {
+  return request.method === 'GET' && STATIC_DESTINATIONS.has(request.destination);
+}
 
-self.addEventListener('fetch',e=>{
-  const r=e.request,u=new URL(r.url);
-  if(r.method!=='GET')return;
-  // مكتبات Firebase: من الكاش الأول (الإصدار ثابت في الرابط)
-  if(u.hostname==='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/')){
-    e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>h||fetch(r).then(n=>{if(n.ok)c.put(r,n.clone());return n}))));return}
-  // خط Cairo: يتخزن بعد أول تحميل عشان يشتغل أوفلاين
-  if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com'){
-    e.respondWith(caches.open('csh-fonts').then(c=>c.match(r).then(h=>h||fetch(r).then(n=>{if(n.ok||n.type==='opaque')c.put(r,n.clone());return n}))));return}
-  // طلبات Firestore/Auth: متتخزنش (الـ SDK بيتصرف لوحده)
-  if(u.origin!==location.origin)return;
-  // صفحاتنا: الأحدث من النت لو متاح (بمهلة)، وإلا من الكاش
-  const fallback=()=>caches.match(r,{ignoreSearch:true}).then(h=>h||(r.mode==='navigate'?caches.match(/trainee/.test(u.pathname)?'./trainee.html':'./index.html'):undefined)||Response.error());
-  e.respondWith(timeout(fetch(r),NET_TIMEOUT).then(n=>{if(n.ok){const c=n.clone();caches.open(V).then(x=>x.put(r,c))}return n}).catch(fallback));
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('network-timeout')), ms);
+    promise.then(
+      value => { clearTimeout(timer); resolve(value); },
+      error => { clearTimeout(timer); reject(error); }
+    );
+  });
+}
+
+async function putIfValid(cache, request, response) {
+  if (response && (response.ok || response.type === 'opaque')) {
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
+async function cacheFirebase(cache, url, seen = new Set()) {
+  if (seen.has(url)) return;
+  seen.add(url);
+
+  try {
+    const request = new Request(url, { cache: 'reload' });
+    const response = await fetch(request);
+    if (!response.ok) return;
+    await cache.put(request, response.clone());
+
+    // Firebase modules import ملفات أخرى من نفس النطاق؛ خزّنها أيضًا.
+    const source = await response.text();
+    const imports = [];
+    const importPattern = /(?:from|import)\s*["'](https:\/\/www\.gstatic\.com\/firebasejs\/[^"']+\.js)["']/g;
+    let match;
+    while ((match = importPattern.exec(source))) imports.push(match[1]);
+    await Promise.all(imports.map(importUrl => cacheFirebase(cache, importUrl, seen)));
+  } catch (_) {
+    // فشل تخزين مكتبة خارجية لا يجب أن يمنع تثبيت التطبيق.
+  }
+}
+
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(APP_SHELL.map(async path => {
+    try {
+      const request = new Request(path, { cache: 'reload' });
+      const response = await fetch(request);
+      await putIfValid(cache, request, response);
+    } catch (_) {
+      // بعض الملفات الاختيارية قد لا تكون موجودة في كل نسخة منشورة.
+    }
+  }));
+
+  const seen = new Set();
+  await Promise.all(FIREBASE_ENTRY.map(url => cacheFirebase(cache, url, seen)));
+}
+
+self.addEventListener('install', event => {
+  event.waitUntil(precache());
+});
+
+// الصفحة تعرض للمستخدم خيار التحديث؛ لذلك لا نستبدل النسخة الحالية تلقائيًا.
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key => key !== CACHE_NAME && key !== FONT_CACHE)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+async function navigationFallback(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+
+  const path = new URL(request.url).pathname.toLowerCase();
+  const page = path.includes('trainee') ? './trainee.html' : './index.html';
+  return (await cache.match(page)) || Response.error();
+}
+
+async function networkFirstNavigation(request) {
+  try {
+    const response = await withTimeout(fetch(request), NETWORK_TIMEOUT);
+    if (response && response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(request, response.clone());
+      return response;
+    }
+    throw new Error(`navigation-${response ? response.status : 'failed'}`);
+  } catch (_) {
+    return navigationFallback(request);
+  }
+}
+
+async function staleWhileRevalidate(request, event) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+
+  const refresh = fetch(request).then(response => {
+    if (response && response.ok) return putIfValid(cache, request, response);
+    return response;
+  }).catch(() => null);
+
+  // حدّث الكاش في الخلفية، لكن أعد النسخة المخزنة فورًا إن وجدت.
+  event.waitUntil(refresh);
+  return cached || (await refresh) || Response.error();
+}
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // مكتبات Firebase ثابتة الإصدار: الكاش أولًا ثم الشبكة.
+  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        return putIfValid(cache, request, response);
+      } catch (_) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
+
+  // خط Cairo: يُحفظ بعد أول تحميل ويستمر حتى بعد إعادة تشغيل التطبيق.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith((async () => {
+      const cache = await caches.open(FONT_CACHE);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        return putIfValid(cache, request, response);
+      } catch (_) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
+
+  if (!isSameOrigin(url)) return;
+
+  if (request.mode === 'navigate' || request.destination === 'document') {
+    event.respondWith(networkFirstNavigation(request));
+    return;
+  }
+
+  // ملفات JavaScript/CSS والصور تُعرض من الكاش فورًا مع تحديث خلفي.
+  if (isStaticRequest(request)) {
+    event.respondWith(staleWhileRevalidate(request, event));
+  }
 });
