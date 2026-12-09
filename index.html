@@ -1212,13 +1212,17 @@ html[data-theme=light] #page-nutrition .nut-box b{color:#8a4b12}
 #dietRemain .rc b{display:block;font-size:13px}
 html[data-theme=light] #dietRemain{background:#f7ead6;border-color:#ceb699}
 #dietDay .btn.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
-#sugPick,#shopPick{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
-#sugPick.open,#shopPick.open{display:flex}
-#sugPick .fp,#shopPick .fp{background:#111925;border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:85vh;overflow-y:auto;padding:14px}
-#sugPick .fph,#shopPick .fph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#sugPick,#shopPick,#planPick{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#sugPick.open,#shopPick.open,#planPick.open{display:flex}
+#sugPick .fp,#shopPick .fp,#planPick .fp{background:#111925;border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:85vh;overflow-y:auto;padding:14px}
+#sugPick .fph,#shopPick .fph,#planPick .fph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 #sugPick .sgr,#shopPick .sgr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 #sugPick .sgr span:first-child,#shopPick .sgr span:first-child{flex:1}
-html[data-theme=light] #sugPick .fp,html[data-theme=light] #shopPick .fp{background:#f7ead6;border-color:#ceb699}
+#planPick .pl{display:block;width:100%;text-align:right;background:#0d1520;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;color:inherit;font:inherit;cursor:pointer}
+#planPick .pl b{display:block;color:var(--gold2);font-size:16px}
+#planPick .pl small{display:block;color:var(--muted);font-size:12px;line-height:1.7;margin-top:3px}
+html[data-theme=light] #planPick .pl{background:#f3e4cc;border-color:#ceb699}
+html[data-theme=light] #sugPick .fp,html[data-theme=light] #shopPick .fp,html[data-theme=light] #planPick .fp{background:#f7ead6;border-color:#ceb699}
 #foodPick .fr .sg{color:var(--gold2);font-size:11px;margin-top:3px;display:block}
 #foodPick .fr .best{background:var(--gold);color:#111;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;margin-inline-start:6px}
 #foodPick{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
@@ -1426,18 +1430,21 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="dsum" id="dietSummary"></div>
 <div id="dietRemain"></div>
 <div id="dietMeals"></div>
+<div class="dma"><button class="btn primary" type="button" onclick="CSH_DIET.plans()" style="width:100%;padding:12px;font-size:15px">📚 الأنظمة الجاهزة</button></div>
 <div class="dma"><button class="btn primary" type="button" onclick="CSH_DIET.suggest()" style="width:100%;padding:12px;font-size:15px">✨ اقترح نظام</button></div>
 <div class="dma"><button class="btn" type="button" onclick="CSH_DIET.adjust()">⚖️ اظبط الكميات</button><button class="btn" type="button" id="dietUndo" style="display:none" onclick="CSH_DIET.undoAdj()">↩︎ تراجع</button><button class="btn" type="button" onclick="CSH_DIET.shop()">🛒 قايمة المشتريات</button></div>
 <div class="dma"><button class="btn" type="button" onclick="CSH_DIET.addMeal()">＋ وجبة</button><button class="btn" type="button" onclick="CSH_DIET.copy()">نسخ النظام للواتساب</button><button class="btn" type="button" onclick="CSH_DIET.pdf()">PDF النظام</button><button class="btn danger" type="button" onclick="CSH_DIET.reset()">مسح النظام</button></div>
 <div class="dma"><button class="btn primary" type="button" onclick="CSH_DIET.send()" style="width:100%;padding:12px;font-size:15px">إرسال النظام للمتدرب</button></div>
 </div>
 <div id="shopPick" role="dialog" aria-modal="true" aria-label="قايمة المشتريات"><div class="fp"><div class="fph"><strong>🛒 قايمة المشتريات</strong><button type="button" onclick="CSH_DIET.closeShop()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="sgr"><span id="shopDtL">أيام التمرين في الأسبوع</span><input id="shopDt" class="dq" type="number" min="0" max="7" step="1" inputmode="numeric" value="4"><span>يوم</span></div><div class="sgr" id="shopRestRow"><span>أيام الراحة في الأسبوع</span><input id="shopDr" class="dq" type="number" min="0" max="7" step="1" inputmode="numeric" value="3"><span>يوم</span></div><div id="shopOut" style="white-space:pre-wrap;line-height:1.9;margin:10px 0;font-size:13px"></div><div style="display:flex;gap:8px"><button class="btn" type="button" style="flex:1;padding:12px" onclick="CSH_DIET.shopCopy()">نسخ للواتساب</button><button class="btn primary" type="button" style="flex:1;padding:12px" onclick="CSH_DIET.shopPdf()">PDF</button></div></div></div>
+<div id="planPick" role="dialog" aria-modal="true" aria-label="الأنظمة الجاهزة"><div class="fp"><div class="fph"><strong>📚 الأنظمة الجاهزة</strong><button type="button" onclick="CSH_DIET.closePlans()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="muted">اختار نظام وهيتحمّل في وجبات المتدرب (يوم التمرين أو الراحة حسب اللي مفتوح). تقدر تعدّل أي كمية أو بديل بعدها وتبعته له.</div><div id="planList"></div></div></div>
 <div id="sugPick" role="dialog" aria-modal="true" aria-label="اقتراح نظام"><div class="fp"><div class="fph"><strong>اقترح نظام</strong><button type="button" onclick="CSH_DIET.closeSug()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="muted">وزّع الماكروز على الوجبات بالنسب دي، وهيرشح أصناف من المكتبة بكميات محسوبة. بعدها عدّل زي ما تحب.</div><div id="sugRows"></div><div id="sugTot" class="dstat"></div><button class="btn primary" type="button" onclick="CSH_DIET.runSug()" style="width:100%;padding:12px;font-size:15px;margin-top:10px">ولّد النظام</button></div></div>
 <div id="foodPick" role="dialog" aria-modal="true" aria-label="اختيار صنف"><div class="fp"><div class="fph"><strong id="fpTitle">إضافة صنف</strong><button class="x" type="button" onclick="CSH_DIET.closePick()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><input id="fpQ" type="search" placeholder="ابحث عن صنف…" autocomplete="off"><div class="fc" id="fpCats"></div><div class="fl" id="fpList"></div></div></div>
 </section>
 </main><footer class="foot">COACH SHSHTAWI • COMPLETE EXERCISE & TRAINING SYSTEM<br>نسخة أولية قابلة للتطوير — المحتوى الأصلي محفوظ داخل مكتبة التمارين.</footer></div><div id="toast" class="toast hidden"></div>
 <script src="exercises.js"></script>
 <script src="foods.js"></script>
+<script src="diet-plans.js"></script>
 <script id="csh-lang">
 /* أسماء التمارين بالمصري في العرض بس — البيانات المتخزنة والتصنيف بيفضلوا بالإنجليزي */
 (function(){
@@ -5304,14 +5311,14 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   w.style.color=stale?'#ff8a8a':'';w.textContent=t}
  function save(){
    if(adjBak){adjBak=null;undoUI()}st.upd=Date.now();var id=cid();if(!id){label();return}
-   var B=bothMeals(),o=rd();o[id]={meals:B.train,rest:B.rest?{meals:B.rest}:null,cut:st.cut,updated:new Date().toISOString(),upd:st.upd,sentAt:st.sentAt||0,sentTarget:st.sentTarget||''};
+   var B=bothMeals(),o=rd();o[id]={meals:B.train,rest:B.rest?{meals:B.rest}:null,cut:st.cut,planTg:st.planTg||null,updated:new Date().toISOString(),upd:st.upd,sentAt:st.sentAt||0,sentTarget:st.sentTarget||''};
    try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){toast('تعذّر حفظ النظام');return}
    label()}
   function load(){adjBak=null;var id=cid(),d=id?rd()[id]:null;
    st.meals=d&&Array.isArray(d.meals)?d.meals:fresh();
    st.alt=d&&d.rest&&Array.isArray(d.rest.meals)?d.rest.meals:null;
    st.dt='train';st.cut=d&&d.cut!=null&&isFinite(+d.cut)?+d.cut:30;
-   st.sentAt=d?(d.sentAt||0):0;st.upd=d?(d.upd||0):0;st.sentTarget=d?(d.sentTarget||''):'';
+   st.planTg=d&&d.planTg?d.planTg:null;st.sentAt=d?(d.sentAt||0):0;st.upd=d?(d.upd||0):0;st.sentTarget=d?(d.sentTarget||''):'';
    [st.meals,st.alt||[]].forEach(function(ms){ms.forEach(function(m){m.items.forEach(function(it){if(!Array.isArray(it.alts))it.alts=[]})})});
    pm=null;pi=null;render();label();dayUI()}
   function bothMeals(){return {train:st.dt==='train'?st.meals:st.alt,rest:st.dt==='rest'?st.meals:st.alt}}
@@ -5410,7 +5417,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   var id=cid();if(!id){toast('اختار متدرب الأول');return}
   var B=bothMeals(),meals=buildMeals(B.train);
    if(!meals.length){toast('نظام يوم التمرين فاضي — أضف أصناف الأول');return}
-   var tg=curTg(),rm=B.rest?buildMeals(B.rest):[];
+   var tg=curTg()||st.planTg||null,rm=B.rest?buildMeals(B.rest):[];
    var payload={v:2,sentAt:Date.now(),target:tg?{kcal:tg.kcal,protein:tg.protein,carbs:tg.carbs,fat:tg.fat,goal:tg.goal}:null,meals:meals};
    if(rm.length&&tg){var r=restTg(tg);payload.rest={target:{kcal:r.kcal,protein:r.protein,carbs:r.carbs,fat:r.fat,goal:r.goal},meals:rm}}
   var O=window.cshOnline;if(!O){toast('الإرسال الأونلاين مش متاح في الصفحة دي');return}
@@ -5620,7 +5627,21 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   function shopCopy(){var x=shopData();if(!x.cats.length){toast('مفيش أصناف للنسخ');return}
    var txt=shopTxt(x);
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast('تم نسخ القايمة')},function(){toast('تعذّر النسخ')});else toast('تعذّر النسخ')}
+  /* ===== الأنظمة الجاهزة (CSH_PLANS من diet-plans.js): بتتحوّل لوجبات المتدرب بنفس شكل الأصناف والبدائل ===== */
+  var FNAME={};FOODS.forEach(function(f){FNAME[f.name]=f});
+  function planItems(p){return p.meals.map(function(m){return {id:uid(),name:m.name,items:m.items.filter(function(it){return FNAME[it.n]}).map(function(it){return {fid:FNAME[it.n].id,qty:+it.q,alts:(it.alts||[]).filter(function(a){return FNAME[a.n]}).map(function(a){return {fid:FNAME[a.n].id,qty:+a.q}})}})}})}
+  function plansUI(){var el=$('planList');if(!el)return;var P=window.CSH_PLANS;
+   if(!Array.isArray(P)||!P.length){el.innerHTML='<div class="empty">ملف الأنظمة الجاهزة (diet-plans.js) مش متحمّل.</div>';return}
+   el.innerHTML=P.map(function(p){var t=p.target||{};return '<button type="button" class="pl" data-plan="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+esc(p.goal||'')+' • بروتين '+r0(t.protein||0)+' • كارب '+r0(t.carbs||0)+' • دهون '+r0(t.fat||0)+'</small><small>'+esc(p.desc||'')+'</small></button>'}).join('')}
+  function openPlans(){if(!cid()){toast('اختار متدرب الأول');return}plansUI();var e=$('planPick');if(e)e.classList.add('open')}
+  function closePlans(){var e=$('planPick');if(e)e.classList.remove('open')}
+  function usePlan(id){var p=(window.CSH_PLANS||[]).find(function(x){return x.id===id});if(!p)return;
+   if(allItems().length&&!confirm('الوجبات الحالية هتتستبدل بـ '+p.name+'. تكمّل؟'))return;
+   st.meals=planItems(p);st.planTg=p.target?{kcal:p.target.kcal,protein:p.target.protein,carbs:p.target.carbs,fat:p.target.fat,goal:p.goal||''}:null;
+   pm=null;pi=null;render();save();closePlans();toast('اتحمّل '+p.name+' — عدّل وابعته للمتدرب')}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-plan]');if(b)usePlan(b.dataset.plan)});
   window.CSH_DIET={
+  plans:openPlans,closePlans:closePlans,
   addMeal:function(){var n=prompt('اسم الوجبة','وجبة '+(st.meals.length+1));if(n&&n.trim()){st.meals.push({id:uid(),name:n.trim(),items:[]});render();save()}},
   reset:function(){if(!confirm('مسح وجبات '+(st.dt==='rest'?'يوم الراحة':'يوم التمرين')+' والرجوع للوجبات الافتراضية؟'))return;st.meals=fresh();render();save()},
   copy:copyTxt,send:send,closePick:closePick,load:load,suggest:openSug,pdf:printDiet,adjust:runAdjust,undoAdj:undoAdj,shop:openShop,closeShop:closeShop,shopCopy:shopCopy,shopPdf:shopPdf,closeSug:closeSug,runSug:runSug};
