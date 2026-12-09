@@ -1266,7 +1266,34 @@ html[data-theme=light] #foodPick .fc button{background:#e8d5bb;color:#362212;bor
 html[data-theme=light] #foodPick .fc button.on{background:#ff952f;color:#fff;border-color:#ec9951}
 html[data-theme=light] #foodPick .fr b,html[data-theme=light] #dietPanel .dmt{color:#8a4b12}
 </style>
+
+<style id="csh-offline-ui-css">
+#cshOfflineStatus{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:50%;transform:translateX(50%) translateY(-12px);z-index:100001;width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #765b2b;border-radius:14px;background:rgba(35,27,14,.97);color:#f7e3b5;box-shadow:0 10px 30px #0008;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;font:13px/1.45 Cairo,system-ui,Tahoma,Arial,sans-serif}
+#cshOfflineStatus.is-visible{opacity:1;transform:translateX(50%) translateY(0);pointer-events:auto}
+#cshOfflineStatus.is-online{border-color:#347b5b;background:rgba(16,42,31,.97);color:#d6f5e3}
+#cshOfflineStatus.is-checking{border-color:#486b91;background:rgba(15,31,51,.97);color:#d9e8f8}
+#cshOfflineStatus .csh-os-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#e2b04e;box-shadow:0 0 0 4px #e2b04e22}
+#cshOfflineStatus.is-online .csh-os-dot{background:#6bd6a1;box-shadow:0 0 0 4px #6bd6a122}
+#cshOfflineStatus.is-checking .csh-os-dot{background:#8db9e8;box-shadow:0 0 0 4px #8db9e822;animation:cshOfflinePulse 1s ease-in-out infinite}
+#cshOfflineStatus .csh-os-copy{min-width:0;flex:1}
+#cshOfflineStatus strong,#cshOfflineStatus small{display:block}
+#cshOfflineStatus small{margin-top:2px;color:inherit;opacity:.78}
+#cshOfflineStatus button{flex:0 0 auto;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;padding:7px 10px;cursor:pointer;font:700 12px Cairo,system-ui,Tahoma,Arial,sans-serif}
+#cshOfflineStatus button:hover{background:#ffffff14}
+#cshOfflineStatus button:disabled{opacity:.55;cursor:wait}
+@keyframes cshOfflinePulse{50%{opacity:.4}}
+@media(max-width:520px){#cshOfflineStatus{align-items:flex-start;font-size:12px}#cshOfflineStatus button{padding:6px 8px}}
+html[data-theme=light] #cshOfflineStatus{background:#fff3df;border-color:#c18a4a;color:#5b3518;box-shadow:0 10px 30px #5c3a1826}
+html[data-theme=light] #cshOfflineStatus.is-online{background:#e5f4eb;border-color:#72ae88;color:#205c39}
+html[data-theme=light] #cshOfflineStatus.is-checking{background:#e7f0fb;border-color:#83a6ce;color:#244b76}
+</style>
 </head><body>
+
+<div id="cshOfflineStatus" role="status" aria-live="polite" aria-atomic="true" hidden>
+  <span class="csh-os-dot" aria-hidden="true"></span>
+  <span class="csh-os-copy"><strong id="cshOfflineTitle">أنت غير متصل بالإنترنت</strong><small id="cshOfflineText">التطبيق يعمل من البيانات المحفوظة، وتعديلاتك تُحفظ على هذا الجهاز.</small></span>
+  <button id="cshOfflineRetry" type="button">إعادة المحاولة</button>
+</div>
 <style id="csh-splash-zap">
 #cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
 #cshSplash .cs-wrap .cs-logo{display:block;width:100%;opacity:0;transform:scale(.5) rotate(-25deg);animation:cx-in .75s cubic-bezier(.2,1.4,.35,1) .05s forwards}
@@ -1483,6 +1510,59 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div id="foodPick" role="dialog" aria-modal="true" aria-label="اختيار صنف"><div class="fp"><div class="fph"><strong id="fpTitle">إضافة صنف</strong><button class="x" type="button" onclick="CSH_DIET.closePick()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><input id="fpQ" type="search" placeholder="ابحث عن صنف…" autocomplete="off"><div class="fc" id="fpCats"></div><div class="fl" id="fpList"></div></div></div>
 </section>
 </main><footer class="foot">COACH SHSHTAWI • COMPLETE EXERCISE & TRAINING SYSTEM<br>نسخة أولية قابلة للتطوير — المحتوى الأصلي محفوظ داخل مكتبة التمارين.</footer></div><div id="toast" class="toast hidden"></div>
+
+<script id="csh-offline-ui-js">
+(function(){
+  'use strict';
+  var bar=document.getElementById('cshOfflineStatus');
+  var title=document.getElementById('cshOfflineTitle');
+  var text=document.getElementById('cshOfflineText');
+  var retry=document.getElementById('cshOfflineRetry');
+  if(!bar||!title||!text||!retry)return;
+  var timer=0,checking=false,wasOffline=false;
+  function show(mode,headline,detail,withRetry){
+    clearTimeout(timer);
+    bar.hidden=false;
+    bar.classList.toggle('is-visible',true);
+    bar.classList.toggle('is-online',mode==='online');
+    bar.classList.toggle('is-checking',mode==='checking');
+    title.textContent=headline;text.textContent=detail;
+    retry.hidden=!withRetry;retry.disabled=mode==='checking';
+  }
+  function hide(){
+    clearTimeout(timer);bar.classList.remove('is-visible','is-online','is-checking');
+    timer=setTimeout(function(){bar.hidden=true},220);
+  }
+  function offline(){
+    wasOffline=true;
+    show('offline','أنت غير متصل بالإنترنت','التطبيق يعمل من البيانات المحفوظة، وتعديلاتك تُحفظ على هذا الجهاز.',true);
+  }
+  function online(){
+    if(!wasOffline){hide();return}
+    wasOffline=false;
+    show('online','تم استعادة الاتصال','يمكن الآن مزامنة البيانات وإرسال التعديلات للخدمات السحابية.',false);
+    timer=setTimeout(hide,4200);
+  }
+  function check(){
+    if(checking)return;
+    if(!navigator.onLine){offline();return}
+    checking=true;
+    show('checking','جارٍ التحقق من الاتصال…','نختبر الوصول إلى التطبيق قبل إخفاء تنبيه عدم الاتصال.',false);
+    var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+    var t=setTimeout(function(){if(ctrl)ctrl.abort()},5000);
+    fetch(location.href,{method:'GET',cache:'no-store',credentials:'same-origin',signal:ctrl?ctrl.signal:undefined}).then(function(r){
+      if(!r.ok)throw new Error('offline-check-failed');
+      wasOffline=false;online();
+    }).catch(function(){offline()}).finally(function(){clearTimeout(t);checking=false});
+  }
+  retry.addEventListener('click',check);
+  window.addEventListener('offline',offline);
+  window.addEventListener('online',check);
+  window.addEventListener('pageshow',function(){if(!navigator.onLine)offline()});
+  window.CSH_OFFLINE_UI={retry:check,isOffline:function(){return !navigator.onLine}};
+  if(!navigator.onLine)offline();
+})();
+</script>
 <script src="exercises.js"></script>
 <script src="foods.js"></script>
 <script src="diet-plans.js"></script>
