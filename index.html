@@ -1924,9 +1924,10 @@ function renderIntelligence(){
  <div class="ti-kpis"><div><b>${d.last.length}</b><small>سجلات آخر 14 يومًا</small></div><div><b>${d.activeDays}</b><small>أيام تدريب مسجلة</small></div><div><b>${total.toFixed(1)}</b><small>متوسط الجولات الأسبوعي المكافئ</small></div><div><b>${d.out.length}</b><small>ملاحظات الكابتن</small></div></div>
  <div class="ti-volume"><h4>حجم التدريب حسب العضلة</h4>${Object.keys(d.weekly).length?Object.entries(d.weekly).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<div class="ti-vol-row"><span>${esc(m)}</span><div class="ti-bar"><i style="width:${Math.min(100,n/32*100)}%"></i></div><b>${(n/2).toFixed(1)} / أسبوع</b></div>`).join(''):'<p class="muted">لا توجد مجموعات مسجلة في الفترة المحددة.</p>'}</div>
  <div class="ti-notes"><h4>ملاحظات واقتراحات الكابتن</h4>${d.out.map(x=>`<article class="ti-note ${x.kind}"><b>${labels[x.kind]} — ${esc(x.title)}</b><p>${esc(x.body)}</p></article>`).join('')||'<p class="muted">لا توجد إشارات تستدعي المراجعة وفق البيانات الحالية والإعدادات.</p>'}</div>
- <details class="ti-settings"><summary>إعداد أهداف حجم التدريب الأسبوعي حسب العضلة</summary><p class="muted">حدد النطاق الأسبوعي المستهدف لكل عضلة بنفسك. لن يصدر تنبيه أعلى/أقل من الحجم قبل إدخال نطاقك؛ لا توجد أرقام افتراضية مفروضة.</p><div id="tiTargetFields"></div><button class="btn primary" id="tiSaveTargets" type="button">حفظ حدود الحجم</button></details>
+ <details class="ti-settings"><summary>إعداد أهداف حجم التدريب الأسبوعي حسب العضلة</summary><p class="muted">حدد النطاق الأسبوعي المستهدف لكل عضلة بنفسك. لن يصدر تنبيه أعلى/أقل من الحجم قبل إدخال نطاقك؛ لا توجد أرقام افتراضية مفروضة.</p><button class="btn" id="tiPreset" type="button" style="margin-bottom:10px">اقتراح سريع: ١٠–٢٠ جولة أسبوعيًا لكل العضلات</button><p class="muted" style="font-size:11px;margin:0 0 8px">الزرار بيملا الخانات بس، راجعها وعدّل اللي تحتاجه وبعدين اضغط حفظ. ١٠–٢٠ نطاق شائع للتضخيم ومش مناسب لكل متدرب.</p><div id="tiTargetFields"></div><button class="btn primary" id="tiSaveTargets" type="button">حفظ حدود الحجم</button></details>
  <p class="ti-foot">طريقة الحساب: الجولات للعضلة الأساسية = 1 مجموعة، والعضلة المساعدة = 0.5 مجموعة. يعتمد التحليل على اسم العضلة المسجل في بيانات التمرين. لا يستنتج النظام الإصابة أو الجاهزية الطبية، ولا يغير البرنامج تلقائيًا.</p>`;
  renderTargetFields();
+ $('tiPreset')?.addEventListener('click',()=>{document.querySelectorAll('[data-ti-min]').forEach(el=>{el.value='10'});document.querySelectorAll('[data-ti-max]').forEach(el=>{el.value='20'});notify('اتملت الخانات ١٠–٢٠ — راجعها واضغط حفظ')});
 }
 function renderTargetFields(){
  const root=$('tiTargetFields');if(!root)return;const cfg=settings(),targets=cfg.targets||{};const names=[...new Set(exs().map(e=>muscleName(e)).filter(Boolean))].sort();
@@ -4275,14 +4276,19 @@ function renderPhotoCompare(photos){
  var first=function(n){return String(n||'').trim().split(/\s+/)[0]||''};
  var CL=function(){return rd('csh_clients_v1',[])};
  var byId=function(id){return CL().find(function(c){return c.id===id})};
- var TPL=[['report','📊 تقرير الأسبوع'],['encourage','💪 تشجيع'],['reminder','⏰ تذكير بالتمرين'],['renew','🔁 تجديد الاشتراك'],['welcome','👋 ترحيب بمتدرب جديد']];
+ var TPL=[['report','📊 تقرير الأسبوع'],['encourage','💪 تشجيع'],['reminder','⏰ تذكير بالتمرين'],['renew','🔁 تجديد الاشتراك'],['welcome','👋 ترحيب بمتدرب جديد'],['deload','🌿 أسبوع ديلود']];
 
  function weightInfo(cid){
   var m=rd('csh_measurements_v1',[]).filter(function(x){return x.clientId===cid&&x.weight!==''&&x.weight!=null&&isFinite(Number(x.weight))}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
   if(!m.length)return null;var l=m[m.length-1],p=m.length>1?m[m.length-2]:null;
   return {w:Number(l.weight),d:p?Math.round((Number(l.weight)-Number(p.weight))*10)/10:null}}
  function linkOf(cid){var l=rd('csh_online_links_v1',{})[cid];if(!l||!l.tid)return '';try{return new URL('trainee.html#'+l.tid,location.href).href}catch(e){return ''}}
- function build(c,t){
+ function rirLine(cid){
+   var d=new Date();d.setDate(d.getDate()-6);var p=function(n){return String(n).padStart(2,'0')},from=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+   var v=rd('csh_logs_v1',[]).filter(function(l){return l.clientId===cid&&String(l.date)>=from&&l.rir!==''&&l.rir!=null}).map(function(l){return l.rir==='5+'?5:parseFloat(l.rir)}).filter(function(x){return isFinite(x)});
+   if(!v.length)return '';var a=v.reduce(function(x,y){return x+y},0)/v.length,r=Math.round(a*10)/10;
+   return '🔥 شدة التمرين: '+(a<=1.5?'عالية':a<=3.5?'متوسطة':'خفيفة')+' (متوسط RIR '+r+')'}
+  function build(c,t){
   var f=first(c.name),sig='\n— الكابتن الششتاوي';
   var wk=(X().compliance().filter(function(z){return z.c.id===c.id})[0])||{done:0,planned:0};
   if(t==='report'){
@@ -4290,9 +4296,11 @@ function renderPhotoCompare(photos){
    if(wk.planned)L.push('🗓 التزامك: '+wk.done+' من '+wk.planned+' أيام');
    var pr=X().records(7).filter(function(p){return p.cid===c.id}).slice(0,3);
    L.push('🏆 '+(pr.length?'أرقام قياسية: '+pr.map(function(p){return p.ex+' '+p.w+' كجم'}).join('، '):'لسه مفيش رقم قياسي جديد — ركّز الأسبوع الجاي'));
-   var w=weightInfo(c.id);if(w)L.push('⚖️ الوزن: '+w.w+' كجم'+(w.d?(w.d<0?' (▼ '+Math.abs(w.d)+' عن القياس السابق)':w.d>0?' (▲ '+w.d+' عن القياس السابق)':' (ثابت)'):''));
+   var rl=rirLine(c.id);if(rl)L.push(rl);
+    var w=weightInfo(c.id);if(w)L.push('⚖️ الوزن: '+w.w+' كجم'+(w.d?(w.d<0?' (▼ '+Math.abs(w.d)+' عن القياس السابق)':w.d>0?' (▲ '+w.d+' عن القياس السابق)':' (ثابت)'):''));
    L.push('كمّل كده وأي سؤال أنا موجود 👊');return L.join('\n')+sig}
-  if(t==='encourage')return 'يا '+f+' شغلك الفترة دي رائع 🔥\nالاستمرارية هي اللي بتفرق، كمّل بنفس القوة والنتيجة هتبان قريب 💪'+sig;
+  if(t==='deload')return 'أهلًا '+f+' 👋\nشغلك آخر أسبوعين كان بشدة عالية جدًا، ودي أنسب لحظة لأسبوع ديلود (تخفيف) 🌿\nالأسبوع الجاي:\n• قلّل عدد الجولات حوالي النص\n• خفّف الأوزان حوالي ١٠٪\n• سيب كل جولة وانت لسه عندك ٣ تكرارات على الأقل (RIR 3+)\nوبعدها نرجع للبرنامج بقوة أكبر 💪'+sig;
+   if(t==='encourage')return 'يا '+f+' شغلك الفترة دي رائع 🔥\nالاستمرارية هي اللي بتفرق، كمّل بنفس القوة والنتيجة هتبان قريب 💪'+sig;
   if(t==='reminder')return 'أهلًا '+f+' 👋\nلاحظت إنك لسه مسجلتش كل تمارين الأسبوع'+(wk.planned?' ('+wk.done+' من '+wk.planned+' أيام)':'')+'.\nقولّي لو فيه حاجة عطلتك وأظبطلك البرنامج 💪'+sig;
   if(t==='renew'){var e=c.membershipEnd?(' (بينتهي '+c.membershipEnd+')'):'';return 'أهلًا '+f+' 👋\nاشتراكك'+e+' قرّب يخلص. تحب نجدده ونكمّل رحلة التطور؟ 💪'+sig}
   var lk=linkOf(c.id);
@@ -5731,6 +5739,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   x=document.createElement('div');x.id='homeLN';x.className='home-priority';a.parentNode.insertBefore(x,a.nextSibling);
   x.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ln]');if(!b)return;var id=b.dataset.id,k=b.dataset.ln;
    if(k==='prof'){if(window.openClientProfile)window.openClientProfile(id);return}
+   if(k==='deload'){if(window.__hxMsg)window.__hxMsg(id,'deload');return}
    if(k==='all'){window.go('nutrition');return}
    window.go('nutrition');
    setTimeout(function(){var s=document.getElementById('nutClient');if(!s)return;s.value=id;s.dispatchEvent(new Event('change',{bubbles:true}));
@@ -5741,7 +5750,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   var L=loadRows(),R=nutRows();
   var h='<article class="home-panel"><div class="home-panel-head"><div><h3>⚖️ شدة الحمل</h3><p>آخر ٧ أيام من RIR المسجل — إمتى تزوّد وإمتى تخفّف</p></div></div><div class="home-list">'
   +(L.length?L.slice(0,8).map(function(r){var c=r.cur;
-    return '<div class="home-item"><div style="flex:1;min-width:0"><strong>'+E(r.c.name)+'</strong><small>'+(c.lv?'<b style="color:'+LVC[c.lv]+'">'+LVT[c.lv]+'</b> • RIR '+N(c.avg)+' • ':'')+N(c.sets)+' جولة</small><small>'+E(tipOf(c,r.prev))+'</small></div><button class="btn" data-ln="prof" data-id="'+E(r.c.id)+'">الملف</button></div>'}).join('')
+    return '<div class="home-item"><div style="flex:1;min-width:0"><strong>'+E(r.c.name)+'</strong><small>'+(c.lv?'<b style="color:'+LVC[c.lv]+'">'+LVT[c.lv]+'</b> • RIR '+N(c.avg)+' • ':'')+N(c.sets)+' جولة</small><small>'+E(tipOf(c,r.prev))+'</small></div>'+(c.lv==='high'&&r.prev&&r.prev.lv==='high'&&c.n>=3?'<button class="btn" data-ln="deload" data-id="'+E(r.c.id)+'">📩 رسالة ديلود</button>':'')+'<button class="btn" data-ln="prof" data-id="'+E(r.c.id)+'">الملف</button></div>'}).join('')
    :'<div class="empty">لسه مفيش تمارين مسجلة آخر ٧ أيام.</div>')
   +'</div></article>'
   +'<article class="home-panel"><div class="home-panel-head"><div><h3>🍽️ التغذية</h3><p>حالة نظام كل متدرب — افتحه أو حمّل نظام جاهز</p></div><button data-ln="all">فتح التغذية ↗</button></div><div class="home-list">'
