@@ -344,6 +344,15 @@ html[data-theme=light] #food .tick.on{color:#fff}
 #xfPick .xfh .xbk{font-size:13px;color:var(--gold2)}
 #xfPick video{width:100%;max-height:40vh;border-radius:12px;background:#000;margin-bottom:8px;object-fit:cover}
 </style>
+<style id="csh-v50">
+.tt{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font-size:13px;line-height:1.8}.tt:empty{display:none}.tt b{color:var(--gold2);unicode-bidi:isolate}.tt .ttn{color:var(--mut);font-size:12px}
+.chal{border-color:var(--gold)}.chal.done{border-color:var(--ok)}.chal.done .dp-bar i{background:var(--ok)}
+.wu{margin:8px 0;border:1px dashed var(--line);border-radius:12px;padding:6px 10px;background:var(--panel2)}.wu>summary{cursor:pointer;font-weight:700;color:var(--gold2);font-size:13px}.wu .wucnt{color:var(--mut);font-weight:400;margin-inline-start:6px}.wun{color:var(--mut);font-size:12px;margin:6px 0}
+.wur{display:flex;align-items:center;gap:10px;width:100%;margin:5px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--txt);font:inherit;text-align:start;cursor:pointer}.wur b{flex:1;font-size:14px}.wur small{color:var(--mut)}.wur .wuc{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:12px;flex:none}.wur.on{border-color:var(--ok);opacity:.8}.wur.on .wuc{background:var(--ok);color:#06210f;border-color:var(--ok)}
+.pq{margin:6px 0 4px}.pqb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pqb input{width:76px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit}.pql{font-size:12.5px;color:var(--gold2);margin-top:4px}.pql.ok{color:var(--ok)}
+.frz{margin-top:8px;font-size:12.5px;color:var(--mut)}
+.ui-ring.full b{color:var(--gold2)}.ui-ring.full{animation:rgPulse 2.4s ease-in-out infinite}@keyframes rgPulse{50%{filter:drop-shadow(0 0 10px #e2b04eaa)}}
+</style>
 </head>
 <body>
 <style id="csh-splash-zap">
@@ -447,7 +456,7 @@ function start(){
    $('sync').textContent=s.metadata.fromCache?'غير متصل — بتشتغل من آخر نسخة':'متصل ✓';$('sync').className='status'+(s.metadata.fromCache?' pend':'');
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
    T=s.data();renderAll()});
-  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(300)),{includeMetadataChanges:true},s=>{
+  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(1000)),{includeMetadataChanges:true},s=>{
    LOGS=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
    const p=LOGS.some(l=>l.pending);if(p){$('sync').textContent='في سجلات مستنية المزامنة…';$('sync').className='status pend'}
    logsChanged();updateLast();updBadges();updCommit()},e=>console.error(e));
@@ -475,7 +484,7 @@ function renderAll(){
  $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
- {const k=JSON.stringify([T.program,T.feedback,T.goal]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();renderFood();renderHabits();updBadges();
+ {const k=JSON.stringify([T.program,T.feedback,T.goal,T.challenge]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();renderFood();renderHabits();updBadges();
 }
 let SETOPEN=false;
 function renderProg(){
@@ -484,7 +493,8 @@ function renderProg(){
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
- el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ FIRSTEX=items.length?String(items[0].id):'';
+ el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div><div id="tgtTop" class="tt"></div><div id="chalBox"></div>'+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>')+'<button type="button" class="btn shr" id="shImg">📤 ابعت البرنامج صورة (واتساب)</button>';
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
@@ -683,7 +693,7 @@ function exCard(it,tag,gi0){
  const mtb=tag?(it.methodNote?`<div class="mtb">${esc(it.methodNote)}</div>`:''):((it.methodName||it.group)?`<div class="mtb">⚡ ${esc(mAn(it.method,it.methodName))}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>`:'');
  return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(exName(it.id,it.en||it.ar))}</h3>${mtb}
  <div class="meta">${m}</div><button type="button" class="mini vidbtn" data-vq="${esc((exName(it.id,it.en||it.ar)||'')+' exercise proper form')}">🎥 شوف فيديو</button><button type="button" class="mini painbtn" data-pain="${id}" data-pn="${esc(exName(it.id,it.en||it.ar)||'')}">⚠️ حسيت بألم</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${GIFS.has(Number(it.id))?`<figure class="exgif"><img loading="lazy" decoding="async" width="300" height="200" src="${GIFD[it.id]}" alt="شكل حركة التمرين"><figcaption>رسم توضيحي للحركة — الجهاز أو القبضة ممكن تختلف شوية</figcaption></figure>`:''}${body}</details>`:''}
- ${exFb(it)}<div class="last" data-ex="${id}"></div><div class="sug" data-ex="${id}"></div>
+ ${exFb(it)}<div class="last" data-ex="${id}"></div><div class="sug" data-ex="${id}"></div>${String(it.id)===FIRSTEX?wuBlock(it):''}
  ${setsForm(it)}</article>`;
 }
 
@@ -833,16 +843,104 @@ function updateLast(){
  renderTargets();markDone();
 }
 function markDone(){
- {const gb=$('goalBox');if(gb)gb.innerHTML=goalHtml()}
+ {const gb=$('goalBox');if(gb)gb.innerHTML=goalHtml()}{const cb=$('chalBox');if(cb)cb.innerHTML=chalHtml()}try{updTopTgt();wuRefresh()}catch(e){console.error(e)}
  try{checkBadges()}catch(e){console.error(e)}
  const el=$('prog');if(!el)return;const td=today();let done=0,tot=0;
  el.querySelectorAll('article.ex[data-id]').forEach(a=>{tot++;const ok=exDone(a.dataset.id);a.classList.toggle('done',ok);if(ok)done++});
- {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=new Set(LOGS.filter(l=>l.kind==='workout'&&l.date>=ymd(t0)).map(l=>l.date)).size;const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};ring('r1',done,tot);ring('r2',wd,(T&&T.program&&T.program.days&&T.program.days.length)||0)}
- if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen){fx('day');if(window.cshParty)window.cshParty()}}
+ let wkFired=false;
+ {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=new Set(LOGS.filter(l=>l.kind==='workout'&&l.date>=ymd(t0)).map(l=>l.date)).size;const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};const pl=(T&&T.program&&T.program.days&&T.program.days.length)||0;ring('r1',done,tot);ring('r2',wd,pl);{const r2=$('r2');if(r2)r2.classList.toggle('full',pl>0&&wd>=pl)}wkFired=wkCelebrate(wd,pl,ymd(t0))}
+ if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen&&!wkFired){fx('day');if(window.cshParty)window.cshParty()}}
+ try{if(!wkFired)chalCheck()}catch(e){console.error(e)}
  const bar=$('dayProg');if(!bar)return;
  bar.innerHTML=tot?`<bdi dir="ltr">${done}/${tot}</bdi>${done===tot?' ✓':''}`:'';
  const fb=$('dayBar');if(fb)fb.innerHTML=tot?`<div class="dp-bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>`+(done===tot?'<div class="dp-ok">🎉 برافو، خلصت اليوم!</div>':'<div class="dp-left">باقي '+(tot-done)+(tot-done===1?' تمرين':' تمارين')+' في جلسة النهارده</div>')+(()=>{const o=loadOf(LOGS.filter(l=>l.kind==='workout'&&l.date===td));return `<div class="lvl">شدة النهارده: ${o.lv?lvBadge(o)+' (متوسط RIR '+o.avg+')':'سجّل RIR في آخر جولة عشان تعرفها'}</div>`})():''
 }
+
+// ===== v50: تسخين محسوب • بروتين سريع • أسبوع كامل • تحدي الشهر • رقمك السابق =====
+let FIRSTEX='';const WUO={};
+const arN=(n,a,b,c,d)=>n===1?a:n===2?b:n>=3&&n<=10?n+' '+c:n+' '+d;
+const hsa=n=>n===1?'حصة':n===2?'حصتين':arN(n,'','', 'حصص','حصة');
+const yom=n=>n===1?'يوم':n===2?'يومين':arN(n,'','','أيام','يوم');
+const fmtW=v=>String(Math.round(v*10)/10);
+const r25=v=>Math.max(2.5,Math.round(v/2.5)*2.5);
+const WU_P=[[.4,10],[.6,5],[.8,3],[.9,1]];
+const wuKey=()=>'csh_wu_'+tid+'_'+today();
+function wuTicks(){try{return JSON.parse(localStorage.getItem(wuKey())||'{}')||{}}catch(e){return {}}}
+function wuBase(it){
+ const id=String(it.id),t=nextTarget(id);
+ if(t&&t.w>0)return {w:t.w,src:'هدف النهارده'};
+ const l=lastLogOf(id);
+ if(l){const ps=Array.isArray(l.perSet)&&l.perSet.length?l.perSet:[{weight:l.weight}];const w=Math.max(0,...ps.map(x=>Number(x.weight)||0));if(w>0)return {w,src:'آخر وزن سجّلته'}}
+ return null}
+function wuBlock(it){
+ const id=String(it.id),b=wuBase(it),tk=wuTicks()[id]||[];let rows,n;
+ if(b){n=WU_P.length;
+  rows=`<div class="wun">مبني على ${b.src}: <b dir="ltr">${fmtW(b.w)} كجم</b> • مش بيتسجّل في سجلّك</div>`+WU_P.map((p,i)=>{const on=tk.includes(i);return `<button type="button" class="wur${on?' on':''}" data-wu="${esc(id)}" data-i="${i}" aria-pressed="${on?'true':'false'}"><span class="wuc">${on?'✓':i+1}</span><b dir="ltr">${fmtW(r25(b.w*p[0]))} كجم × ${p[1]}</b><small>${Math.round(p[0]*100)}٪</small></button>`}).join('')}
+ else{const g=['٥ دقايق كارديو خفيف (مشي سريع أو عجلة)','جولة خفيفة جدًا ١٥ تكرار','جولة خفيفة ١٠ تكرار'];n=g.length;
+  rows=`<div class="wun">مفيش وزن سابق للتمرين ده — تسخين عام • مش بيتسجّل في سجلّك</div>`+g.map((t,i)=>{const on=tk.includes(i);return `<button type="button" class="wur${on?' on':''}" data-wu="${esc(id)}" data-i="${i}" aria-pressed="${on?'true':'false'}"><span class="wuc">${on?'✓':i+1}</span><b>${t}</b></button>`}).join('')}
+ return `<details class="wu" data-wu-d="${esc(id)}" data-sig="${b?b.w:'g'}"${WUO[id]?' open':''}><summary>🔥 تسخين <span class="wucnt">${tk.filter(i=>i<n).length}/${n}</span></summary>${rows}</details>`}
+function wuRefresh(){
+ if(!FIRSTEX)return;const d=document.querySelector('details.wu[data-wu-d="'+FIRSTEX+'"]');if(!d)return;
+ const its=(T&&T.program&&T.program.items)||[],it=its.find(x=>String(x.id)===FIRSTEX&&(Number(x.day)||0)===day)||its.find(x=>String(x.id)===FIRSTEX);if(!it)return;
+ const b=wuBase(it),sig=String(b?b.w:'g');
+ if(d.dataset.sig!==sig)d.outerHTML=wuBlock(it)}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wuD!==undefined)WUO[d.dataset.wuD]=d.open},true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-wu]');if(!b)return;
+ const id=b.dataset.wu,i=+b.dataset.i,m=wuTicks(),a=m[id]||[],k=a.indexOf(i);
+ if(k>=0)a.splice(k,1);else a.push(i);m[id]=a;try{localStorage.setItem(wuKey(),JSON.stringify(m))}catch(x){}
+ const on=a.includes(i);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');b.querySelector('.wuc').textContent=on?'✓':String(i+1);
+ const d=b.closest('details.wu'),c=d&&d.querySelector('.wucnt');if(c)c.textContent=a.filter(v=>v<d.querySelectorAll('.wur').length).length+'/'+d.querySelectorAll('.wur').length;
+ if(on)fx('set')});
+function updTopTgt(){
+ const el=$('tgtTop');if(!el)return;
+ const p=T&&T.program;if(!p||!Array.isArray(p.items)){el.innerHTML='';return}
+ const it=p.items.filter(x=>(Number(x.day)||0)===day).find(x=>!exDone(x.id));
+ const l=it&&lastLogOf(it.id);if(!l){el.innerHTML='';return}
+ const ps=(Array.isArray(l.perSet)&&l.perSet.length?l.perSet:[{weight:l.weight,reps:l.reps}]).map(s=>({weight:Number(s.weight)||0,reps:Number(s.reps)||0})).filter(s=>s.reps>0);
+ if(!ps.length){el.innerHTML='';return}
+ const top=topOf(ps),t=nextTarget(String(it.id)),f=(w,r)=>(w>0?fmtW(w)+' كجم × ':'')+r;
+ el.innerHTML=`<div class="ttn">${esc(exName(it.id,it.en||it.ar))}</div>رقمك السابق <b>${f(top.weight,top.reps)}</b>${t?` • هدفك النهارده <b>${f(t.w,t.r)}</b> ${t.kind==='up'?'⬆️':'🎯'}`:' • كرّر نفس الأداء'}`}
+function wkCelebrate(wd,pl,wsKey){
+ if(!(pl>0&&wd>=pl))return false;
+ const k='csh_wkparty_'+tid+'_'+wsKey;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}
+ if(seen)return false;
+ const before=new Set(LOGS.filter(l=>l.kind==='workout'&&l.date>=wsKey&&l.date!==today()).map(l=>l.date)).size;
+ if(before>=pl||!LOGS.some(l=>l.kind==='workout'&&l.date===today()))return false;
+ fx('day');try{navigator.vibrate&&navigator.vibrate([80,50,80,50,220])}catch(e){}
+ if(window.cshParty)window.cshParty('🔥 قفلت أسبوعك!\n'+pl+' من '+pl+' حصص ✅');return true}
+function chalParts(){
+ const c=T&&T.challenge;if(!c||!(Number(c.target)>0)||!c.from||!c.to)return null;
+ const td=today(),over=td>String(c.to);
+ if(over){const d=pd(c.to);d.setDate(d.getDate()+4);if(td>=ymd(d))return null}
+ const t=Number(c.target),days=new Set(LOGS.filter(l=>l.kind==='workout'&&l.date>=c.from&&l.date<=c.to).map(l=>l.date)).size;
+ return {title:c.title||'تحدي الشهر',days,t,pct:Math.min(100,Math.round(days/t*100)),done:days>=t,over,left:over?0:Math.max(0,Math.round((pd(c.to)-cairoDay0())/864e5))}}
+function chalHtml(){
+ const c=chalParts();if(!c)return '';const need=Math.max(0,c.t-c.days);
+ const n=c.done?'🎉 خلّصت التحدي — برافو!':c.over?'التحدي انتهى — كلّم الكابتن عن التحدي الجاي':(c.left>0?'باقي '+yom(c.left):'آخر يوم في التحدي')+' • محتاج '+hsa(need);
+ return `<section class="goal chal${c.done?' done':''}"><div class="dp-top"><span>🏁 ${esc(c.title)}</span><b><bdi dir="ltr">${c.days} / ${c.t}</bdi></b></div><div class="dp-bar"><i style="width:${c.pct}%"></i></div><div class="goal-n">${n}</div></section>`}
+function chalCheck(){
+ const c=chalParts();if(!c||!c.done||!T.challenge)return;
+ const k='csh_chalparty_'+tid+'_'+T.challenge.from;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}
+ if(seen||!LOGS.some(l=>l.kind==='workout'&&l.date===today()))return;
+ const go=()=>{fx('day');if(window.cshParty)window.cshParty('🏁 خلّصت '+c.title+'!\n'+hsa(c.days)+' ✅')};
+ document.querySelector('.cx-party')?setTimeout(go,3600):go()}
+function pqRow(p,g){
+ if(!(g>0))return '';const left=Math.max(0,Math.round(g-p));
+ return `<div class="pq"><div class="pqb">${[10,20,30].map(n=>`<button type="button" class="mini" data-pq="${n}">+${n} جم</button>`).join('')}<input id="pqIn" type="number" inputmode="decimal" min="1" max="300" placeholder="جم" aria-label="جرامات بروتين"><button type="button" class="mini" data-pq="in">＋ أضف</button></div><div class="pql${left?'':' ok'}">${left?'فاضلك '+fN(left)+' جم بروتين':'✅ حققت هدف البروتين'}</div></div>`}
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-pq]');if(!b)return;
+ const g=b.dataset.pq==='in'?parseFloat(String((($('pqIn')||{}).value)||'').replace(',','.')):Number(b.dataset.pq);
+ if(!(g>0&&g<=300)){toast('اكتب جرامات البروتين (من ١ لـ ٣٠٠)');return}
+ const a=xItems();a.push({cust:{name:'بروتين سريع',k:400,p:100,c:0,f:0},g:Math.round(g*10)/10});xStore(a);renderFood();toast('+'+fN(g)+' جم بروتين اتضافت')});
+function checkProt(N,tk){
+ const g=Number(N&&N.target&&N.target.protein);if(!(g>0)||!window.__save)return;
+ let p=0;(N.meals||[]).forEach((m,i)=>{if(tk[i]&&m.total)p+=Number(m.total.p)||0});p+=xTotals().p;
+ if(p<g*0.95)return;
+ const k='csh_prot_'+tid+'_'+today();let seen=null;try{seen=localStorage.getItem(k)}catch(e){}
+ if(seen)return;try{localStorage.setItem(k,'1')}catch(e){}
+ const h=habLoad(),o={kind:'habit',date:today(),water:h.w,prot:1};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;
+ window.__save(o);toast('🥩 حققت هدف البروتين النهارده!');fx('badge')}
 
 // ===== شريط الهدف =====
 function goalParts(){
@@ -865,12 +963,13 @@ function badgeList(){
  w.forEach(l=>{const k=String(l.exerciseId||l.exercise),wt=Number(l.weight)||0;if(wt>0)(g[k]=g[k]||{})[l.date]=Math.max((g[k][l.date]||0),wt);
   const v=Array.isArray(l.perSet)&&l.perSet.length?l.perSet.reduce((a,x)=>a+x.weight*x.reps,0):(Number(l.sets)||0)*(Number(l.reps)||0)*wt;dv[l.date]=(dv[l.date]||0)+v});
  Object.values(g).forEach(m=>{let mx=0;Object.keys(m).sort().forEach(d=>{if(mx>0&&m[d]>mx)pr=true;mx=Math.max(mx,m[d])})});
- const mv=Math.round(Math.max(0,...Object.values(dv))),st=n?commitStats().streak:0;
+ const mv=Math.round(Math.max(0,...Object.values(dv))),cs=n?commitStats():{dayStreak:0,fullWeeks:0,fullRun:0},st=cs.dayStreak,fg=Object.values(foodDayMap()).filter(v=>v==='good').length,pdN=new Set(LOGS.filter(l=>l.kind==='habit'&&l.prot).map(l=>l.date)).size;
  const B=(id,ic,t,d,have,max)=>({id,ic,t,d,ok:have>=max,p:Math.min(have,max),max});
  return [B('first','🌱','أول خطوة','سجّلت أول حصة',n,1),B('s10','💪','10 حصص','عشر أيام تمرين',n,10),B('s25','🔥','25 حصة','خمسة وعشرين يوم تمرين',n,25),B('s50','🏆','50 حصة','نص مية يوم تمرين',n,50),
-  B('str3','⚡','3 أيام ورا بعض','التزام متتالي',st,3),B('pr','🚀','رقم قياسي','كسرت رقمك السابق',pr?1:0,1),B('ton','🏋️','طن في يوم','١٠٠٠ كجم حجم تدريب في يوم',mv,1000)]
+  B('str3','⚡','3 أيام ورا بعض','التزام متتالي',st,3),B('pr','🚀','رقم قياسي','كسرت رقمك السابق',pr?1:0,1),B('ton','🏋️','طن في يوم','١٠٠٠ كجم حجم تدريب في يوم',mv,1000),
+  B('wk1','📅','أسبوع كامل','قفلت كل حصص أسبوع',cs.fullWeeks,1),B('wk4','🗓️','٤ أسابيع كاملة','٤ أسابيع كاملة ورا بعض',cs.fullRun,4),B('food30','🥗','٣٠ يوم أكل','٣٠ يوم التزام بالأكل',fg,30),B('prot7','🥩','٧ أيام بروتين','حققت هدف البروتين ٧ أيام',pdN,7)]
 }
-const BTIER={first:'b',s10:'b',s25:'s',s50:'g',str3:'s',pr:'g',ton:'g'};let _mid=0;
+const BTIER={first:'b',s10:'b',s25:'s',s50:'g',str3:'s',pr:'g',ton:'g',wk1:'s',wk4:'g',food30:'g',prot7:'s'};let _mid=0;
 function medal(x){
  const tr=x.ok?(BTIER[x.id]||'g'):'x',u='mc'+(++_mid),C=2*Math.PI*26,pg=x.ok?0:Math.min(1,x.p/x.max);
  const r1=x.ok?'#d9453a':'var(--lk2)',r2=x.ok?'#2f6fd8':'var(--lk1)';
@@ -1073,12 +1172,12 @@ function checkFoodDone(){
  const s=foodStreak(foodDayMap());
  try{if(navigator.vibrate)navigator.vibrate([60,40,60])}catch(e){}
  if(window.cshParty)window.cshParty('🎉 كملت أكل النهارده!\n'+fN(ek)+' سعر'+(s>1?' • 🔥 '+s+' أيام التزام':'')+' ✅')}
-function macroBars(N,tk){
+function macroBars(N,tk,q){
  const tg=N.target;if(!tg||!tg.kcal)return '';
  let p=0,c=0,f=0;(N.meals||[]).forEach((m,i)=>{if(tk[i]&&m.total){p+=Number(m.total.p)||0;c+=Number(m.total.c)||0;f+=Number(m.total.f)||0}});
   {const X=xTotals();p=Math.round(p+X.p);c=Math.round(c+X.c);f=Math.round(f+X.f)}
  const row=(nm,x,g,col)=>g?`<div class="mb"><span>${nm}</span><div class="nbar"><i style="width:${Math.min(100,Math.round(x/g*100))}%;background:${col}"></i></div><b>${fN(x)}/${fN(g)}</b></div>`:'';
- return row('بروتين',p,Number(tg.protein),'#6bd6a1')+row('كارب',c,Number(tg.carbs),'#7aa8f0')+row('دهون',f,Number(tg.fat),'#f0cc87')}
+ return row('بروتين',p,Number(tg.protein),'#6bd6a1')+(q?pqRow(p,Number(tg.protein)):'')+row('كارب',c,Number(tg.carbs),'#7aa8f0')+row('دهون',f,Number(tg.fat),'#f0cc87')}
 // ===== أكلة برّه النظام: بتتحفظ على الموبايل لليوم وبتتحسب في سعرات وماكروز النهارده =====
 const XK=()=>'csh_xfood_'+tid+'_'+today();
 function xItems(){try{const a=JSON.parse(localStorage.getItem(XK())||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
@@ -1259,12 +1358,12 @@ function renderFood(){
  N.meals.forEach((m,i)=>{if(tk[i]){done++;ek+=Number(m.total&&m.total.k)||0}});
  const tg=N.target;ek+=Math.round(xTotals().kcal);let h=selfBar(N)+dtCard();
  if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
- h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,tk)}</section>`;
+ h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,tk,true)}</section>`;
  h+=adhCard();h+=N.meals.map((m,i)=>{const t=m.total||{};return `<section class="ex meal${tk[i]?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${tk[i]?' on':''}" data-meal="${i}" aria-pressed="${tk[i]?'true':'false'}">${tk[i]?'✓ أكلتها':'أكلتها'}</button></div>`+
   (m.items||[]).map((it,j)=>`<div class="mi"><div class="mn"><b>${esc(it.n)}</b><span>${fq(it)}</span></div>${it.alts&&it.alts.length?`<details data-d="${i}-${j}"><summary>بدائل (${it.alts.length})</summary>${it.alts.map(a=>`<div class="ma">أو <b>${esc(a.n)}</b> — ${fq(a)} <small>• ${fN(a.k)} سعر</small></div>`).join('')}</details>`:''}</div>`).join('')+`</section>`}).join('');
  h+=xCard();h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG'))+'':''}</p>`;
  el.innerHTML=h;
- el.querySelectorAll('details[data-d]').forEach(d=>{if(open.includes(d.dataset.d))d.open=true});habRender()}
+ el.querySelectorAll('details[data-d]').forEach(d=>{if(open.includes(d.dataset.d))d.open=true});habRender();try{checkProt(N,tk)}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-meal],[data-fsave]');if(!b)return;
  const N=nutView();if(!N||!N.meals)return;
@@ -1303,15 +1402,33 @@ function commitStats(){
  ws.setDate(t0.getDate()-(t0.getDay()+1)%7); // الأسبوع بيبدأ السبت
  const week=[];for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const k=ymd(d);week.push({k,done:set.has(k),today:k===ymd(t0)})}
  const c=new Date(t0);if(!set.has(ymd(c)))c.setDate(c.getDate()-1);
- let streak=0;while(set.has(ymd(c))){streak++;c.setDate(c.getDate()-1)}
+ let dayStreak=0;while(set.has(ymd(c))){dayStreak++;c.setDate(c.getDate()-1)}
  const last=[...set].sort().pop(),gap=last?Math.round((t0-pd(last))/864e5):null;
  const planned=T&&T.program&&Array.isArray(T.program.days)?T.program.days.length:0;
- return {week,days:week.filter(x=>x.done).length,streak,gap,planned}
+ // السلسلة بالأسابيع: الأسبوع بيتحسب لو حققت (المخطط − ١) حصة على الأقل = تجميد حصة واحدة. أيام الراحة المجدولة ما بتكسرش حاجة.
+ const need=Math.max(1,planned),keep=need>1?need-1:1;
+ const wkOf=s=>{const d=pd(s);d.setDate(d.getDate()-(d.getDay()+1)%7);return ymd(d)};
+ const wk={};set.forEach(k=>{const w=wkOf(k);wk[w]=(wk[w]||0)+1});
+ const sorted=[...set].sort(),fw=sorted.length?wkOf(sorted[0]):null,curK=ymd(ws),thisN=wk[curK]||0;
+ let streak=0,froze=0,fullWeeks=0,fullRun=0,run=0;
+ if(fw){
+  const w=new Date(ws);
+  for(let i=0;i<260;i++){const k=ymd(w);if(k<fw)break;const x=wk[k]||0,ok=x>=keep;
+   if(k===curK){if(ok)streak++}
+   else if(ok){streak++;if(x<need)froze++}
+   else if(k!==fw)break;
+   w.setDate(w.getDate()-7)}
+  const w2=pd(fw);
+  for(let i=0;i<260;i++){const k=ymd(w2);if(k>curK)break;
+   if((wk[k]||0)>=need){fullWeeks++;run++;if(run>fullRun)fullRun=run}else if(k!==curK)run=0;
+   w2.setDate(w2.getDate()+7)}
+ }
+ return {week,days:week.filter(x=>x.done).length,streak,dayStreak,gap,planned,need,keep,thisN,fullWeeks,fullRun,froze}
 }
 function flameSvg(st){
- const lv=st<=0?0:st<3?1:st<7?2:st<14?3:4,w=lv?Math.min(92,34+st*3.4):34;
+ const lv=st<=0?0:st<2?1:st<4?2:st<8?3:4,w=lv?Math.min(92,34+st*8):34;
  const o=lv?'url(#ff-o)':'var(--line)',i=lv?'url(#ff-i)':'var(--panel2)';
- return `<svg class="flame lv${lv}" viewBox="0 0 64 80" style="width:${w.toFixed(0)}px" role="img" aria-label="سلسلة ${st} يوم"><defs><linearGradient id="ff-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#ff6a1a"/><stop offset="1" stop-color="#d3260a"/></linearGradient><linearGradient id="ff-i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffb100"/></linearGradient></defs>`
+ return `<svg class="flame lv${lv}" viewBox="0 0 64 80" style="width:${w.toFixed(0)}px" role="img" aria-label="سلسلة ${st} أسبوع"><defs><linearGradient id="ff-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#ff6a1a"/><stop offset="1" stop-color="#d3260a"/></linearGradient><linearGradient id="ff-i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffb100"/></linearGradient></defs>`
   +`<path d="M32 2C34 18 52 28 52 50C52 66 43 78 32 78C21 78 12 66 12 50C12 40 17 34 21 28C22 36 26 38 28 38C26 26 28 12 32 2Z" style="fill:${o}"/>`
   +`<path d="M32 34C33 44 42 48 42 58C42 68 37 74 32 74C27 74 22 68 22 58C22 50 28 46 32 34Z" style="fill:${i}"/>`
   +(lv>=3?'<path d="M32 50C33 56 37 58 37 63C37 68 35 71 32 71C29 71 27 68 27 63C27 59 30 56 32 50Z" fill="#fff"/>':'')
@@ -1320,17 +1437,19 @@ function flameSvg(st){
 }
 function commitCard(){
  if(!LOGS.some(l=>l.kind==='workout'))return '';
- const s=commitStats(),td=(s.week.find(x=>x.today)||{}).done,lv=s.streak<=0?0:s.streak<3?1:s.streak<7?2:s.streak<14?3:4;
+ const s=commitStats(),lv=s.streak<=0?0:s.streak<2?1:s.streak<4?2:s.streak<8?3:4;
  const nm=['ابدأ شعلتك','شرارة ✨','شعلة','نار مولّعة','نار ما بتطفيش'][lv];
- const hint=s.streak>0?(td?'تمام النهارده ✓ — كمّل بكرة':'تمرّن النهارده عشان الشعلة ما تنطفيش'):'سجّل تمرين النهارده وولّع أول شعلة';
- const flame=`<div class="flm lv${lv}"><div class="fl">${flameSvg(s.streak)}</div><div class="ft"><b>${s.streak}</b><span>${s.streak===1?'يوم متتالي':'أيام متتالية'} • ${nm}</span><small>${hint}</small></div></div>`;
- return `<section class="cp"><h3>التزامك</h3>${flame}<div class="cmgrid"><div><b><bdi dir="ltr">${s.days}${s.planned>1?' / '+s.planned:''}</bdi></b><small>أيام التمرين هذا الأسبوع</small></div><div><b>${s.gap===null?'—':s.gap===0?'النهارده':s.gap}</b><small>${s.gap>0?'يوم من آخر تمرين':'آخر تمرين'}</small></div></div><div class="cmweek">${s.week.map((x,i)=>`<span class="${x.done?'on':''}${x.today?' td':''}">${WD[i]}${x.done?' ✓':''}</span>`).join('')}</div></section>`
+ const full=s.thisN>=s.need,miss=Math.max(0,s.need-s.thisN);
+ const hint=s.streak>0?(full?'أسبوعك كامل ✓ — كمّل الأسبوع الجاي':'ناقص '+hsa(miss)+' يكمّل أسبوعك'):'اتمرّن '+hsa(s.keep)+' الأسبوع ده وولّع أول شعلة';
+ const flame=`<div class="flm lv${lv}"><div class="fl">${flameSvg(s.streak)}</div><div class="ft"><b>${s.streak}</b><span>${s.streak===1?'أسبوع متتالي':s.streak===2?'أسبوعين متتاليين':'أسابيع متتالية'} • ${nm}</span><small>${hint}</small></div></div>`;
+ const frz=s.need>1?`<div class="frz">❄️ تجميد: تقدر تفوّت حصة واحدة في الأسبوع وسلسلتك تفضل شغالة${s.froze?' • استخدمته '+(s.froze===1?'مرة':s.froze===2?'مرتين':s.froze+' مرات'):''}</div>`:'';
+ return `<section class="cp"><h3>التزامك</h3>${flame}${frz}<div class="cmgrid"><div><b><bdi dir="ltr">${s.days}${s.planned>1?' / '+s.planned:''}</bdi></b><small>أيام التمرين هذا الأسبوع</small></div><div><b>${s.gap===null?'—':s.gap===0?'النهارده':s.gap}</b><small>${s.gap>0?'يوم من آخر تمرين':'آخر تمرين'}</small></div></div><div class="cmweek">${s.week.map((x,i)=>`<span class="${x.done?'on':''}${x.today?' td':''}">${WD[i]}${x.done?' ✓':''}</span>`).join('')}</div></section>`
 }
 function updCommit(){
  const el=$('cmLine');if(!el)return;
  if(!LOGS.some(l=>l.kind==='workout')){el.innerHTML='';return}
  const s=commitStats();
- el.textContent=(s.streak>0?'🔥 '+s.streak:'💪 ابدأ النهارده')+' • '+s.days+(s.planned>1?'/'+s.planned:'')+' هذا الأسبوع'
+ el.textContent=(s.streak>0?'🔥 '+(s.streak===1?'أسبوع':s.streak===2?'أسبوعين':s.streak+' أسابيع'):'💪 ابدأ النهارده')+' • '+s.days+(s.planned>1?'/'+s.planned:'')+' هذا الأسبوع'
 }
 
 // ===== تعديل / حذف تسجيل غلط (خلال ساعة من الحفظ) =====
