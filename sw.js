@@ -1,8 +1,41 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-v58';
+const CACHE_NAME = 'csh-v59';
 const FONT_CACHE = 'csh-fonts-v2';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
+
+// FCM يعمل داخل Service Worker مستقل عن كود الصفحة.
+try {
+  importScripts(
+    `https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-app-compat.js`,
+    `https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-messaging-compat.js`
+  );
+  firebase.initializeApp({
+    apiKey: 'AIzaSyAehRoeNAtfMpwiqcePoIWG5snBj-DBzOQ',
+    authDomain: 'coach-shshtawy.firebaseapp.com',
+    projectId: 'coach-shshtawy',
+    storageBucket: 'coach-shshtawy.firebasestorage.app',
+    messagingSenderId: '770758423675',
+    appId: '1:770758423675:web:75903a4bec473b35b11ede'
+  });
+  const cshMessaging = firebase.messaging();
+  cshMessaging.onBackgroundMessage(payload => {
+    const notification = payload.notification || {};
+    const data = payload.data || {};
+    return self.registration.showNotification(
+      notification.title || data.title || 'Coach Shshtawy',
+      {
+        body: notification.body || data.body || 'عندك تحديث جديد في التطبيق.',
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag: data.tag || 'coach-shshtawy-update',
+        data: { url: data.url || './' }
+      }
+    );
+  });
+} catch (_) {
+  // يظل التطبيق يعمل حتى لو لم تُحمّل مكتبة FCM.
+}
 
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
@@ -110,6 +143,24 @@ self.addEventListener('activate', event => {
       .filter(key => key !== CACHE_NAME && key !== FONT_CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
+  })());
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL(
+    event.notification.data && event.notification.data.url || './',
+    self.location.origin
+  ).href;
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = clients.find(client => client.url.startsWith(self.location.origin));
+    if (existing) {
+      await existing.focus();
+      if ('navigate' in existing && existing.url !== target) await existing.navigate(target);
+      return;
+    }
+    await self.clients.openWindow(target);
   })());
 });
 
