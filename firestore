@@ -80,8 +80,11 @@ service cloud.firestore {
           && request.resource.data.createdAt is number
           && request.resource.data.createdAt > request.time.toMillis() - 300000
           && request.resource.data.createdAt < request.time.toMillis() + 60000;
-        allow update, delete: if isCoach()
+        allow update: if isCoach()
           || (isTrainee() && resource.data.from == 'trainee');
+        allow delete: if isCoach()
+          || (isTrainee() && (resource.data.from == 'trainee'
+            || resource.data.createdAt <= request.time.toMillis() - 300000));
       }
 
       // المكملات: قائمة المكملات والالتزام اليومي

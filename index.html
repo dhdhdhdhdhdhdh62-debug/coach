@@ -683,7 +683,7 @@ async function fb0(){
   const c=cfg();if(!c)throw new Error('no-config');
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   S.app=A.initializeApp(c);S.auth=Au.getAuth(S.app);S.db=Fs.getFirestore(S.app);S.api={...Au,...Fs};
-  Au.onAuthStateChanged(S.auth,u=>{S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().catch(()=>{}).finally(()=>{render();autoRun()});else render()});
+  Au.onAuthStateChanged(S.auth,u=>{S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().catch(()=>{}).finally(()=>{render();autoRun();sweepExpiredChatMessages()});else render()});
   return S.api;
 }
 const clients=()=>jget('csh_clients_v1',[]);
@@ -912,6 +912,25 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){autoBackup();return}
   if(S.user&&Date.now()-S.lastAuto>300000){S.autoDone=false;autoRun()}
 });
+let chatSweepBusy=false;
+async function sweepExpiredChatMessages(){
+  if(chatSweepBusy||!S.user||isOff()||!S.api||!S.db)return;
+  chatSweepBusy=true;
+  try{
+    const {collection,getDocs,query,where,limit,deleteDoc}=S.api;
+    for(const l of Object.values(S.links||{})){
+      if(!l||!l.tid)continue;
+      for(let pass=0;pass<10;pass++){
+        const expired=await getDocs(query(collection(S.db,'trainees',l.tid,'messages'),where('createdAt','<=',Date.now()-300000),limit(200)));
+        if(expired.empty)break;
+        const results=await Promise.allSettled(expired.docs.map(d=>deleteDoc(d.ref)));
+        if(results.every(r=>r.status==='rejected')||expired.size<200)break;
+      }
+    }
+  }catch(e){console.warn('chat expiry cleanup',e)}finally{chatSweepBusy=false}
+}
+setInterval(sweepExpiredChatMessages,60000);
+window.addEventListener('online',sweepExpiredChatMessages);
 const fmtT=ts=>{try{return new Date(Number(ts)).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}};
 function bkCard(){
   const pass=LS.getItem(BK_PASS),at=Number(LS.getItem(BK_AT))||0,m=S.bkMeta;

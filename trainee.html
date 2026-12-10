@@ -428,7 +428,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDocs,query,where,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -479,6 +479,19 @@ function start(){
  const app=initializeApp(CFG);
  const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
  const auth=getAuth(app);
+ let chatSweepBusy=false;
+ async function sweepExpiredChatMessages(){
+  if(!tid||!auth.currentUser||!navigator.onLine||chatSweepBusy)return;
+  chatSweepBusy=true;
+  try{
+   for(let pass=0;pass<10;pass++){
+    const expired=await getDocs(query(collection(db,'trainees',tid,'messages'),where('createdAt','<=',Date.now()-300000),limit(200)));
+    if(expired.empty)break;
+    const results=await Promise.allSettled(expired.docs.map(d=>deleteDoc(d.ref)));
+    if(results.every(r=>r.status==='rejected')||expired.size<200)break;
+   }
+  }catch(e){console.warn('chat expiry cleanup',e)}finally{chatSweepBusy=false}
+ }
  const go=()=>{
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
    $('sync').textContent=s.metadata.fromCache?'غير متصل — بتشتغل من آخر نسخة':'متصل ✓';$('sync').className='status'+(s.metadata.fromCache?' pend':'');
@@ -491,14 +504,16 @@ function start(){
    onSnapshot(query(collection(db,'trainees',tid,'replies'),orderBy('createdAt','desc'),limit(100)),{includeMetadataChanges:true},s=>{
     REPLIES=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).reverse();
     if(T){renderProg();renderHist()}},e=>console.error(e));
+  sweepExpiredChatMessages();
  };
  auth.authStateReady().then(()=>{
   if(auth.currentUser)return go();
   return signInAnonymously(auth).then(go).catch(e=>{console.error(e);
    if(navigator.onLine===false){go();addEventListener('online',()=>location.reload(),{once:true})}
    else msg('<div class="empty">تعذر الاتصال. تأكد من الإنترنت وجرب تاني.</div>')})});
+ setInterval(sweepExpiredChatMessages,60000);
  addEventListener('offline',()=>{$('sync').textContent='غير متصل — بتشتغل من آخر نسخة';$('sync').className='status pend'});
- addEventListener('online',()=>{$('sync').textContent='رجع النت — جاري المزامنة…';$('sync').className='status pend'});
+ addEventListener('online',()=>{$('sync').textContent='رجع النت — جاري المزامنة…';$('sync').className='status pend';sweepExpiredChatMessages()});
  window.__savePhoto=(o)=>addDoc(collection(db,'trainees',tid,'photos'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر رفع الصورة — حاول تاني')});
   window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
    window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));setDoc(ref,{...data,createdAt:Date.now()}).catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}toast('تعذر الحفظ — حاول تاني'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
