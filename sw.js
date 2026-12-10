@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-v59';
+const CACHE_NAME = 'csh-v60';
 const FONT_CACHE = 'csh-fonts-v2';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
