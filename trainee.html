@@ -2175,7 +2175,7 @@ html[data-theme="light"] #cshTopActions { background: rgba(255,248,237,.96); bor
 #cshTopActions .csh-followup-icon, #cshTopActions #cshFeaturesBtn { position: static !important; inset: auto !important; border: 1px solid #9b762e !important; background: #e2b04e !important; color: #17130c !important; }
 @media (max-width: 420px) { #cshTopActions { gap: 5px; margin-right: 7px; padding: 4px 6px; } #cshTopActions #cshAudioToggle, #cshTopActions #cshSafetyToggle, #cshTopActions #cshFeaturesBtn, #cshTopActions .csh-followup-icon { width: 35px !important; height: 35px !important; min-width: 35px !important; } }
 </style>
-<style id="csh-pinned-photo-tab-css">#tabs button[data-t="photos"]{order:-1!important;background:#e2b04e!important;color:#17130c!important;border:1px solid #c99535!important;border-radius:999px!important;font-weight:800!important}#tabs button[data-t="photos"] svg{stroke:currentColor!important}</style>
+<style id="csh-pinned-photo-tab-css">html:root body nav#tabs{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;z-index:9995!important;transform:none!important}#tabs button[data-t="photos"]{order:0!important;position:relative!important;background:#e2b04e!important;color:#17130c!important;border:1px solid #c99535!important;border-radius:999px!important;font-weight:800!important}#tabs button[data-t="photos"] svg{stroke:currentColor!important}</style>
 <script id="csh-top-actions-v1">
 (function(){
   function init(){
