@@ -6415,4 +6415,53 @@ html[data-theme=light] body nav.nav{background:#fff8ee;border-color:#d7c3a8}
 }
 @media(max-width:390px){header.top.top-v3{width:calc(100% + 18px)!important;margin-inline:-9px!important}}
 </style>
+<style id="csh-ui-stability-v1">
+/* Decorative motion is disabled so page content does not jump or animate unexpectedly. */
+html, body { scroll-behavior: auto !important; }
+*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+#cshSplash .cs-bar { stroke-dashoffset: 0 !important; }
+#cshSplash .cs-pl { transform: none !important; }
+#cshSplash .cs-logo, #cshSplash .cs-name, #cshSplash .cs-sub { opacity: 1 !important; transform: none !important; }
+#cshTopActions { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9995; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 20px); margin: 0 10px 8px auto; padding: 5px 8px; direction: rtl; overflow: visible; border: 1px solid rgba(226,176,78,.38); border-radius: 999px; background: rgba(15,25,42,.94); box-shadow: 0 5px 16px rgba(0,0,0,.2); }
+html[data-theme="light"] #cshTopActions { background: rgba(255,248,237,.96); border-color: rgba(162,105,38,.34); }
+#cshTopActions #cshAudioTools, #cshTopActions #cshSafetyTools { position: relative !important; inset: auto !important; z-index: auto !important; margin: 0 !important; }
+#cshTopActions #cshAudioToggle, #cshTopActions #cshSafetyToggle, #cshTopActions #cshFeaturesBtn, #cshTopActions .csh-followup-icon { display: grid !important; place-items: center !important; box-sizing: border-box !important; width: 38px !important; height: 38px !important; min-width: 38px !important; padding: 0 !important; border-radius: 50% !important; font: 20px/1 system-ui, sans-serif !important; box-shadow: 0 3px 10px rgba(0,0,0,.22) !important; cursor: pointer; }
+#cshTopActions #cshSafetyPanel, #cshTopActions #cshAudioPanel { position: absolute !important; top: calc(100% + 8px) !important; bottom: auto !important; z-index: 10000 !important; margin: 0 !important; }
+#cshTopActions #cshSafetyPanel { right: 0 !important; }
+#cshTopActions #cshAudioPanel { left: 0 !important; }
+#cshTopActions .csh-followup-icon, #cshTopActions #cshFeaturesBtn { position: static !important; inset: auto !important; border: 1px solid #9b762e !important; background: #e2b04e !important; color: #17130c !important; }
+@media (max-width: 420px) { #cshTopActions { gap: 5px; margin-right: 7px; padding: 4px 6px; } #cshTopActions #cshAudioToggle, #cshTopActions #cshSafetyToggle, #cshTopActions #cshFeaturesBtn, #cshTopActions .csh-followup-icon { width: 35px !important; height: 35px !important; min-width: 35px !important; } }
+</style>
+<script id="csh-top-actions-v1">
+(function(){
+  function init(){
+    if(document.getElementById('cshTopActions')) return;
+    var dock=document.createElement('div'); dock.id='cshTopActions'; dock.setAttribute('role','toolbar'); dock.setAttribute('aria-label','اختصارات سريعة');
+    var header=document.querySelector('header');
+    if(header&&header.parentNode) header.insertAdjacentElement('afterend',dock); else document.body.insertBefore(dock,document.body.firstChild);
+    function iconize(root,selector,icon,label){
+      if(!root) return;
+      var b=root.matches&&root.matches(selector)?root:root.querySelector(selector);
+      if(!b) return;
+      b.setAttribute('aria-label',label); b.title=label; b.textContent=icon; dock.appendChild(root);
+    }
+    var follow=document.getElementById('cshFeaturesBtn');
+    if(!follow && !location.pathname.toLowerCase().includes('trainee')){
+      follow=document.createElement('button'); follow.type='button'; follow.className='csh-followup-icon'; follow.textContent='💬';
+      follow.setAttribute('aria-label','متابعة المتدربين'); follow.title='متابعة المتدربين';
+      follow.addEventListener('click',function(){
+        if(typeof window.go==='function') window.go('followup');
+        else { var t=document.querySelector('[data-page="followup"]'); if(t) t.click(); }
+      });
+    }
+    if(follow){follow.setAttribute('aria-label','متابعة المتدربين');follow.title='متابعة المتدربين';follow.textContent='💬';dock.appendChild(follow);}
+    iconize(document.getElementById('cshSafetyTools'),'#cshSafetyToggle','🛡','حماية البيانات');
+    iconize(document.getElementById('cshAudioTools'),'#cshAudioToggle','🔊','إعدادات الصوت');
+    if(!dock.children.length) dock.remove();
+    var photoTab=document.querySelector('#tabs [data-t="photos"]');
+    if(photoTab){photoTab.setAttribute('aria-label','صور التقدم');photoTab.title='صور التقدم';photoTab.classList.add('csh-pinned-photo-tab');}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();
+</script>
 </body></html>
