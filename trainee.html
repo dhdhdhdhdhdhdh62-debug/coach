@@ -514,8 +514,9 @@ function start(){
    const member=await getDoc(memberRef);
    if(member.exists()){go();return}
    const requestId=tid+'_'+uid;
-   try{await setDoc(doc(db,'accessRequests',requestId),{tid,uid,requestedAt:Date.now(),platform:(navigator.userAgent||'').slice(0,160)})}catch(requestError){console.info('Access request may already exist or await coach review',requestError)}
-   msg('<div class="empty"><b>الجهاز الجديد محتاج موافقة الكابتن</b><br>تم إرسال طلب ربط هذا الجهاز. بعد موافقة الكابتن، أعد فتح الرابط على هذا الجهاز.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');
+   try{await setDoc(doc(db,'accessRequests',requestId),{tid,uid,requestedAt:Date.now(),platform:(navigator.userAgent||'').slice(0,160)})}
+   catch(requestError){console.error('Access request could not be saved',requestError);const code=String(requestError&&requestError.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');msg('<div class="empty"><b>لم يصل طلب ربط الجهاز للكابتن</b><br>تعذر إرسال الطلب. تأكد من الإنترنت، ثم أعد المحاولة.<br>رمز الخطأ: <code>'+code+'</code><br><small>لو ظهر permission-denied، يلزم نشر قواعد Firestore الموجودة في firestore.rules والتأكد من صلاحية حساب الكابتن.</small><br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');return}
+   msg('<div class="empty"><b>تم إرسال طلب ربط الجهاز للكابتن</b><br>هتظهر الموافقة عند الكابتن في «طلبات ربط الأجهزة». بعد موافقته، أعد فتح الرابط على هذا الجهاز.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');
   }catch(e){console.error(e);msg('<div class="empty">تعذر التحقق من صلاحية الجهاز. تأكد من الإنترنت وجرب تاني.</div>')}
  });
  setInterval(sweepExpiredChatMessages,60000);
