@@ -6281,6 +6281,12 @@ html:not([data-theme=light]) .nav button[data-page="communication"].active,html:
 html[data-theme=light] .nav button[data-page="communication"],html[data-theme=light] .nav button[data-page="followup"]{background:#ead6bd;color:#51321b;border-color:#cbb294}
 html[data-theme=light] .nav button[data-page="communication"]:hover,html[data-theme=light] .nav button[data-page="followup"]:hover{background:#f1dfca;color:#3b2108;border-color:#b98c5c}
 html[data-theme=light] .nav button[data-page="communication"].active,html[data-theme=light] .nav button[data-page="followup"].active{background:#ff963d;color:#3b2108;border-color:#ec9951;box-shadow:inset -3px 0 #b8651a}
+html[data-theme=light] #communicationHost .comm-row{background:#fff;color:#24344a;border-color:#cbd6e3;box-shadow:0 2px 8px #263b5814}
+html[data-theme=light] #communicationHost .comm-row:hover{background:#fff8ed;border-color:#c18c2e}
+html[data-theme=light] #communicationHost .comm-copy strong{color:#172033;font-weight:800}
+html[data-theme=light] #communicationHost .comm-copy small{color:#5c6b7d}
+html[data-theme=light] #communicationHost .comm-avatar{background:#f1dfc5;color:#8a5b12;border:1px solid #d5b47e}
+html[data-theme=light] #communicationHost .comm-unread{background:#e2b04e;color:#17130c}
 </style>
 <script id="csh-communication-followup-js">
 (function(){
@@ -6306,6 +6312,32 @@ html[data-theme=light] .nav button[data-page="communication"].active,html[data-t
  window.renderFollowup=function(){var host=document.getElementById('followupHost');if(!host)return;var d=followData(),rows=[];if(d.unread)rows.push('<div class="follow-row"><div class="follow-copy"><strong>رسائل جديدة لم يتم الرد عليها</strong><small>افتح التواصل ورد على المتدربين.</small></div><b class="follow-count">'+d.unread+'</b><div class="follow-actions"><button class="btn" onclick="go(\'communication\')">فتح التواصل</button></div></div>');if(d.absent.length)rows.push('<div class="follow-row"><div class="follow-copy"><strong>متدربون غائبون</strong><small>'+esc(d.absent.slice(0,3).map(function(x){return x.name}).join('، '))+(d.absent.length>3?' وآخرين':'')+'</small></div><b class="follow-count">'+d.absent.length+'</b><div class="follow-actions"><button class="btn" onclick="go(\'progress\')">مراجعة السجل</button></div></div>');if(d.expiring.length)rows.push('<div class="follow-row"><div class="follow-copy"><strong>اشتراكات تنتهي خلال 7 أيام</strong><small>'+esc(d.expiring.map(function(x){return x.name}).join('، '))+'</small></div><b class="follow-count">'+d.expiring.length+'</b><div class="follow-actions"><button class="btn" onclick="go(\'membership\')">فتح الاشتراكات</button></div></div>');if(d.measure.length)rows.push('<div class="follow-row"><div class="follow-copy"><strong>قياسات متأخرة</strong><small>مرّ أكثر من 30 يومًا على آخر قياس أو لا يوجد قياس.</small></div><b class="follow-count">'+d.measure.length+'</b><div class="follow-actions"><button class="btn" onclick="go(\'clients\')">تحديث الملفات</button></div></div>');host.innerHTML='<div class="panel"><div class="follow-list">'+(rows.join('')||'<div class="comm-empty">مفيش مهام عاجلة دلوقتي. شغل ممتاز.</div>')+'</div><div class="comm-note">القائمة بتتحدث من بيانات المتدربين والسجل والقياسات والرسائل الموجودة على الجهاز.</div></div>';renderNavBadges()};
  var oldGo=window.go;window.go=function(page){oldGo(page);if(page==='communication')setTimeout(renderCommunication,0);if(page==='followup')setTimeout(renderFollowup,0)};
  document.addEventListener('DOMContentLoaded',function(){renderNavBadges()});
+})();
+</script>
+
+<script id="csh-auto-retention-v1">
+(function(){
+ 'use strict';
+ var DAY=86400000,AGE=30*DAY;
+ function read(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+ function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+ function dateValue(v){if(!v)return 0;var n=typeof v==='number'?v:new Date(String(v).length===10?String(v)+'T12:00:00':v).getTime();return isFinite(n)?n:0}
+ function match(x,id){return x&&['clientId','cid','traineeId','trainee_id'].some(function(k){return String(x[k])===String(id)})}
+ function purgeClient(id,tid){
+  var keys=[];for(var i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+  keys.forEach(function(k){if(!k)return;if((k.indexOf('csh_chat_')===0||k.indexOf('csh_supplements_')===0)&&(!tid||k==='csh_chat_'+tid||k==='csh_supplements_'+tid)){localStorage.removeItem(k);return}
+   var raw=localStorage.getItem(k);if(raw==null)return;var v;try{v=JSON.parse(raw)}catch(e){return};var changed=false;
+   if(Array.isArray(v)){var out=v.filter(function(x){if(k==='csh_clients_v1')return String(x&&x.id)!==String(id);if(match(x,id)){changed=true;return false}return true});if(out.length!==v.length||changed)write(k,out)}
+   else if(v&&typeof v==='object'){if(Object.prototype.hasOwnProperty.call(v,id)){delete v[id];changed=true}if(Object.prototype.hasOwnProperty.call(v,String(id))){delete v[String(id)];changed=true}if(changed)write(k,v)}
+  });
+  var cm=read('csh_chat_cleanup_v1',{});if(tid)delete cm[tid];write('csh_chat_cleanup_v1',cm);
+ }
+ function prune(){
+  var cl=read('csh_clients_v1',[]),logs=read('csh_logs_v1',[]),now=Date.now(),cut=new Date(now-AGE).toISOString().slice(0,10),links=read('csh_online_links_v1',{}),removed=[];
+  cl.forEach(function(c){var id=c&&c.id;if(id==null)return;var mine=logs.filter(function(x){return String(x&&x.clientId)===String(id)&&x.date}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))}),last=mine[0]&&dateValue(mine[0].date),created=dateValue(c.createdAt||c.created||((typeof id==='number'&&id>100000000000)?id:0));if((last&&last<=dateValue(cut))||(!last&&created&&now-created>=AGE)){var tid=links[id]&&links[id].tid||'';purgeClient(id,tid);removed.push(c.name||'متدرب');}});
+  if(removed.length){try{window.toast&&window.toast('تم حذف بيانات '+removed.length+' متدرب غير ملتزم بعد 30 يوم')}catch(e){}}
+ }
+ prune();setInterval(prune,6*60*60*1000);
 })();
 </script>
 </body></html>

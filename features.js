@@ -28,7 +28,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     const app = getApps().find(a => a.name === appName) || initializeApp(cfg, appName);
     const auth = Au.getAuth(app);
     if(!auth.currentUser) await Au.signInAnonymously(auth);
-    api = { db: Fs.getFirestore(app), auth, storage: St.getStorage(app), storageRef: St.ref, uploadBytes: St.uploadBytes, getDownloadURL: St.getDownloadURL, ...Fs };
+    api = { db: Fs.getFirestore(app), auth, storage: St.getStorage(app), storageRef: St.ref, uploadBytes: St.uploadBytes, getDownloadURL: St.getDownloadURL, deleteObject: St.deleteObject, ...Fs };
     return api;
   }
 
@@ -56,6 +56,29 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
   function messages(){ return read(key('chat', activeTid), []); }
   function supplements(){ return read(key('supplements', activeTid), []); }
+  const CHAT_TTL = 5 * 60 * 1000;
+  function cleanupMap(){ return read('csh_chat_cleanup_v1', {}); }
+  function saveCleanupMap(map){ write('csh_chat_cleanup_v1', map); }
+  async function cleanupChat(tid){
+    if(!tid)return;
+    localStorage.removeItem(key('chat',tid));
+    const map=cleanupMap();delete map[tid];saveCleanupMap(map);
+    try{
+      const f=await firestore();
+      const snap=await f.getDocs(f.collection(f.db,'trainees',tid,'messages'));
+      await Promise.all(snap.docs.map(async d=>{try{const data=d.data()||{};await f.deleteDoc(d.ref);if(f.deleteObject)await f.deleteObject(f.storageRef(f.storage,data.audioPath||('traineeAudio/'+tid+'/'+d.id+'.webm')))}catch(_){}}));
+      status('اتحذفت رسائل الشات بعد 5 دقائق',true);
+    }catch(_){ }
+  }
+  function scheduleChatCleanup(tid){
+    if(!tid)return;
+    const map=cleanupMap();map[tid]=Date.now()+CHAT_TTL;saveCleanupMap(map);
+    setTimeout(()=>{const current=cleanupMap();if(current[tid]&&current[tid]<=Date.now())cleanupChat(tid)},CHAT_TTL+100);
+  }
+  function cancelChatCleanup(tid){if(!tid)return;const map=cleanupMap();if(map[tid]){delete map[tid];saveCleanupMap(map)}}
+  function runChatCleanup(){
+    const map=cleanupMap(),now=Date.now();Object.keys(map).forEach(tid=>{if(map[tid]<=now)cleanupChat(tid);else setTimeout(()=>{const current=cleanupMap();if(current[tid]&&current[tid]<=Date.now())cleanupChat(tid)},map[tid]-now+100)})
+  }
   function renderMessages(){
     const box = document.getElementById('cshMessages'); if(!box) return;
     const rows = messages();
@@ -80,9 +103,9 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   function audioDataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
   async function sendAudio(blob,duration){
     if(!activeTid)return;
-    const id=crypto.randomUUID?crypto.randomUUID():String(Date.now()), base={type:'audio',from:role,createdAt:Date.now(),id,duration:Math.round(duration)};
+    const id=crypto.randomUUID?crypto.randomUUID():String(Date.now()), audioPath='traineeAudio/'+activeTid+'/'+id+'.webm', base={type:'audio',from:role,createdAt:Date.now(),id,duration:Math.round(duration),audioPath};
     let url='',local='';
-    try{const f=await firestore();const path=f.storageRef(f.storage,'traineeAudio/'+activeTid+'/'+id+'.webm');await f.uploadBytes(path,blob,{contentType:blob.type||'audio/webm'});url=await f.getDownloadURL(path)}catch(_){try{local=await audioDataUrl(blob)}catch(e){}}
+    try{const f=await firestore();const path=f.storageRef(f.storage,audioPath);await f.uploadBytes(path,blob,{contentType:blob.type||'audio/webm'});url=await f.getDownloadURL(path)}catch(_){try{local=await audioDataUrl(blob)}catch(e){}}
     if(!url&&!local){status('تعذر حفظ الرسالة الصوتية',false);return}
     const m={...base,...(url?{audioUrl:url}:{audioData:local})};const rows=messages();rows.push(m);write(key('chat',activeTid),rows);renderMessages();
     if(url)await syncMessage(m);else status('اتحفظت صوتيًا على الجهاز؛ الرفع السحابي يحتاج Storage Rules',false);
@@ -114,9 +137,11 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     const rows=coachTrainees();
     return rows.length ? '<label class="csh-tid-label">اختار المتدرب<select id="cshTraineeSelect"><option value="">اختار اسم المتدرب…</option>'+rows.map(x=>'<option value="'+esc(x.tid)+'" data-has-link="'+(x.tid?'1':'0')+'"'+(x.tid===activeTid?' selected':'')+(x.tid?'':' disabled')+'>'+esc(x.name)+(x.tid?'':' — مش مربوط أونلاين')+'</option>').join('')+'</select></label><small class="csh-picker-hint">اختار الاسم من القائمة. المتدرب غير المرتبط أونلاين يحتاج ربطه أولًا من قسم «المتدربين أونلاين».</small>' : '<div class="csh-empty">مفيش متدربين مضافين لسه.</div>';
   }
+  function selectedTraineeName(){return coachTrainees().find(x=>x.tid===activeTid)?.name||'المتدرب'}
   function open(){
+    cancelChatCleanup(activeTid);
     const old=document.getElementById('cshFeaturesModal'); if(old){old.hidden=false;return;}
-    const modal=document.createElement('div'); modal.id='cshFeaturesModal'; modal.innerHTML=`<div class="csh-feature-backdrop" data-close-feature></div><section class="csh-feature-panel" role="dialog" aria-modal="true" aria-labelledby="cshFeatureTitle"><button class="csh-feature-close" type="button" data-close-feature>×</button><h2 id="cshFeatureTitle">${traineeMode?'تواصلك مع الكابتن':'متابعة المتدرب'}</h2>${traineeMode?'':'<div class="csh-trainee-picker">'+coachSelector()+'</div>'}<div class="csh-feature-tabs"><button class="active" data-ftab="chat">💬 الشات</button><button data-ftab="supp">💊 المكملات</button></div><div id="cshFeatureStatus" class="csh-feature-status">${traineeMode?'محليًا الآن — Firestore اختياري':'اختار متدرب من القائمة عشان تبدأ'}</div><div id="cshFeatureChat"><div id="cshMessages" class="csh-messages"></div><div id="cshDraftPreview" class="csh-chat-preview" aria-live="polite"><span>المعاينة هتظهر هنا أثناء الكتابة</span></div><form id="cshChatForm" class="csh-chat-form"><textarea id="cshChatInput" dir="rtl" rows="3" maxlength="600" placeholder="اكتب رسالتك هنا…" autocomplete="off" spellcheck="true"></textarea><button id="cshRecordAudio" class="csh-audio-btn" type="button" title="تسجيل رسالة صوتية">🎙 تسجيل</button><button class="btn primary" type="submit">إرسال</button></form></div><div id="cshFeatureSupp" hidden><div id="cshSupplements"></div><button type="button" class="btn primary" id="cshAddSupp">＋ إضافة مكمل</button></div></section>`;
+    const modal=document.createElement('div'); modal.id='cshFeaturesModal'; modal.innerHTML=`<div class="csh-feature-backdrop" data-close-feature></div><section class="csh-feature-panel" role="dialog" aria-modal="true" aria-labelledby="cshFeatureTitle"><button class="csh-feature-close" type="button" data-close-feature>×</button><h2 id="cshFeatureTitle">${traineeMode?'تواصلك مع الكابتن':'شات '+esc(selectedTraineeName())}</h2>${traineeMode?'':'<div class="csh-trainee-picker">'+coachSelector()+'</div>'}<div class="csh-feature-tabs"><button class="active" data-ftab="chat">💬 الشات</button><button data-ftab="supp">💊 المكملات</button></div><div id="cshFeatureStatus" class="csh-feature-status">${traineeMode?'محليًا الآن — Firestore اختياري':'اختار متدرب من القائمة عشان تبدأ'}</div><div id="cshFeatureChat"><div id="cshMessages" class="csh-messages"></div><div id="cshDraftPreview" class="csh-chat-preview" aria-live="polite"><span>المعاينة هتظهر هنا أثناء الكتابة</span></div><form id="cshChatForm" class="csh-chat-form"><textarea id="cshChatInput" dir="rtl" rows="3" maxlength="600" placeholder="اكتب رسالتك هنا…" autocomplete="off" spellcheck="true"></textarea><button id="cshRecordAudio" class="csh-audio-btn" type="button" title="تسجيل رسالة صوتية">🎙 تسجيل</button><button class="btn primary" type="submit">إرسال</button></form></div><div id="cshFeatureSupp" hidden><div id="cshSupplements"></div><button type="button" class="btn primary" id="cshAddSupp">＋ إضافة مكمل</button></div></section>`;
     document.body.appendChild(modal); renderMessages(); renderSupplements();
     const picker=modal.querySelector('#cshTraineeSelect');
     if(picker) picker.addEventListener('change',()=>{
@@ -124,11 +149,12 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
       activeTid=picker.value.trim();
       if(activeTid) localStorage.setItem('csh_active_trainee',activeTid);
       renderMessages(); renderSupplements();
+      const title=modal.querySelector('#cshFeatureTitle'); if(title&&!traineeMode) title.textContent='شات '+selectedTraineeName();
       status(activeTid?'تم اختيار المتدرب — تقدر تستقبل وتبعت رسائل دلوقتي':'اختار متدرب من القائمة',!!activeTid);
       if(activeTid) listenRemote();
     });
     modal.addEventListener('click', e=>{
-      if(e.target.closest('[data-close-feature]')) modal.hidden=true;
+      if(e.target.closest('[data-close-feature]')){modal.hidden=true;scheduleChatCleanup(activeTid)}
       const tab=e.target.closest('[data-ftab]'); if(tab){modal.querySelectorAll('[data-ftab]').forEach(x=>x.classList.toggle('active',x===tab)); document.getElementById('cshFeatureChat').hidden=tab.dataset.ftab!=='chat'; document.getElementById('cshFeatureSupp').hidden=tab.dataset.ftab!=='supp';}
       const done=e.target.closest('[data-supp-done]'); if(done){const rows=supplements();const i=Number(done.dataset.suppDone);rows[i].doneToday=!rows[i].doneToday;write(key('supplements',activeTid),rows);renderSupplements();syncSupplements();}
       const del=e.target.closest('[data-supp-del]'); if(del){const rows=supplements();rows.splice(Number(del.dataset.suppDel),1);write(key('supplements',activeTid),rows);renderSupplements();syncSupplements();}
@@ -167,5 +193,6 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     window.addEventListener('csh:push-ready',registerToken); if(window.CSHPush&&CSHPush.getToken())registerToken();
   }
   window.CSHFeatures={open,sendMessage,registerToken};
+  runChatCleanup();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
