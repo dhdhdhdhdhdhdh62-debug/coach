@@ -24,10 +24,10 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
       import(CSH_FEATURE_FB + 'firebase-firestore.js'),
       import(CSH_FEATURE_FB + 'firebase-storage.js')
     ]);
-    const appName = 'csh-features';
-    const app = getApps().find(a => a.name === appName) || initializeApp(cfg, appName);
+    const app = getApps().find(a => a.name === '[DEFAULT]') || initializeApp(cfg);
     const auth = Au.getAuth(app);
-    if(!auth.currentUser) await Au.signInAnonymously(auth);
+    if(!auth.currentUser && traineeMode) await Au.signInAnonymously(auth);
+    if(!auth.currentUser) throw new Error('سجّل دخول الكابتن أولًا لمزامنة البيانات');
     api = { db: Fs.getFirestore(app), auth, storage: St.getStorage(app), storageRef: St.ref, uploadBytes: St.uploadBytes, getDownloadURL: St.getDownloadURL, deleteObject: St.deleteObject, ...Fs };
     return api;
   }

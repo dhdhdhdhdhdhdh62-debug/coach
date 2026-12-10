@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>موافقة أجهزة المتدربين</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#172033;font:16px/1.7 system-ui,Tahoma,Arial,sans-serif;padding:20px}
+    main{max-width:720px;margin:30px auto;background:#fff;border:1px solid #d8e0eb;border-radius:18px;padding:22px;box-shadow:0 12px 32px #18283c12}
+    h1{font-size:22px;margin:0 0 8px}p{color:#58677a}.row{display:grid;gap:10px;margin:18px 0}input,button{font:inherit;padding:12px;border:1px solid #bac7d8;border-radius:10px}button{cursor:pointer;background:#dba83f;color:#211600;font-weight:700;border:0}button.secondary{background:#e9eef5;color:#25344a}button:disabled{opacity:.55;cursor:wait}.request{border:1px solid #d8e0eb;border-radius:12px;padding:14px;margin:12px 0}.request code{direction:ltr;unicode-bidi:isolate;word-break:break-all}.muted{font-size:13px;color:#6c7a8d}.status{padding:10px;border-radius:10px;background:#edf3fb;white-space:pre-wrap}.ok{background:#e6f6ed;color:#165a34}.err{background:#fff0ee;color:#8d281d}[hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<main>
+  <h1>طلبات ربط أجهزة المتدربين</h1>
+  <p>سجّل الدخول بحساب الكابتن. وافق فقط على الجهاز الذي تعرف صاحبه. بعد الموافقة، يعيد المتدرب فتح رابطه على الجهاز الجديد.</p>
+  <form id="login" class="row">
+    <input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required>
+    <input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
+    <button id="loginBtn">دخول</button>
+  </form>
+  <section id="panel" hidden>
+    <div class="row"><div id="who" class="muted"></div><button id="refresh" class="secondary">تحديث الطلبات</button><button id="logout" class="secondary">خروج</button></div>
+    <div id="status" class="status">جارٍ تحميل الطلبات…</div>
+    <div id="requests"></div>
+  </section>
+</main>
+<script src="./firebase-config.js"></script>
+<script type="module">
+import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,getDocs,doc,setDoc,deleteDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const cfg=window.FIREBASE_CONFIG;
+const app=getApps().find(a=>a.name==='[DEFAULT]')||(cfg&&initializeApp(cfg));
+const auth=app&&getAuth(app),db=app&&getFirestore(app);
+const $=id=>document.getElementById(id);
+const login=$('login'),panel=$('panel'),requests=$('requests'),status=$('status');
+function showStatus(text,kind=''){status.textContent=text;status.className='status '+kind}
+function isCoach(user){return !!user&&!user.isAnonymous&&user.email==='taiso0n21o@gmail.com'}
+if(!cfg||!auth){showStatus('إعداد Firebase غير متاح. تأكد من وجود firebase-config.js.','err')}
+login.addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(err){showStatus('تعذر الدخول: '+(err.code||err.message),'err')}finally{$('loginBtn').disabled=false}});
+onAuthStateChanged(auth,user=>{if(user&&isCoach(user)){login.hidden=true;panel.hidden=false;$('who').textContent='تم الدخول: '+user.email;loadRequests()}else{panel.hidden=true;login.hidden=false;if(user)showStatus('هذا الحساب ليس حساب الكابتن المسموح.','err')}});
+async function loadRequests(){requests.replaceChildren();showStatus('جارٍ تحميل الطلبات…');try{const snap=await getDocs(collection(db,'accessRequests'));if(snap.empty){showStatus('لا توجد طلبات معلقة.','ok');return}showStatus('طلبات بانتظار مراجعتك: '+snap.size);snap.forEach(d=>{const r=d.data();const card=document.createElement('article');card.className='request';const info=document.createElement('div');info.innerHTML='معرّف المتدرب: <code></code><br>معرّف جهاز Firebase: <code></code><br><span class="muted"></span>';const codes=info.querySelectorAll('code');codes[0].textContent=r.tid||'';codes[1].textContent=r.uid||'';info.querySelector('.muted').textContent=(r.platform||'جهاز غير محدد')+' — '+(r.requestedAt?new Date(r.requestedAt).toLocaleString('ar-EG'):'');const button=document.createElement('button');button.textContent='موافقة وربط الجهاز';button.addEventListener('click',()=>approve(d.id,r,button));card.append(info,button);requests.append(card)})}catch(err){showStatus('تعذر قراءة الطلبات: '+(err.code||err.message),'err')}}
+async function approve(requestId,r,button){if(!confirm('هل تعرف صاحب هذا الجهاز وتريد ربطه بالمتدرب؟'))return;button.disabled=true;try{await setDoc(doc(db,'trainees',r.tid,'members',r.uid),{uid:r.uid,addedAt:Date.now(),addedBy:auth.currentUser.uid});await deleteDoc(doc(db,'accessRequests',requestId));showStatus('تمت الموافقة. اطلب من المتدرب إعادة فتح الرابط على الجهاز الجديد.','ok');await loadRequests()}catch(err){button.disabled=false;showStatus('لم تتم الموافقة: '+(err.code||err.message),'err')}}
+$('refresh').addEventListener('click',loadRequests);$('logout').addEventListener('click',()=>signOut(auth));
+</script>
+</body>
+</html>
