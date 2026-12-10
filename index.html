@@ -690,47 +690,16 @@ const clients=()=>jget('csh_clients_v1',[]);
 const programs=()=>jget('coachShshtawyPrograms',[]);
 const baseUrl=()=>/^https?:/.test(location.protocol)?new URL('trainee.html',location.href).href.split('#')[0]:'';
 const linkFor=cid=>{const l=S.links[cid];return l&&baseUrl()?baseUrl()+'#'+l.tid:''};
-const traineeEmail=tid=>`trainee-${tid}@${String(cfg()?.projectId||'').toLowerCase()}.firebaseapp.com`;
 
 async function syncLinks(){
   const {collection,getDocs}=S.api;const snap=await getDocs(collection(S.db,'trainees'));const m={};
-  snap.forEach(d=>{const x=d.data();if(x.clientId)m[x.clientId]={tid:d.id,traineeUid:x.traineeUid||'',program:x.program?x.program.name:'',days:x.program&&Array.isArray(x.program.days)?x.program.days.length:0,fb:x.feedback||{},exs:exList(x.program&&x.program.items)}});
+  snap.forEach(d=>{const x=d.data();if(x.clientId)m[x.clientId]={tid:d.id,program:x.program?x.program.name:'',days:x.program&&Array.isArray(x.program.days)?x.program.days.length:0,fb:x.feedback||{},exs:exList(x.program&&x.program.items)}});
   S.links=m;jset(LINK_KEY,m);
 }
-async function createLink(cid,password){
-  const c=clients().find(x=>x.id===cid);if(!c)throw new Error('المتدرب غير موجود');
-  if(!S.user)throw new Error('سجّل دخول الكابتن الأول');
-  if(typeof password!=='string'||password.length<10)throw new Error('كلمة السر لازم تكون ١٠ أحرف على الأقل');
-  const tid=randomId(),email=traineeEmail(tid),{doc,setDoc}=S.api;
-  const {initializeApp,deleteApp}=await import(FB+'firebase-app.js');
-  const prov=initializeApp(cfg(),'csh-trainee-provision-'+tid);
-  const pa=S.api.getAuth(prov);let created=null;
-  try{
-    const cred=await S.api.createUserWithEmailAndPassword(pa,email,password);created=cred.user;
-    await setDoc(doc(S.db,'trainees',tid),{clientId:cid,name:c.name,program:null,traineeUid:created.uid,coachUid:S.user.uid,createdAt:Date.now(),updatedAt:Date.now()});
-    await S.api.signOut(pa);
-  }catch(e){
-    if(created){try{await S.api.deleteUser(created)}catch(cleanup){console.error('orphan account cleanup failed',cleanup)}}
-    throw e;
-  }finally{try{await deleteApp(prov)}catch(e){console.warn('provision app cleanup',e)}}
-  S.links[cid]={tid,program:'',traineeUid:created.uid};jset(LINK_KEY,S.links);
-  return {tid,email};
-}
-async function provisionExisting(cid,password){
-  const l=S.links[cid];if(!l)throw new Error('أنشئ الرابط أولًا');
-  if(l.traineeUid)throw new Error('الحساب مفعّل بالفعل');
-  if(typeof password!=='string'||password.length<10)throw new Error('كلمة السر لازم تكون ١٠ أحرف على الأقل');
-  const email=traineeEmail(l.tid),{doc,updateDoc}=S.api;
-  const {initializeApp,deleteApp}=await import(FB+'firebase-app.js');
-  const prov=initializeApp(cfg(),'csh-trainee-provision-'+l.tid+'-'+randomId());
-  const pa=S.api.getAuth(prov);let created=null;
-  try{
-    const cred=await S.api.createUserWithEmailAndPassword(pa,email,password);created=cred.user;
-    await updateDoc(doc(S.db,'trainees',l.tid),{traineeUid:created.uid,coachUid:S.user.uid,updatedAt:Date.now()});
-    await S.api.signOut(pa);
-  }catch(e){if(created){try{await S.api.deleteUser(created)}catch(cleanup){console.error('orphan account cleanup failed',cleanup)}}throw e}
-  finally{try{await deleteApp(prov)}catch(e){console.warn('provision app cleanup',e)}}
-  l.traineeUid=created.uid;jset(LINK_KEY,S.links);return {tid:l.tid,email};
+async function createLink(cid){
+  const c=clients().find(x=>x.id===cid);if(!c)return;const {doc,setDoc}=S.api,tid=randomId();
+  await setDoc(doc(S.db,'trainees',tid),{clientId:cid,name:c.name,program:null,createdAt:Date.now(),updatedAt:Date.now()});
+  S.links[cid]={tid,program:''};jset(LINK_KEY,S.links);
 }
 async function sendProgram(cid,pid){
   const l=S.links[cid],p=programs().find(x=>String(x.id)===String(pid));if(!l||!p)return false;
@@ -888,9 +857,9 @@ async function backupNow(manual){
     const sealed=await seal(txt,pass),CH=600000,parts=[];
     for(let i=0;i<sealed.data.length;i+=CH)parts.push(sealed.data.slice(i,i+CH));
     const gen=Date.now().toString(36);
-    for(let i=0;i<parts.length;i++)await setDoc(doc(S.db,BK,'p_'+gen+'_'+i),{d:parts[i],gen,i,ownerUid:S.user.uid});
+    for(let i=0;i<parts.length;i++)await setDoc(doc(S.db,BK,'p_'+gen+'_'+i),{d:parts[i],gen,i});
     const at=Date.now();
-    await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,ownerUid:S.user.uid});
+    await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length});
     if(cur&&cur.gen&&cur.gen!==gen){for(let i=0;i<(Number(cur.parts)||0);i++){try{await deleteDoc(doc(S.db,BK,'p_'+cur.gen+'_'+i))}catch(e){}}}
     try{LS.setItem(BK_AT,String(at));LS.setItem(BK_SIG,sg)}catch(e){}
     S.bkConflict=null;S.bkErr='';S.bkMeta={updatedAt:at,device:devId()};
@@ -1087,8 +1056,7 @@ function render(){
     h+=bkCard();h+=`<div class="ol-c"><b>استرجاع المتدربين وبرامجهم</b><div class="ol-s">بيرجّع المتدربين وبرامجهم وسجلاتهم وصورهم من روابط المتدربين (من غير المدفوعات والحضور — دول في النسخة السحابية فوق).</div><button class="ol-b ol-g" data-a="restore" ${S.busy?'disabled':''}>استرجاع المتدربين فقط</button></div>`;
     if(!cl.length)h+='<p>مفيش متدربين. أضف متدرب من صفحة المتدربين الأول.</p>';
     cl.forEach(x=>{const l=S.links[x.id];h+=`<div class="ol-c"><b>${esc(x.name)}</b>${newChip(x.id)}${habLine(x.id)}`;
-      if(!l)h+=`<div class="ol-s">أنشئ كلمة سر مؤقتة (١٠ أحرف أو أكثر) وشاركها مع المتدرب بشكل خاص — لن تُحفظ عندك أو في قاعدة البيانات.</div><input id="olNewPw_${esc(x.id)}" type="password" minlength="10" autocomplete="new-password" placeholder="كلمة سر المتدرب" dir="ltr"><button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء حساب ورابط</button>`;
-      else if(!l.traineeUid)h+=`<div class="ol-s">الرابط الحالي لا يزال بلا كلمة سر. فعّل حساب المتدرب مع الإبقاء على رابطه الحالي:</div><input id="olNewPw_${esc(x.id)}" type="password" minlength="10" autocomplete="new-password" placeholder="كلمة سر المتدرب" dir="ltr"><button class="ol-b" data-a="activate" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>تفعيل كلمة السر</button>`;
+      if(!l)h+=`<button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء رابط للمتدرب</button>`;
       else{h+=`<div class="ol-s">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div>
         <div class="ol-r"><select id="olp_${esc(x.id)}">${pr.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')||'<option value="">لا توجد برامج محفوظة</option>'}</select><button class="ol-b" data-a="send" data-c="${esc(x.id)}" ${S.busy||!pr.length?'disabled':''}>إرسال البرنامج</button></div>
         <div class="ol-r"><button class="ol-b" data-a="wa" data-c="${esc(x.id)}">إرسال الرابط واتساب</button><button class="ol-b ol-g" data-a="copy" data-c="${esc(x.id)}">نسخ الرابط</button><button class="ol-b ol-g" data-a="pull" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>سحب سجلاته</button><button class="ol-b ol-g" data-a="rotate" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>رابط جديد</button></div>`+cmPanel(x.id)}
@@ -1104,16 +1072,7 @@ document.addEventListener('click',async e=>{
   if(a==='savecfg'){const c=parseConfig($('olCfg').value);if(!c){S.msg='الإعدادات غير مفهومة';return render()}jset(CFG_KEY,c);S.msg='تم الحفظ';return open()}
   if(a==='login'){const em=$('olEm').value.trim(),pw=$('olPw').value;if(!em||!pw)return;return act(async()=>{await fb();await S.api.signInWithEmailAndPassword(S.auth,em,pw)},()=>'')}
   if(a==='logout')return act(async()=>{await S.api.signOut(S.auth);S.user=null},()=>'');
-  if(a==='create'){
-    const password=(document.getElementById('olNewPw_'+CSS.escape(cid))||{}).value||'';
-    if(password.length<10){S.msg='اختار كلمة سر مؤقتة من ١٠ أحرف على الأقل';return render()}
-    return act(()=>createLink(cid,password),r=>`اتعمل الحساب والرابط. ابعت الرابط وكلمة السر للمتدرب كلٌّ على حدة. الحساب: ${r.email}`);
-  }
-  if(a==='activate'){
-    const password=(document.getElementById('olNewPw_'+CSS.escape(cid))||{}).value||'';
-    if(password.length<10){S.msg='اختار كلمة سر مؤقتة من ١٠ أحرف على الأقل';return render()}
-    return act(()=>provisionExisting(cid,password),r=>`اتفعّل الحساب للرابط الحالي. ابعت كلمة السر للمتدرب بشكل خاص. الحساب: ${r.email}`);
-  }
+  if(a==='create')return act(()=>createLink(cid),()=>'تم إنشاء الرابط');
   if(a==='send')return act(()=>sendProgram(cid,$('olp_'+cid).value),()=>'تم إرسال البرنامج — هيظهر عند المتدرب فورًا');
   if(a==='pull')return act(async()=>{const n=await pull(cid);markSeen(cid);return n},n=>n?`اتضاف ${n} سجل جديد لملف المتدرب`:'مفيش سجلات جديدة');
   if(a==='rotate'){if(!confirm('هيتلغي الرابط القديم لهذا المتدرب وهيتعمل رابط جديد. سجلاته وصوره هتتسحب عندك الأول وبرنامجه هيتنقل للرابط الجديد. متأكد؟'))return;return act(()=>rotate(cid),()=>'تم إلغاء الرابط القديم وعمل رابط جديد — ابعته للمتدرب (إرسال الرابط واتساب)')}
