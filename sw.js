@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-v65';
+const CACHE_NAME = 'csh-v67';
 const FONT_CACHE = 'csh-fonts-v2';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -53,7 +53,15 @@ const APP_SHELL = [
   './icon-512.png',
   './logo-mark.png',
   './icon-maskable-192.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
+  './sounds/drink.mp3',
+  './sounds/eat.mp3',
+  './sounds/birds.mp3',
+  './sounds/crickets.mp3',
+  './sounds/click.mp3',
+  './sounds/iron.mp3',
+  './sounds/notification.mp3',
+  './sounds/success.mp3'
 ];
 
 const FIREBASE_ENTRY = [
@@ -64,7 +72,7 @@ const FIREBASE_ENTRY = [
 ].map(file => `https://www.gstatic.com/firebasejs/${FB_VERSION}/${file}`);
 
 const STATIC_DESTINATIONS = new Set([
-  'document', 'script', 'style', 'image', 'font', 'manifest', 'worker'
+  'document', 'script', 'style', 'image', 'font', 'manifest', 'worker', 'audio'
 ]);
 
 function isSameOrigin(url) {
