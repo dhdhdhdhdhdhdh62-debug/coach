@@ -522,7 +522,7 @@ function start(){
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;showTab()});
 let _lt='prog';
-function showTab(){if(_lt!==tab){_lt=tab}if(document.body)document.body.classList.toggle('csh-photos-static',tab==='photos');['prog','food','habits','hist','body','photos'].forEach(i=>$(i).classList.toggle('hidden',i!==tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));updBadges();if(tab==='prog')wakeReq();else wakeRel()}
+function showTab(){if(_lt!==tab){_lt=tab}if(document.body){if(tab==='photos'){const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,window.innerHeight);document.body.style.setProperty('--csh-photo-layout-height',h+'px');document.documentElement.classList.add('csh-photos-static');document.body.classList.add('csh-photos-static')}else{document.documentElement.classList.remove('csh-photos-static');document.body.classList.remove('csh-photos-static');document.body.style.removeProperty('--csh-photo-layout-height')}}['prog','food','habits','hist','body','photos'].forEach(i=>$(i).classList.toggle('hidden',i!==tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));updBadges();if(tab==='prog')wakeReq();else wakeRel()}
 function renderAll(){
  $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
@@ -2228,4 +2228,9 @@ html[data-theme="light"] #cshTopActions { background: rgba(255,248,237,.96); bor
 html:root body.csh-photos-static,html:root body.csh-photos-static main#photos{overflow-anchor:none!important;scroll-behavior:auto!important}
 html:root body.csh-photos-static main#photos:not(.hidden){animation:none!important;transition:none!important;transform:none!important;opacity:1!important;overflow-anchor:none!important;scroll-behavior:auto!important}
 html:root body.csh-photos-static main#photos:not(.hidden),html:root body.csh-photos-static main#photos:not(.hidden) *,html:root body.csh-photos-static main#photos:not(.hidden) *::before,html:root body.csh-photos-static main#photos:not(.hidden) *::after{animation:none!important;transition:none!important;transform:none!important;scroll-behavior:auto!important;overflow-anchor:none!important}
+</style><style id="csh-photo-stability-v4">
+html.csh-photos-static,html.csh-photos-static body{scroll-behavior:auto!important;overflow-anchor:none!important}
+html:root body.csh-photos-static{min-height:var(--csh-photo-layout-height,100vh)!important;overflow-anchor:none!important}
+html:root body.csh-photos-static main#photos:not(.hidden){position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 82px)!important;right:0!important;bottom:calc(env(safe-area-inset-bottom,0px) + 72px)!important;left:0!important;width:min(680px,100%)!important;max-width:680px!important;height:auto!important;min-height:0!important;margin:0 auto!important;box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;z-index:20!important;overflow-anchor:none!important}
+html:root body.csh-photos-static main#photos:not(.hidden),html:root body.csh-photos-static main#photos:not(.hidden) *,html:root body.csh-photos-static main#photos:not(.hidden) *::before,html:root body.csh-photos-static main#photos:not(.hidden) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;overflow-anchor:none!important}
 </style></body></html>
