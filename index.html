@@ -6081,7 +6081,7 @@ window.cshStalled=function(clients,logs){var out=[];
 if(window.cshSfx)return;
 var ctx=null,nb=null,rvc={},ext={},extAudio={},extTried=false,activeAudio=null;
 var GROUP={birds:'theme',crickets:'theme',drink:'habit',eat:'habit',click:'ui',iron:'workout'};
-function S(){try{var role=location.pathname.toLowerCase().includes('trainee')?'trainee':'coach',g=JSON.parse(localStorage.getItem('csh_snd_v1_'+role)||localStorage.getItem('csh_snd_v1')||'{}')||{};var mult=g.mode==='quiet'?.65:g.mode==='strong'?1.15:1;return{v:Math.max(0,Math.min(1,((typeof g.v==='number'?g.v:.8)*mult)),off:g.muted?{theme:1,habit:1,ui:1,workout:1}:g.off||{}}}catch(e){return{v:.8,off:{}}}}
+function S(){try{var role=location.pathname.toLowerCase().includes('trainee')?'trainee':'coach',g=JSON.parse(localStorage.getItem('csh_snd_v1_'+role)||localStorage.getItem('csh_snd_v1')||'{}')||{};var mult=g.mode==='quiet' ? .65 : g.mode==='strong' ? 1.15 : 1;return{v:Math.max(0,Math.min(1,((typeof g.v==='number'?g.v:.8)*mult))),off:g.muted?{theme:1,habit:1,ui:1,workout:1}:g.off||{}}}catch(e){return{v:.8,off:{}}}}
 function fxOn(){try{return localStorage.getItem('csh_fx')!=='0'}catch(e){return true}}
 function allowed(k){return fxOn()&&!S().off[GROUP[k]||k]}
 function AC(){try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;if(!ctx)ctx=new A();return ctx}catch(e){return null}}
@@ -6319,7 +6319,7 @@ html[data-theme=light] #communicationHost .comm-unread{background:#e2b04e;color:
  var clients=function(){return rd('csh_clients_v1',[])};
  var links=function(){return rd('csh_online_links_v1',{})};
  var online=function(){var L=links();return clients().map(function(c){var l=L[c.id]||{};return{name:c.name||'متدرب بدون اسم',id:c.id,tid:l.tid||'',phone:c.phone||''}})};
- var chat=function(tid){return tid?rd('csh_chat_'+tid,[]):[]};
+ var chat=function(tid){if(!tid)return[];var k='csh_chat_'+tid,a=rd(k,[]),cut=Date.now()-300000,f=a.filter(function(m){return Number(m&&m.createdAt||0)>cut});if(f.length!==a.length){try{localStorage.setItem(k,JSON.stringify(f))}catch(e){}}return f};
  var seen=function(tid){return Number(rd('csh_chat_seen_v1',{})[tid]||0)};
  var unread=function(tid){return chat(tid).filter(function(m){return m.from!=='coach'&&Number(m.createdAt||0)>seen(tid)}).length};
  var initial=function(n){return String(n||'?').trim().split(/\s+/).slice(0,2).map(function(x){return x.charAt(0)}).join('')||'?'};
