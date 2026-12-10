@@ -1239,7 +1239,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-plan],[data-planchange],[data-gofood]');if(!b)return;
  if(b.dataset.gofood!=null){const t=document.querySelector('#tabs button[data-t="food"]');if(t)t.click();return}
  try{if(b.dataset.planchange!=null)localStorage.removeItem(SPK());else localStorage.setItem(SPK(),b.dataset.plan);localStorage.removeItem(FK())}catch(x){toast('تعذر الحفظ');return}
- renderFood();habRender();window.scrollTo({top:0});if(b.dataset.plan)toast('اتفعّل النظام ✓')});
+ renderFood();habRender();if(b.dataset.plan)toast('اتفعّل النظام ✓')});
 function nutView(){const C=T&&T.nutrition;const N=(C&&Array.isArray(C.meals)&&C.meals.length)?C:selfPlan();if(!N)return N;const R=N.rest;if(dayType()==='rest'&&R&&Array.isArray(R.meals)&&R.meals.length)return Object.assign({},N,{meals:R.meals,target:R.target||N.target});return N}
 function dtCard(){const R=T&&T.nutrition&&T.nutrition.rest;if(!R||!Array.isArray(R.meals)||!R.meals.length)return '';const d=dayType();return `<section class="ex"><div class="dtg"><button type="button" class="tick${d==='train'?' on':''}" data-xdt="train">🏋️ يوم تمرين</button><button type="button" class="tick${d==='rest'?' on':''}" data-xdt="rest">😴 يوم راحة</button></div></section>`}
 const FK=()=>'csh_meals_'+tid+'_'+today()+(dayType()==='rest'?'_r':'');
@@ -1872,7 +1872,7 @@ html:root body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 (function(){
  function tab(t){var b=document.querySelector('#tabs button[data-t="'+t+'"]');if(b)b.click()}
  document.querySelector('#uiTop .qk').onclick=function(e){var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.go==='prog'){var x=document.querySelector('#prog .ex:not(.done)')||document.querySelector('#prog .ex, #prog .empty');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})}else tab(b.dataset.go)};
+  if(b.dataset.go==='prog'){var x=document.querySelector('#prog .ex:not(.done)')||document.querySelector('#prog .ex, #prog .empty');if(x)x.scrollIntoView({behavior:'auto',block:'center'})}else tab(b.dataset.go)};
  function cta(){[].forEach.call(document.querySelectorAll('.empty'),function(e){if(e.querySelector('button')||e.textContent.indexOf('مسجلتش أي تمرين')<0)return;var b=document.createElement('button');b.type='button';b.className='ui-cta';b.textContent='ابدأ تمرينك';b.onclick=function(){tab('prog')};e.appendChild(b)})}
  new MutationObserver(cta).observe(document.getElementById('hist'),{subtree:true,childList:true});cta();
 })();
@@ -2165,7 +2165,7 @@ html, body { scroll-behavior: auto !important; }
 #cshSplash .cs-bar { stroke-dashoffset: 0 !important; }
 #cshSplash .cs-pl { transform: none !important; }
 #cshSplash .cs-logo, #cshSplash .cs-name, #cshSplash .cs-sub { opacity: 1 !important; transform: none !important; }
-#cshTopActions { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9995; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 20px); margin: 0 10px 8px auto; padding: 5px 8px; direction: rtl; overflow: visible; border: 1px solid rgba(226,176,78,.38); border-radius: 999px; background: rgba(15,25,42,.94); box-shadow: 0 5px 16px rgba(0,0,0,.2); }
+#cshTopActions { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 64px); right: 10px; z-index: 9995; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 20px); margin: 0; padding: 5px 8px; direction: rtl; overflow: visible; border: 1px solid rgba(226,176,78,.38); border-radius: 999px; background: rgba(15,25,42,.94); box-shadow: 0 5px 16px rgba(0,0,0,.2); }
 html[data-theme="light"] #cshTopActions { background: rgba(255,248,237,.96); border-color: rgba(162,105,38,.34); }
 #cshTopActions #cshAudioTools, #cshTopActions #cshSafetyTools { position: relative !important; inset: auto !important; z-index: auto !important; margin: 0 !important; }
 #cshTopActions #cshAudioToggle, #cshTopActions #cshSafetyToggle, #cshTopActions #cshFeaturesBtn, #cshTopActions .csh-followup-icon { display: grid !important; place-items: center !important; box-sizing: border-box !important; width: 38px !important; height: 38px !important; min-width: 38px !important; padding: 0 !important; border-radius: 50% !important; font: 20px/1 system-ui, sans-serif !important; box-shadow: 0 3px 10px rgba(0,0,0,.22) !important; cursor: pointer; }
@@ -2176,6 +2176,7 @@ html[data-theme="light"] #cshTopActions { background: rgba(255,248,237,.96); bor
 @media (max-width: 420px) { #cshTopActions { gap: 5px; margin-right: 7px; padding: 4px 6px; } #cshTopActions #cshAudioToggle, #cshTopActions #cshSafetyToggle, #cshTopActions #cshFeaturesBtn, #cshTopActions .csh-followup-icon { width: 35px !important; height: 35px !important; min-width: 35px !important; } }
 </style>
 <style id="csh-pinned-photo-tab-css">html:root body nav#tabs{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;z-index:9995!important;transform:none!important}#tabs button[data-t="photos"]{order:0!important;position:relative!important;background:#e2b04e!important;color:#17130c!important;border:1px solid #c99535!important;border-radius:999px!important;font-weight:800!important}#tabs button[data-t="photos"] svg{stroke:currentColor!important}</style>
+<style id="csh-no-jump-and-quick-add-v1">#sync{display:inline-flex!important;position:fixed!important;left:8px!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;z-index:9996!important;max-width:min(48vw,240px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}@media(max-width:420px){#sync{left:6px!important;max-width:44vw}}html:root body nav#tabs button.csh-photo-add-tab{flex:0 0 38px!important;width:38px!important;min-width:38px!important;height:40px!important;margin-inline:2px!important;padding:0!important;border:1px solid #c99535!important;border-radius:50%!important;background:#e2b04e!important;color:#17130c!important;font:800 20px/1 system-ui,sans-serif!important;display:grid!important;place-items:center!important}</style>
 <script id="csh-top-actions-v1">
 (function(){
   function init(){
@@ -2204,6 +2205,7 @@ html[data-theme="light"] #cshTopActions { background: rgba(255,248,237,.96); bor
     if(!dock.children.length) dock.remove();
     var photoTab=document.querySelector('#tabs [data-t="photos"]');
     if(photoTab){photoTab.setAttribute('aria-label','صور التقدم');photoTab.title='صور التقدم';photoTab.classList.add('csh-pinned-photo-tab');}
+    if(photoTab&&!document.getElementById('cshPhotoAddTab')){var photoAdd=document.createElement('button');photoAdd.id='cshPhotoAddTab';photoAdd.className='csh-photo-add-tab';photoAdd.type='button';photoAdd.textContent='+';photoAdd.setAttribute('aria-label','إضافة صورة تقدم');photoAdd.title='إضافة صورة تقدم';photoAdd.addEventListener('click',function(){var input=document.getElementById('pfile');if(input)input.click();else photoTab.click()});photoTab.insertAdjacentElement('afterend',photoAdd)}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
