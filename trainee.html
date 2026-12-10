@@ -514,10 +514,25 @@ function start(){
    const member=await getDoc(memberRef);
    if(member.exists()){go();return}
    const requestId=tid+'_'+uid;
-   try{await setDoc(doc(db,'accessRequests',requestId),{tid,uid,requestedAt:Date.now(),platform:(navigator.userAgent||'').slice(0,160)})}
-   catch(requestError){console.error('Access request could not be saved',requestError);const code=String(requestError&&requestError.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');msg('<div class="empty"><b>لم يصل طلب ربط الجهاز للكابتن</b><br>تعذر إرسال الطلب. تأكد من الإنترنت، ثم أعد المحاولة.<br>رمز الخطأ: <code>'+code+'</code><br><small>لو ظهر permission-denied، يلزم نشر قواعد Firestore الموجودة في firestore.rules والتأكد من صلاحية حساب الكابتن.</small><br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');return}
-   msg('<div class="empty"><b>تم إرسال طلب ربط الجهاز للكابتن</b><br>هتظهر الموافقة عند الكابتن في «طلبات ربط الأجهزة». بعد موافقته، أعد فتح الرابط على هذا الجهاز.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');
-  }catch(e){console.error(e);msg('<div class="empty">تعذر التحقق من صلاحية الجهاز. تأكد من الإنترنت وجرب تاني.</div>')}
+   const requestRef=doc(db,'accessRequests',requestId);
+   const pending=await getDoc(requestRef);
+   if(pending.exists()){
+    msg('<div class="empty"><b>طلبك وصل للكابتن وقيد المراجعة</b><br>لما الكابتن يوافق، افتح الرابط تاني على الجهاز ده.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');return
+   }
+   msg('<div class="empty"><b>الجهاز محتاج موافقة الكابتن</b><br>اضغط الزر لإرسال طلب ربط هذا الجهاز، وبعدها انتظر موافقة الكابتن.<br><button id="sendDeviceRequest" type="button" style="margin-top:14px;padding:10px 18px;border-radius:10px">إرسال طلب موافقة للكابتن</button></div>');
+   $('sendDeviceRequest').addEventListener('click',async()=>{
+    const button=$('sendDeviceRequest');if(!button||button.disabled)return;
+    button.disabled=true;button.textContent='جارٍ إرسال الطلب…';
+    try{
+     await setDoc(requestRef,{tid,uid,requestedAt:Date.now(),platform:(navigator.userAgent||'').slice(0,160)});
+     msg('<div class="empty"><b>تم إرسال طلبك للكابتن</b><br>طلبك قيد المراجعة. بعد الموافقة، افتح الرابط تاني على الجهاز ده.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');
+    }catch(requestError){
+     console.error('Access request could not be saved',requestError);
+     const code=String(requestError&&requestError.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');
+     msg('<div class="empty"><b>ماقدرناش نبعت الطلب</b><br>تأكد من الإنترنت، ولو استمرت المشكلة ابعت للكابتن رمز الخطأ ده: <code>'+code+'</code><br><small>لو ظهر permission-denied، لازم نشر قواعد Firestore المحدثة مع الملفات.</small><br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');
+    }
+   });
+  }catch(e){console.error(e);const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');msg('<div class="empty">تعذر التحقق من الجهاز: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
  });
  setInterval(sweepExpiredChatMessages,60000);
  addEventListener('offline',()=>{$('sync').textContent='غير متصل — بتشتغل من آخر نسخة';$('sync').className='status pend'});

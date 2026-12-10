@@ -63,7 +63,7 @@ function showStatus(text,kind=''){status.textContent=text;status.className='stat
 function isCoach(user){return !!user&&!user.isAnonymous&&String(user.email||'').toLowerCase()==='taiso0n21o@gmail.com'}
 function showRequests(snapshot){
   requests.replaceChildren();
-  if(snapshot.empty){showStatus('لا توجد طلبات معلقة حاليًا. لما متدرب يفتح رابطه من جهاز جديد، هيظهر طلب هنا.','ok');return}
+  if(snapshot.empty){showStatus('لا توجد طلبات معلقة حاليًا. يفتح المتدرب رابطه ويضغط «إرسال طلب موافقة للكابتن» ليظهر هنا.','ok');return}
   showStatus('طلبات بانتظار مراجعتك: '+snapshot.size);
   const docs=snapshot.docs.slice().sort((a,b)=>Number(b.data().requestedAt||0)-Number(a.data().requestedAt||0));
   for(const item of docs){
