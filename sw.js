@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-v63';
+const CACHE_NAME = 'csh-v64';
 const FONT_CACHE = 'csh-fonts-v2';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -59,7 +59,8 @@ const APP_SHELL = [
 const FIREBASE_ENTRY = [
   'firebase-app.js',
   'firebase-auth.js',
-  'firebase-firestore.js'
+  'firebase-firestore.js',
+  'firebase-storage.js'
 ].map(file => `https://www.gstatic.com/firebasejs/${FB_VERSION}/${file}`);
 
 const STATIC_DESTINATIONS = new Set([
