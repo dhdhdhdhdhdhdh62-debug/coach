@@ -43,8 +43,9 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
       const token = CSHPush.getToken();
       const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
       const id = Array.from(new Uint8Array(hash)).map(x => x.toString(16).padStart(2,'0')).join('').slice(0,40);
-      await f.setDoc(f.doc(f.db, 'pushTokens', id), {
-        token, role, traineeId: activeTid || null, updatedAt: Date.now(), platform: navigator.userAgent.slice(0,120)
+      const uid = f.auth.currentUser && f.auth.currentUser.uid;
+      await f.setDoc(f.doc(f.db, 'pushTokens', `${uid || 'unknown'}_${id}`), {
+        token, ownerUid: uid || null, role, traineeId: activeTid || null, updatedAt: Date.now(), platform: navigator.userAgent.slice(0,120)
       }, { merge: true });
       status('تمت مزامنة جهاز الإشعارات مع Firestore', true);
     } catch(e){
