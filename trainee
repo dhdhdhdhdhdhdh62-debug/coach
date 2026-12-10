@@ -1,7 +1,7 @@
 {
   "id": "./trainee.html",
-  "name": "Coach Shshtawi | صفحة المتدرب",
-  "short_name": "تماريني",
+  "name": "Coach Shshtawy | تطبيق المتدرب",
+  "short_name": "المتدرب",
   "lang": "ar",
   "dir": "rtl",
   "display": "standalone",

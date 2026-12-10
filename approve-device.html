@@ -2,34 +2,40 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#f3f5f8">
-  <title>موافقة أجهزة المتدربين | Coach Shshtawi</title>
+  <meta name="theme-color" content="#080b12">
+  <script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem('csh_theme');u=localStorage.getItem('csh_theme_user')}catch(e){}if(u&&s)return s;if(s==='light')return s;return window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'};document.documentElement.dataset.theme=cshAuto()</script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+  <title>موافقة أجهزة المتدربين | Coach Shshtawy</title>
   <style>
-    *{box-sizing:border-box}
-    body{margin:0;background:#f3f5f8;color:#172033;font:16px/1.7 system-ui,Tahoma,Arial,sans-serif;padding:20px}
-    main{max-width:720px;margin:30px auto;background:#fff;border:1px solid #d8e0eb;border-radius:18px;padding:22px;box-shadow:0 12px 32px #18283c12}
-    h1{font-size:22px;margin:0 0 8px}p{color:#58677a}
+    *{box-sizing:border-box} :root{--bg:#080b12;--panel:#111722;--panel2:#171f2c;--line:#213049;--txt:#f4f6fb;--muted:#9ba8ba;--gold:#d7ad62;--gold2:#f0cc87;--okbg:#142a20;--oktxt:#a5e7be;--errbg:#351d20;--errtxt:#ffc1b8;color-scheme:dark}
+    html[data-theme=light]{--bg:#e4cdb1;--panel:#f7e7d0;--panel2:#efd8b8;--line:#d4b48a;--txt:#3b2108;--muted:#7a5a3a;--gold:#ffa552;--gold2:#8a4a12;--okbg:#e1f0de;--oktxt:#2f6b3c;--errbg:#ffe3bf;--errtxt:#6b3a0c;color-scheme:light}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% -10%,color-mix(in srgb,var(--gold) 14%,transparent) 0,transparent 45%),var(--bg);color:var(--txt);font:16px/1.75 Cairo,system-ui,Tahoma,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+    main{width:min(100%,720px);margin:18px auto;background:linear-gradient(155deg,var(--panel),var(--bg));border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 16px 42px #0002}
+    .page-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.08em}h1{font-size:clamp(21px,5vw,29px);line-height:1.35;margin:3px 0 8px}p{color:var(--muted);margin:8px 0 18px}
     .row{display:grid;gap:10px;margin:18px 0}
-    input,button{font:inherit;padding:12px;border:1px solid #bac7d8;border-radius:10px}
-    button{cursor:pointer;background:#dba83f;color:#211600;font-weight:700;border:0}
-    button.secondary,.back{background:#e9eef5;color:#25344a}
+    input,button{font:inherit;padding:12px;border:1px solid var(--line);border-radius:13px}
+    input{width:100%;background:var(--bg);color:var(--txt)}input::placeholder{color:var(--muted)}
+    button{cursor:pointer;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#211600;font-weight:800;border:0;transition:transform .15s,filter .15s}
+    button:active{transform:scale(.985)}button.secondary,.back,.theme-toggle{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
     button:disabled{opacity:.55;cursor:wait}
-    .request{border:1px solid #d8e0eb;border-radius:12px;padding:14px;margin:12px 0}
-    .request strong{display:block;margin-bottom:5px}
-    .request code{direction:ltr;unicode-bidi:isolate;word-break:break-all}
-    .muted{font-size:13px;color:#6c7a8d}
-    .status{padding:10px;border-radius:10px;background:#edf3fb;white-space:pre-wrap}
-    .ok{background:#e6f6ed;color:#165a34}.err{background:#fff0ee;color:#8d281d}
-    .back{display:inline-block;padding:9px 12px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:700}
+    .request{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0001}
+    .request strong{display:block;margin-bottom:5px;color:var(--gold2)}.request code{direction:ltr;unicode-bidi:isolate;word-break:break-all}
+    .muted{font-size:13px;color:var(--muted)}
+    .status{padding:12px 14px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);white-space:pre-wrap;margin:12px 0}
+    .ok{background:var(--okbg);color:var(--oktxt);border-color:color-mix(in srgb,var(--oktxt) 30%,var(--line))}.err{background:var(--errbg);color:var(--errtxt);border-color:color-mix(in srgb,var(--errtxt) 25%,var(--line))}.network{font-size:13px}
+    .back{display:block;padding:11px 12px;border-radius:12px;text-decoration:none;text-align:center;font-size:14px;font-weight:800}
+    .theme-toggle{flex:0 0 auto;width:44px;height:44px;padding:0;font-size:19px}
     [hidden]{display:none!important}
   </style>
 </head>
 <body>
 <main>
-  <h1>طلبات ربط أجهزة المتدربين</h1>
-  <p>افتح الصفحة أو اضغط «طلبات ربط الأجهزة» من قائمة الكابتن. الطلبات الجديدة تظهر تلقائيًا. سجّل الدخول بالبريد المسموح لحساب الكابتن، ووافق فقط على الجهاز الذي تعرف صاحبه.</p>
+  <div class="page-head"><div><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><h1>طلبات ربط أجهزة المتدربين</h1></div><button id="themeToggle" class="theme-toggle" type="button" aria-label="تغيير الوضع الفاتح أو الداكن">☀️</button></div>
+  <p>افتح الصفحة من قائمة الكابتن لمراجعة طلبات المتدربين. سجّل الدخول بالبريد المسموح، ووافق فقط على الجهاز الذي تعرف صاحبه.</p>
+  <div id="networkStatus" class="status network" role="status" aria-live="polite">جارٍ فحص الاتصال…</div>
   <form id="login" class="row">
     <input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني للكابتن" required>
     <input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" required>
@@ -57,7 +63,29 @@ const app=getApps().find(a=>a.name==='[DEFAULT]')||(cfg&&initializeApp(cfg));
 const auth=app&&getAuth(app),db=app&&getFirestore(app);
 const $=id=>document.getElementById(id);
 const login=$('login'),panel=$('panel'),requests=$('requests'),status=$('status');
+const networkStatus=$('networkStatus');
 let stopWatching=null;
+
+function applyTheme(){
+  const theme=window.cshAuto();document.documentElement.dataset.theme=theme;
+  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='light'?'#e4cdb1':'#080b12';
+  $('themeToggle').textContent=theme==='light'?'🌙':'☀️';
+}
+function updateNetwork(){
+  const online=navigator.onLine!==false;
+  networkStatus.textContent=online?'متصل بالإنترنت — الطلبات تتحدث تلقائيًا.':'أوفلاين — لا يمكن تحميل طلبات جديدة أو الموافقة حتى عودة الإنترنت.';
+  networkStatus.className='status network '+(online?'ok':'err');
+  requests.querySelectorAll('button').forEach(button=>button.disabled=!online);
+}
+applyTheme();updateNetwork();
+$('themeToggle').addEventListener('click',()=>{
+  const next=document.documentElement.dataset.theme==='light'?'dark':'light';
+  try{localStorage.setItem('csh_theme_user','1');localStorage.setItem('csh_theme',next)}catch(e){}
+  applyTheme();
+});
+window.addEventListener('storage',event=>{if(event.key==='csh_theme'||event.key==='csh_theme_user')applyTheme()});
+window.addEventListener('offline',updateNetwork);
+window.addEventListener('online',()=>{updateNetwork();if(isCoach(auth&&auth.currentUser))watchRequests()});
 
 function showStatus(text,kind=''){status.textContent=text;status.className='status '+kind}
 function isCoach(user){return !!user&&!user.isAnonymous&&String(user.email||'').toLowerCase()==='taiso0n21o@gmail.com'}
@@ -75,12 +103,13 @@ function showRequests(snapshot){
     const when=document.createElement('div');when.className='muted';when.textContent='وقت الطلب: '+(r.requestedAt?new Date(r.requestedAt).toLocaleString('ar-EG'):'غير معروف');
     const more=document.createElement('details');const summary=document.createElement('summary');summary.textContent='عرض معرّف الجهاز';
     const uid=document.createElement('code');uid.textContent=String(r.uid||'غير متاح');more.append(summary,uid);
-    const button=document.createElement('button');button.type='button';button.textContent='موافقة وربط الجهاز';
+    const button=document.createElement('button');button.type='button';button.disabled=navigator.onLine===false;button.textContent='موافقة وربط الجهاز';
     button.addEventListener('click',()=>approve(item.id,r,button));
     card.append(title,tid,platform,when,more,button);requests.append(card);
   }
 }
 async function approve(requestId,r,button){
+  if(navigator.onLine===false){showStatus('أنت غير متصل بالإنترنت؛ لن تتم الموافقة حتى يعود الاتصال.','err');return}
   if(!r.tid||!r.uid){showStatus('بيانات الطلب ناقصة؛ لم تتم الموافقة.','err');return}
   if(!confirm('هل تعرف صاحب هذا الجهاز وتريد ربطه بهذا المتدرب؟'))return;
   button.disabled=true;

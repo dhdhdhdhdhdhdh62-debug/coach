@@ -407,7 +407,7 @@ if(document.readyState==='complete')ready();else addEventListener('load',ready);
 setTimeout(out,4000);el.addEventListener('click',out);
 })();</script>
 
-<header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo mono',textContent:'CS'}))"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div><span class="hbtns"><button type="button" class="mini hidden" id="inst">📲 ثبّت</button><button type="button" class="mini" id="lng" aria-label="تغيير لغة التمارين">🌐 EN</button><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span></div><span class="status pend" id="sync">جاري الاتصال…</span></header>
+<header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo mono',textContent:'CS'}))"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div><span class="hbtns"><button type="button" class="mini hidden" id="inst">📲 ثبّت تطبيق المتدرب</button><button type="button" class="mini" id="lng" aria-label="تغيير لغة التمارين">🌐 EN</button><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span></div><span class="status pend" id="sync">جاري الاتصال…</span></header>
 <nav id="tabs" class="hidden">
 <button class="on" data-t="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>برنامجي</span></button><button data-t="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 0 2.5 2.5V21M12 3v7M7 3v7M17 21V3c-2.2 1.6-3 4-3 7h3"/></svg><span>نظامي</span></button><button data-t="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span>عاداتي</span></button><button data-t="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>سجلّي</span></button><button data-t="body"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M9.5 21l2.5-6 2.5 6"/></svg><span>قياساتي</span></button><button data-t="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>صوري</span></button>
 </nav>
@@ -452,18 +452,19 @@ $('thm').onclick=()=>{try{localStorage.setItem('csh_theme_user','1')}catch(e){}a
 if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: light)');if(mq.addEventListener)mq.addEventListener('change',()=>applyTheme(window.cshAuto()))}
 applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
 let DIP=null;const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone,isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-const showInst=()=>{if(!standalone&&(DIP||isIOS))$('inst').classList.remove('hidden')};
+const showInst=()=>{if(!standalone)$('inst').classList.remove('hidden')};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;showInst()});
 addEventListener('appinstalled',()=>$('inst').classList.add('hidden'));
-$('inst').onclick=async()=>{if(DIP){DIP.prompt();try{await DIP.userChoice}catch(e){}DIP=null;$('inst').classList.add('hidden')}else toast('من Safari: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»')};
+$('inst').onclick=async()=>{
+ try{const linked=(location.hash||'').slice(1).trim(),saved=localStorage.getItem('csh_tid')||'',appTid=/^[a-z0-9]{16,40}$/.test(linked)?linked:saved;if(/^[a-z0-9]{16,40}$/.test(appTid))localStorage.setItem('csh_trainee_app_tid',appTid)}catch(e){}
+ if(DIP){const promptEvent=DIP;DIP=null;try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==='accepted')$('inst').classList.add('hidden');else toast('لو ما ظهرتش نافذة التثبيت، افتح قائمة المتصفح ⋮ واختر «تثبيت التطبيق».')}catch(e){toast('افتح قائمة المتصفح ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».')}}
+ else toast(isIOS?'لتثبيت تطبيق المتدرب: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».':'من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+};
 showInst();
 let lastLogId='';
 const autoRest=()=>{try{return localStorage.getItem('csh_autorest')!=='0'}catch(e){return true}};
 
-let tid=(location.hash||'').slice(1).trim();
-if(!/^[a-z0-9]{16,40}$/.test(tid)){try{tid=localStorage.getItem('csh_tid')||''}catch(e){tid=''}}
-else{try{localStorage.setItem('csh_tid',tid)}catch(e){}}
-const CFG=window.FIREBASE_CONFIG;
+let tid=(location.hash||'').slice(1).trim(); if(!/^[a-z0-9]{16,40}$/.test(tid)){try{tid=(standalone?localStorage.getItem('csh_trainee_app_tid'):'')||localStorage.getItem('csh_tid')||''}catch(e){tid=''}} else{try{localStorage.setItem('csh_tid',tid);if(standalone)localStorage.setItem('csh_trainee_app_tid',tid)}catch(e){}} const CFG=window.FIREBASE_CONFIG;
 if(!/^[a-z0-9]{16,40}$/.test(tid)){msg('<div class="empty">الرابط ناقص. افتح الرابط اللي الكابتن بعته لك كامل.</div>')}
 else if(!CFG||!CFG.apiKey){msg('<div class="empty">الصفحة لسه غير مُعدّة (ملف firebase-config.js ناقص). كلّم الكابتن.</div>')}
 else start();

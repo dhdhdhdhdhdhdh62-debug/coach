@@ -6288,11 +6288,16 @@ var n=0;(function t(){if(mk()||++n>20)return;setTimeout(t,300)})();
   var installEvent=null,style=document.createElement('style');
   style.textContent="#cshInstallBtn,#cshTopBtn{position:fixed;left:14px;z-index:9990;border:1px solid #765b2b;background:#e2b04e;color:#1a1405;border-radius:99px;padding:10px 14px;font:700 13px Cairo,system-ui,Tahoma,Arial;box-shadow:0 6px 20px #0008;cursor:pointer;transition:opacity .2s,transform .2s}#cshInstallBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}#cshTopBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 68px);opacity:0;pointer-events:none;transform:translateY(8px);padding:9px 12px}#cshTopBtn.is-visible{opacity:1;pointer-events:auto;transform:none}#cshInstallBtn:hover,#cshTopBtn:hover{filter:brightness(1.08)}html[data-theme=light] #cshInstallBtn,html[data-theme=light] #cshTopBtn{background:#ff963d;color:#3b2108;border-color:#d38a43}@media(max-width:760px){#cshInstallBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 82px);left:10px;padding:9px 11px;font-size:12px}#cshTopBtn{left:auto;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}}";document.head.appendChild(style);
   function add(id,label){var b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.hidden=true;document.body.appendChild(b);return b}
-  var install=add('cshInstallBtn','تثبيت التطبيق'),top=add('cshTopBtn','العودة للأعلى');
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;install.hidden=false});
-  install.addEventListener('click',async function(){if(!installEvent)return;var e=installEvent;installEvent=null;install.hidden=true;try{await e.prompt();await e.userChoice}catch(_){}});
-  window.addEventListener('appinstalled',function(){install.hidden=true;installEvent=null});
-  function paintTop(){top.classList.toggle('is-visible',window.scrollY>420)}
+  var install=add('cshInstallBtn','📲 ثبّت تطبيق الكابتن'),top=add('cshTopBtn','العودة للأعلى');
+   var coachStandalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+   install.hidden=!!coachStandalone;
+   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;if(!coachStandalone)install.hidden=false});
+   install.addEventListener('click',async function(){
+     if(installEvent){var e=installEvent;installEvent=null;try{await e.prompt();var choice=await e.userChoice;if(choice&&choice.outcome==='accepted')install.hidden=true}catch(_){}}
+     else{var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);window.alert(ios?'لتثبيت تطبيق الكابتن: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».':'لتثبيت تطبيق الكابتن: افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».')}
+   });
+   window.addEventListener('appinstalled',function(){install.hidden=true;installEvent=null});
+   function paintTop(){top.classList.toggle('is-visible',window.scrollY>420)}
   window.addEventListener('scroll',paintTop,{passive:true});top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'auto'})});paintTop();
 })();
 /* بطاقة تفعيل إشعارات FCM */
