@@ -2257,4 +2257,34 @@ html.csh-photos-static,html.csh-photos-static body{scroll-behavior:auto!importan
 html:root body.csh-photos-static{min-height:var(--csh-photo-layout-height,100vh)!important;overflow-anchor:none!important}
 html:root body.csh-photos-static main#photos:not(.hidden){position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 82px)!important;right:0!important;bottom:calc(env(safe-area-inset-bottom,0px) + 72px)!important;left:0!important;width:min(680px,100%)!important;max-width:680px!important;height:auto!important;min-height:0!important;margin:0 auto!important;box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;z-index:20!important;overflow-anchor:none!important}
 html:root body.csh-photos-static main#photos:not(.hidden),html:root body.csh-photos-static main#photos:not(.hidden) *,html:root body.csh-photos-static main#photos:not(.hidden) *::before,html:root body.csh-photos-static main#photos:not(.hidden) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;overflow-anchor:none!important}
-</style></body></html>
+</style>
+<style id="csh-top-actions-layout-v2-css">
+#cshTopActions{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto;flex-wrap:nowrap;align-items:center;justify-content:center;gap:5px;width:fit-content!important;max-width:100%!important;margin:8px auto 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;z-index:auto!important}
+header.top-v3 #cshTopActions{order:6!important;margin:0 0 0 8px!important}
+#cshNetStatus:not(.off){display:none!important}
+@media(max-width:520px){#cshTopActions{gap:4px}#cshTopActions #cshAudioToggle,#cshTopActions #cshSafetyToggle,#cshTopActions #cshFeaturesBtn,#cshTopActions .csh-followup-icon{width:34px!important;height:34px!important;min-width:34px!important;font-size:18px!important}}
+</style>
+<script id="csh-top-actions-layout-v2-js">
+(function(){
+ function relocate(){
+  var header=document.querySelector('header');
+  var dock=document.getElementById('cshTopActions');
+  if(!dock||!header)return;
+  if(dock.parentElement!==header)header.appendChild(dock);
+  var feature=document.getElementById('cshFeaturesBtn');
+  if(feature&&feature.parentElement!==dock){
+   feature.textContent='💬';
+   var isTrainee=/trainee/i.test(location.pathname);
+   var label=isTrainee?'الشات والمكملات':'متابعة المتدربين';
+   feature.setAttribute('aria-label',label);
+   feature.title=label;
+   dock.appendChild(feature);
+  }
+ }
+ relocate();
+ if(document.body){var observer=new MutationObserver(relocate);observer.observe(document.body,{childList:true,subtree:true});}
+ document.addEventListener('DOMContentLoaded',relocate,{once:true});
+})();
+</script>
+
+</body></html>

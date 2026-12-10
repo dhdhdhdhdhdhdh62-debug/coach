@@ -6489,4 +6489,34 @@ html[data-theme="light"] #cshTopActions { background: rgba(255,248,237,.96); bor
 #moreSheet.more-sheet .more-panel{box-sizing:border-box!important;width:min(560px,100%)!important;max-height:calc(100vh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;margin:0!important;border-radius:20px!important;padding:16px 14px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
 #moreSheet.more-sheet .more-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @media(max-height:580px){#moreSheet.more-sheet{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))!important}#moreSheet.more-sheet .more-panel{max-height:calc(100vh - 96px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;max-height:calc(100dvh - 96px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}}
-</style></body></html>
+</style>
+<style id="csh-top-actions-layout-v2-css">
+#cshTopActions{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto;flex-wrap:nowrap;align-items:center;justify-content:center;gap:5px;width:fit-content!important;max-width:100%!important;margin:8px auto 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;z-index:auto!important}
+header.top-v3 #cshTopActions{order:6!important;margin:0 0 0 8px!important}
+#cshNetStatus:not(.off){display:none!important}
+@media(max-width:520px){#cshTopActions{gap:4px}#cshTopActions #cshAudioToggle,#cshTopActions #cshSafetyToggle,#cshTopActions #cshFeaturesBtn,#cshTopActions .csh-followup-icon{width:34px!important;height:34px!important;min-width:34px!important;font-size:18px!important}}
+</style>
+<script id="csh-top-actions-layout-v2-js">
+(function(){
+ function relocate(){
+  var header=document.querySelector('header');
+  var dock=document.getElementById('cshTopActions');
+  if(!dock||!header)return;
+  if(dock.parentElement!==header)header.appendChild(dock);
+  var feature=document.getElementById('cshFeaturesBtn');
+  if(feature&&feature.parentElement!==dock){
+   feature.textContent='💬';
+   var isTrainee=/trainee/i.test(location.pathname);
+   var label=isTrainee?'الشات والمكملات':'متابعة المتدربين';
+   feature.setAttribute('aria-label',label);
+   feature.title=label;
+   dock.appendChild(feature);
+  }
+ }
+ relocate();
+ if(document.body){var observer=new MutationObserver(relocate);observer.observe(document.body,{childList:true,subtree:true});}
+ document.addEventListener('DOMContentLoaded',relocate,{once:true});
+})();
+</script>
+
+</body></html>
