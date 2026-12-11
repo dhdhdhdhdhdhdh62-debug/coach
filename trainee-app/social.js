@@ -215,7 +215,7 @@
       const refs = Array.isArray(T.referrals) ? T.referrals : [];
       const code = codeOf(tid);
       const first = String(T.name || '').trim().split(/\s+/)[0] || '';
-      const joinUrl = new URL('join.html?ref=' + code, location.href).href;
+      const joinUrl = 'https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?ref=' + code;
       const wa = 'https://wa.me/?text=' + encodeURIComponent('تعالى تمرن مع الكابتن ششتاوي 💪\nسجّل بياناتك من اللينك ده (كودي جاهز جواه):\n' + joinUrl + '\n\nأو اكتب كود الإحالة بتاعي: ' + code);
       el.innerHTML = head('🏆 الترتيب والإحالة') +
         '<div class="sec"><b>🎁 كود الإحالة بتاعك</b><div class="code" id="cshCode">' + code + '</div>' +
