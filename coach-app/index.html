@@ -682,7 +682,7 @@ function fb(){if(S.api)return Promise.resolve(S.api);if(!FBP)FBP=fb0().catch(e=>
 async function fb0(){
   const c=cfg();if(!c)throw new Error('no-config');
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
-  S.app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);S.auth=Au.getAuth(S.app);S.db=Fs.getFirestore(S.app);S.api={...Au,...Fs};
+  S.app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);S.auth=Au.getAuth(S.app);S.db=(window.cshDb?window.cshDb(Fs,S.app):Fs.getFirestore(S.app));S.api={...Au,...Fs};
   Au.onAuthStateChanged(S.auth,u=>{S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().catch(()=>{}).finally(()=>{render();autoRun();sweepExpiredChatMessages();liveSync()});else{liveStop();render()}});
   return S.api;
 }

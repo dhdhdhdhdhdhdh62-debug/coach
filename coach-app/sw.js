@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v15';
+const CACHE_NAME = 'csh-trainee-v16';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -56,16 +56,9 @@ const APP_SHELL = [
   './icon-192.png',
   './icon-512.png',
   './logo-mark.png',
+  './join.js',
   './icon-maskable-192.png',
-  './icon-maskable-512.png',
-  './sounds/drink.mp3',
-  './sounds/eat.mp3',
-  './sounds/birds.mp3',
-  './sounds/crickets.mp3',
-  './sounds/click.mp3',
-  './sounds/iron.mp3',
-  './sounds/notification.mp3',
-  './sounds/success.mp3'
+  './icon-maskable-512.png'
 ];
 
 const FIREBASE_ENTRY = [
@@ -205,9 +198,23 @@ async function networkFirstNavigation(request) {
   }
 }
 
+async function fastNavigation(request, event) {
+  // افتح النسخة المخزنة فورًا (مهم في الجيم والنت ضعيف) وحدّثها في الخلفية.
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+  const refresh = fetch(request).then(response => {
+    if (response && response.ok) cache.put(request, response.clone());
+    return response;
+  }).catch(() => null);
+  event.waitUntil(refresh);
+  if (cached) return cached;
+  const fresh = await refresh;
+  return fresh || navigationFallback(request);
+}
+
 async function staleWhileRevalidate(request, event) {
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request, { ignoreSearch: true });
 
   const refresh = fetch(request).then(response => {
     if (response && response.ok) return putIfValid(cache, request, response);
@@ -260,7 +267,7 @@ self.addEventListener('fetch', event => {
   if (!isSameOrigin(url)) return;
 
   if (request.mode === 'navigate' || request.destination === 'document') {
-    event.respondWith(networkFirstNavigation(request));
+    event.respondWith(fastNavigation(request, event));
     return;
   }
 

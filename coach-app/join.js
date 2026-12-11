@@ -99,7 +99,7 @@ async function boot(){
   const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)return;
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   const app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);
-  F=Fs;const auth=Au.getAuth(app);db=Fs.getFirestore(app);
+  F=Fs;const auth=Au.getAuth(app);db=(window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app));
   Au.onAuthStateChanged(auth,u=>{signed=!!(u&&!u.isAnonymous);if(signed)listen();else stop()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>boot().catch(console.error));else boot().catch(console.error);

@@ -43,7 +43,7 @@
     await auth.authStateReady();
     if (!auth.currentUser && traineeMode) await Au.signInAnonymously(auth);
     if (!auth.currentUser) throw new Error('سجّل دخول الكابتن الأول');
-    api = { auth, db: Fs.getFirestore(app), ...Fs };
+    api = { auth, db: (window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app)), ...Fs };
     return api;
   }
 
