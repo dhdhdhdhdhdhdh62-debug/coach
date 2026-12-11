@@ -27,6 +27,25 @@ service cloud.firestore {
         && request.resource.data[field].size() <= max;
     }
 
+    function jstr(d, f, max) {
+      return !d.keys().hasAny([f]) || (d[f] is string && d[f].size() <= max);
+    }
+    function validJoin() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'phone', 'age', 'height', 'weight', 'goal', 'plan', 'daysPerWeek', 'trainDays', 'place', 'level', 'likesTrain', 'foodLikes', 'foodDislikes', 'allergies', 'injuries', 'mealsPerDay', 'notes', 'ref', 'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['name', 'phone', 'status', 'createdAt'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 80
+        && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 20
+        && d.status == 'new'
+        && d.createdAt is number
+        && jstr(d, 'age', 6) && jstr(d, 'height', 6) && jstr(d, 'weight', 6)
+        && jstr(d, 'goal', 80) && jstr(d, 'plan', 40) && jstr(d, 'daysPerWeek', 4)
+        && jstr(d, 'trainDays', 120) && jstr(d, 'place', 40) && jstr(d, 'level', 40)
+        && jstr(d, 'likesTrain', 300) && jstr(d, 'foodLikes', 500) && jstr(d, 'foodDislikes', 500)
+        && jstr(d, 'allergies', 300) && jstr(d, 'injuries', 500) && jstr(d, 'mealsPerDay', 4)
+        && jstr(d, 'notes', 800) && jstr(d, 'ref', 20);
+    }
+
     // طلب تفعيل الرابط: الحساب المجهول يرسل طلبًا للرابط، والكابتن وحده يراجعه.
     match /accessRequests/{requestId} {
       allow create: if isTrainee()
@@ -40,6 +59,19 @@ service cloud.firestore {
         && request.resource.data.platform is string
         && request.resource.data.platform.size() <= 160;
       allow get, list, update, delete: if isCoach();
+    }
+
+    // طلبات الانضمام: المتدرب (حساب مجهول) يسجّل بياناته من الرابط ويقدر يعدّلها قبل ما الكابتن يستلمها.
+    match /joinRequests/{uid} {
+      allow create: if isTrainee() && uid == request.auth.uid && validJoin();
+      allow get: if isCoach() || (isTrainee() && uid == request.auth.uid);
+      allow list: if isCoach();
+      allow update: if isCoach()
+        || (isTrainee() && uid == request.auth.uid
+          && resource.data.status == 'new'
+          && request.resource.data.createdAt == resource.data.createdAt
+          && validJoin());
+      allow delete: if isCoach();
     }
 
     match /coachBackup/{id} {
