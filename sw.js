@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v8';
+const CACHE_NAME = 'csh-trainee-v9';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -23,7 +23,7 @@ try {
     const notification = payload.notification || {};
     const data = payload.data || {};
     return self.registration.showNotification(
-      notification.title || data.title || 'Coach Shshtawy',
+      notification.title || data.title || 'Coach Shshtawi',
       {
         body: notification.body || data.body || 'عندك تحديث جديد في التطبيق.',
         icon: './icon-192.png',
