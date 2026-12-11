@@ -13,6 +13,7 @@
     #cshAiSheet button{border:1px solid #7d632f;background:#e2b04e;color:#1b1508;border-radius:10px;padding:8px 11px;font:700 13px Cairo,system-ui;cursor:pointer;margin:4px 2px}#cshAiSheet button.secondary{background:#16233b;color:#eef2f8;border-color:#354866}#cshAiSheet button.danger{background:#442326;color:#ffdada;border-color:#8b4247}
     #cshAiSheet button:disabled{opacity:.5}#cshAiSheet .ai-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#cshAiSheet .ai-row>*{flex:1}#cshAiSheet .ai-close{float:left;background:#16233b;color:#fff;border-color:#354866}#cshAiSheet .ai-chip{display:inline-block;border:1px solid #536985;border-radius:99px;padding:1px 8px;font-size:11px;color:#cbd7e8}#cshAiSheet .ai-ok{color:#9ce5b2}#cshAiSheet .ai-warn{color:#f2cc78}#cshAiSheet .ai-bad{color:#ff9c9c}#cshAiSheet .ai-actions{display:flex;gap:6px;flex-wrap:wrap}#cshAiSheet .ai-actions button{flex:1}
     #cshAiSheet .ai-line{border-top:1px solid #253550;padding:8px 0}#cshAiSheet .ai-line:first-child{border-top:0}#cshAiSheet .ai-summary{font-size:13px;line-height:1.8}#cshAiSheet .ai-cal{font-weight:800;color:#f0c97a}
+    #cshAiFab.docked{position:static!important;width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;font-size:20px!important;display:inline-grid!important;place-items:center;flex:0 0 40px;box-shadow:none}
     @media(prefers-reduced-motion:reduce){#cshAiSheet *{scroll-behavior:auto!important}}
   `;
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
@@ -65,7 +66,8 @@
     return {name:traineeData.name||'',goal:program.goal,program,recent};
   }
   const tidValue=()=>{const h=(location.hash||'').slice(1).trim();if(/^[a-z0-9]{16,40}$/.test(h))return h;try{const s=localStorage.getItem('csh_trainee_app_tid')||localStorage.getItem('csh_tid')||'';return /^[a-z0-9]{16,40}$/.test(s)?s:''}catch(_){return ''}};
-  function launcher(text){const b=document.createElement('button');b.id='cshAiFab';b.type='button';b.textContent=text;b.addEventListener('click',()=>{const fn=trainee?openTraineeHandler:openCoachHandler;if(typeof fn==='function')fn();});document.body.appendChild(b);}
+  function launcher(text){const b=document.createElement('button');b.id='cshAiFab';b.type='button';b.textContent='🤖';b.title=text;b.setAttribute('aria-label',text);b.addEventListener('click',()=>{const fn=trainee?openTraineeHandler:openCoachHandler;if(typeof fn==='function')fn();});document.body.appendChild(b);
+    const dockIt=(n=0)=>{const d=document.getElementById('cshTopActions');if(d){b.classList.add('docked');d.appendChild(b);}else if(n<40)setTimeout(()=>dockIt(n+1),250);};dockIt();}
   if(trainee){
     traineeId=tidValue(); if(!traineeId)return;
     launcher('اسأل الكابتن الذكي');
