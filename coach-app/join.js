@@ -7,6 +7,26 @@ const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}cat
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 function joinLink(){return new URL(location.pathname.indexOf('/coach-app/')>=0?'../trainee-app/join.html':'./trainee-app/join.html',location.href).href}
 function waLink(){return 'https://wa.me/?text='+encodeURIComponent('أهلًا بيك مع الكابتن ششتاوي 💪\nسجّل بياناتك من اللينك ده (دقيقتين) وهتوصل للكابتن على طول:\n'+joinLink())}
+const GIFT={'شهري':1,'ربع سنوي':2,'نصف سنوي':3,'سنوي':6};
+const mTxt=n=>n===1?'شهر':n===2?'شهرين':n+' شهور';
+async function findReferrer(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^CS/,'');
+  if(code.length<4||!F||!db)return null;
+  const snap=await F.getDocs(F.collection(db,'trainees'));
+  const hits=snap.docs.filter(d=>d.id.slice(0,code.length).toUpperCase()===code);
+  return hits.length===1?{id:hits[0].id,data:hits[0].data()}:null;
+}
+async function creditReferral(r,clientId){
+  if(!r.ref)return null;
+  try{
+    const ref=await findReferrer(r.ref);
+    if(!ref)return {err:'كود الإحالة '+r.ref+' مش مطابق لأي متدرب — سجّلها يدويًا من 🎁'};
+    const list=Array.isArray(ref.data.referrals)?ref.data.referrals:[];
+    if(list.some(x=>x&&(x.reqId===r.id||x.name===r.name)))return {name:ref.data.name,dup:true};
+    await F.updateDoc(F.doc(db,'trainees',ref.id),{referrals:F.arrayUnion({name:r.name,at:Date.now(),plan:GIFT[r.plan]?r.plan:'',reqId:r.id,clientId:clientId,status:'pending'}),updatedAt:Date.now()});
+    return {name:ref.data.name,months:GIFT[r.plan]||0};
+  }catch(e){console.error(e);return {err:'مقدرتش أسجّل الإحالة — سجّلها يدويًا من 🎁'}}
+}
 function normPhone(p){let ph=String(p||'').replace(/[^\d]/g,'');if(ph.indexOf('00')===0)ph=ph.slice(2);if(ph.length===11&&ph.charAt(0)==='0')ph='20'+ph.slice(1);return ph}
 function lines(r){
   const L=[];const add=(t,v)=>{if(v)L.push(t+': '+v)};
@@ -38,7 +58,7 @@ function render(){
    +'<div class="actions"><button class="btn primary" type="button" id="jnWa">📤 ابعت الرابط واتساب</button><button class="btn" type="button" id="jnCp">📋 نسخ الرابط</button></div>';
   if(!signed)h+='<div class="muted" style="margin-top:10px">سجّل دخول الكابتن (Google) من القايمة عشان تظهر الطلبات هنا.</div>';
   else if(!pend.length)h+='<div class="muted" style="margin-top:10px">مفيش طلبات جديدة دلوقتي.</div>';
-  pend.forEach(r=>{h+='<div class="jr"><div><b>'+E(r.name)+'</b><small>'+E(r.phone||'')+(r.goal?' • '+E(r.goal):'')+(r.daysPerWeek?' • '+E(r.daysPerWeek)+' أيام':'')+'</small></div><button class="btn primary" type="button" data-jv="'+E(r.id)+'">عرض وإضافة</button></div>'});
+  pend.forEach(r=>{h+='<div class="jr"><div><b>'+E(r.name)+'</b><small>'+E(r.phone||'')+(r.goal?' • '+E(r.goal):'')+(r.daysPerWeek?' • '+E(r.daysPerWeek)+' أيام':'')+(r.ref?' • 🎁 إحالة':'')+'</small></div><button class="btn primary" type="button" data-jv="'+E(r.id)+'">عرض وإضافة</button></div>'});
   if(done.length){h+='<div style="margin-top:8px"><button class="btn" type="button" id="jnMore">'+(showAll?'إخفاء':'تمت إضافتهم ('+done.length+')')+'</button></div>';
     if(showAll)done.forEach(r=>{h+='<div class="jr"><div><b>'+E(r.name)+'</b><small>اتضاف ✅</small></div><button class="btn" type="button" data-jd="'+E(r.id)+'">حذف</button></div>'})}
   c.innerHTML=h;
@@ -62,6 +82,7 @@ function open(id){
   const body=[['الاسم',r.name],['الواتساب',r.phone],['السن',r.age],['الطول',r.height&&r.height+' سم'],['الوزن',r.weight&&r.weight+' كجم']].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).concat(lines(r)).join('\n');
   m.innerHTML='<div class="sh"><h3 style="margin:0">'+E(r.name)+'</h3><pre>'+E(body)+'</pre><div class="ac"><button class="btn primary" type="button" id="jmAdd">➕ إضافة كمتدرب</button><button class="btn" type="button" id="jmWa">واتساب</button><button class="btn" type="button" id="jmDel">حذف الطلب</button><button class="btn" type="button" id="jmX">قفل</button></div></div>';
   m.addEventListener('click',e=>{if(e.target===m)close()});document.body.appendChild(m);
+  if(r.ref){const pre=m.querySelector('pre');findReferrer(r.ref).then(x=>{if(!pre)return;pre.textContent+='\n'+(x?'🎁 صاحب الكود: '+x.data.name+(GIFT[r.plan]?' — هديته '+mTxt(GIFT[r.plan])+' مجانًا لما يتفعّل اشتراكك':''):'⚠️ الكود مش مطابق لأي متدرب')}).catch(()=>{})}
   $('jmX').onclick=close;$('jmAdd').onclick=()=>add(r);$('jmDel').onclick=()=>del(r.id);
   $('jmWa').onclick=()=>{const p=normPhone(r.phone);window.open('https://wa.me/'+p+'?text='+encodeURIComponent('أهلًا '+String(r.name).split(' ')[0]+'، وصلتني بياناتك 💪 هنبدأ على طول.\n— الكابتن ششتاوي'),'_blank','noopener')};
 }
@@ -78,7 +99,9 @@ async function add(r){
   try{await F.updateDoc(F.doc(db,'joinRequests',r.id),{status:'imported',importedAs:id,importedAt:Date.now()})}catch(e){console.error(e)}
   close();
   try{if(typeof window.renderClients==='function')window.renderClients();if(typeof window.refreshClientSelectors==='function')window.refreshClientSelectors()}catch(e){}
-  say('اتضاف '+r.name+' لقايمة المتدربين (الاشتراك معلّق لحد ما تجدده)');
+  let extra='';
+  if(r.ref){const cr=await creditReferral(r,id);if(cr)extra=cr.err?'\n⚠️ '+cr.err:cr.dup?'\n🎁 الإحالة متسجّلة قبل كده لـ '+cr.name:'\n🎁 اتسجّلت إحالة لـ '+cr.name+(cr.months?' — هديته '+mTxt(cr.months)+' مجانًا':'')}
+  say('اتضاف '+r.name+' لقايمة المتدربين (الاشتراك معلّق لحد ما تجدده)'+extra);
 }
 async function del(id){
   if(!confirm('تحذف الطلب ده؟'))return;
