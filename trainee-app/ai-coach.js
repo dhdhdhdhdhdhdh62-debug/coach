@@ -27,6 +27,7 @@
   const endpoint = () => String(window.CSH_AI_URL || '').trim();
   const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   let fs=null, auth=null, db=null, apiReady=false, traineeId='';
+  let openTraineeHandler=null, openCoachHandler=null;
   async function firebase(){
     if(apiReady)return {fs,auth,db};
     const [appM,authM,fsM]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
@@ -64,7 +65,7 @@
     return {name:traineeData.name||'',goal:program.goal,program,recent};
   }
   const tidValue=()=>{const h=(location.hash||'').slice(1).trim();if(/^[a-z0-9]{16,40}$/.test(h))return h;try{const s=localStorage.getItem('csh_trainee_app_tid')||localStorage.getItem('csh_tid')||'';return /^[a-z0-9]{16,40}$/.test(s)?s:''}catch(_){return ''}};
-  function launcher(text){const b=document.createElement('button');b.id='cshAiFab';b.type='button';b.textContent=text;b.addEventListener('click',()=>trainee?openTrainee():openCoach());document.body.appendChild(b);}
+  function launcher(text){const b=document.createElement('button');b.id='cshAiFab';b.type='button';b.textContent=text;b.addEventListener('click',()=>{const fn=trainee?openTraineeHandler:openCoachHandler;if(typeof fn==='function')fn();});document.body.appendChild(b);}
   if(trainee){
     traineeId=tidValue(); if(!traineeId)return;
     launcher('اسأل الكابتن الذكي');
@@ -80,6 +81,7 @@
       drawRequests();
     }
     function openTrainee(){sheet.dataset.view='assistant';modal.classList.add('open');document.body.style.overflow='hidden';renderTrainee();}
+    openTraineeHandler=openTrainee;
     async function askQuestion(){
       const q=sheet.querySelector('#cshAiQuestion').value.trim();if(!q)return notify('اكتب سؤالك الأول.');
       const b=sheet.querySelector('#cshAiAsk'),out=sheet.querySelector('#cshAiDraft');b.disabled=true;out.textContent='بجهز إجابة مقترحة…';
@@ -121,6 +123,7 @@
     let coachUser=null, links={}, clients=[], cachedRequests=[];const unsubs=new Map();
     const local=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(_){return d}};
     function openCoach(){sheet.dataset.view='coach';modal.classList.add('open');document.body.style.overflow='hidden';renderCoach();refreshLinks();}
+    openCoachHandler=openCoach;
     function refreshLinks(){links=local('csh_online_links_v1',{});clients=local('csh_clients_v1',[]);buildSummaries();refreshRequests();}
     const escId=s=>String(s).replace(/[^a-zA-Z0-9_-]/g,'');
     function sampleMetrics(tid){return null;}
