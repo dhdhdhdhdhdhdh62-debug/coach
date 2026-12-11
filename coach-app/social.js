@@ -146,6 +146,10 @@
 #cshSocialSheet .rf select{width:auto;margin:0}
 #cshSocialSheet .rf button.b{margin:0;padding:7px 10px;font-size:13px}
 #cshSocialBtn{position:fixed}
+#cshSocialBtn:not(.indock){width:34px;height:34px;font-size:17px;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);opacity:.55;box-shadow:none;transition:opacity .25s,transform .25s}
+#cshSocialBtn:not(.indock):active{opacity:1}
+#cshSocialBtn.hid{opacity:0;transform:translateX(-50px);pointer-events:none}
+#cshSocialBtn:not(.indock) .bd{top:-6px;right:-6px}
 #cshSocialBtn.indock{position:relative!important;inset:auto!important;left:auto!important;bottom:auto!important}
 #cshSocialBtn .bd{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:#d6401f;color:#fff;font:800 11px/17px Cairo,system-ui,sans-serif;text-align:center}`;
     document.head.appendChild(s);
@@ -163,6 +167,8 @@
     ov.id = 'cshSocialOv';
     ov.innerHTML = '<div id="cshSocialSheet" role="dialog" aria-modal="true"></div>';
     document.body.appendChild(b); document.body.appendChild(ov);
+    { let t; const hide = () => { if (b.classList.contains('indock')) return; b.classList.add('hid'); clearTimeout(t); t = setTimeout(() => b.classList.remove('hid'), 1400); };
+      window.addEventListener('scroll', hide, { passive: true, capture: true }); window.addEventListener('touchmove', hide, { passive: true }); }
     /* عند الكابتن: الأيقونة 🎁 تبقى في صف الاختصارات فوق (جنب الروبوت والصوت) بدل ما تطفو فوق الصفحة */
     if (!traineeMode) {
       let tries = 0;
