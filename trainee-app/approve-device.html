@@ -8,7 +8,7 @@
   <script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem('csh_theme');u=localStorage.getItem('csh_theme_user')}catch(e){}if(u&&s)return s;if(s==='light')return s;return window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'};document.documentElement.dataset.theme=cshAuto()</script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
-  <title>موافقة أجهزة المتدربين | Coach Shshtawy</title>
+  <title>تفعيل روابط المتدربين | Coach Shshtawy</title>
   <style>
     *{box-sizing:border-box} :root{--bg:#080b12;--panel:#111722;--panel2:#171f2c;--line:#213049;--txt:#f4f6fb;--muted:#9ba8ba;--gold:#d7ad62;--gold2:#f0cc87;--okbg:#142a20;--oktxt:#a5e7be;--errbg:#351d20;--errtxt:#ffc1b8;color-scheme:dark}
     html[data-theme=light]{--bg:#e4cdb1;--panel:#f7e7d0;--panel2:#efd8b8;--line:#d4b48a;--txt:#3b2108;--muted:#7a5a3a;--gold:#ffa552;--gold2:#8a4a12;--okbg:#e1f0de;--oktxt:#2f6b3c;--errbg:#ffe3bf;--errtxt:#6b3a0c;color-scheme:light}
@@ -33,8 +33,8 @@
 </head>
 <body>
 <main>
-  <div class="page-head"><div><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><h1>طلبات ربط أجهزة المتدربين</h1></div><button id="themeToggle" class="theme-toggle" type="button" aria-label="تغيير الوضع الفاتح أو الداكن">☀️</button></div>
-  <p>افتح الصفحة من قائمة الكابتن لمراجعة طلبات المتدربين. سجّل الدخول بالبريد المسموح، ووافق فقط على الجهاز الذي تعرف صاحبه.</p>
+  <div class="page-head"><div><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><h1>طلبات تفعيل روابط المتدربين</h1></div><button id="themeToggle" class="theme-toggle" type="button" aria-label="تغيير الوضع الفاتح أو الداكن">☀️</button></div>
+  <p>الموافقة تفعّل رابط هذا المتدرب على كل الأجهزة، ولا يطلب الرابط موافقة ثانية. اعتبر الرابط مفتاحًا خاصًا للبيانات ولا ترسله إلا لصاحبه.</p>
   <div id="networkStatus" class="status network" role="status" aria-live="polite">جارٍ فحص الاتصال…</div>
   <form id="login" class="row">
     <input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني للكابتن" required>
@@ -46,6 +46,7 @@
       <div id="who" class="muted"></div>
       <a class="back" href="./index.html">العودة إلى لوحة الكابتن</a>
       <button id="refresh" class="secondary" type="button">إعادة تحميل الطلبات</button>
+      <button id="migrate" class="secondary" type="button">تفعيل الموافقات السابقة للرابط</button>
       <button id="logout" class="secondary" type="button">خروج</button>
     </div>
     <div id="status" class="status" role="status" aria-live="polite">جارٍ تحميل الطلبات…</div>
@@ -56,7 +57,7 @@
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,collection,doc,getDocs,writeBatch,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const cfg=window.FIREBASE_CONFIG;
 const app=getApps().find(a=>a.name==='[DEFAULT]')||(cfg&&initializeApp(cfg));
@@ -96,14 +97,14 @@ function showRequests(snapshot){
   const docs=snapshot.docs.slice().sort((a,b)=>Number(b.data().requestedAt||0)-Number(a.data().requestedAt||0));
   for(const item of docs){
     const r=item.data(),card=document.createElement('article');card.className='request';
-    const title=document.createElement('strong');title.textContent='طلب ربط جهاز جديد';
+    const title=document.createElement('strong');title.textContent='طلب تفعيل رابط المتدرب';
     const info=document.createElement('div');
     const tid=document.createElement('div');tid.textContent='معرّف المتدرب: '+String(r.tid||'غير متاح');
-    const platform=document.createElement('div');platform.textContent='الجهاز: '+String(r.platform||'غير محدد');
+    const platform=document.createElement('div');platform.textContent='الجهاز الذي أرسل الطلب: '+String(r.platform||'غير محدد');
     const when=document.createElement('div');when.className='muted';when.textContent='وقت الطلب: '+(r.requestedAt?new Date(r.requestedAt).toLocaleString('ar-EG'):'غير معروف');
     const more=document.createElement('details');const summary=document.createElement('summary');summary.textContent='عرض معرّف الجهاز';
     const uid=document.createElement('code');uid.textContent=String(r.uid||'غير متاح');more.append(summary,uid);
-    const button=document.createElement('button');button.type='button';button.disabled=navigator.onLine===false;button.textContent='موافقة وربط الجهاز';
+    const button=document.createElement('button');button.type='button';button.disabled=navigator.onLine===false;button.textContent='تفعيل الرابط لكل الأجهزة';
     button.addEventListener('click',()=>approve(item.id,r,button));
     card.append(title,tid,platform,when,more,button);requests.append(card);
   }
@@ -114,10 +115,31 @@ async function approve(requestId,r,button){
   if(!confirm('هل تعرف صاحب هذا الجهاز وتريد ربطه بهذا المتدرب؟'))return;
   button.disabled=true;
   try{
-    await setDoc(doc(db,'trainees',r.tid,'members',r.uid),{uid:r.uid,addedAt:Date.now(),addedBy:auth.currentUser.uid});
-    await deleteDoc(doc(db,'accessRequests',requestId));
-    showStatus('تمت الموافقة وربط الجهاز. اطلب من المتدرب إعادة فتح رابطه.','ok');
+    const batch=writeBatch(db);
+    batch.set(doc(db,'trainees',r.tid,'members',r.uid),{uid:r.uid,addedAt:Date.now(),addedBy:auth.currentUser.uid});
+    batch.set(doc(db,'trainees',r.tid,'linkAccess','status'),{enabled:true,approvedAt:Date.now(),approvedBy:auth.currentUser.uid},{merge:true});
+    batch.delete(doc(db,'accessRequests',requestId));
+    await batch.commit();
+    showStatus('تم تفعيل الرابط. المتدرب وأي جهاز يفتح الرابط نفسه سيدخل دون طلب موافقة جديدة.','ok');
   }catch(err){button.disabled=false;showStatus('لم تتم الموافقة: '+(err.code||err.message)+' — تأكد من نشر قواعد Firestore.','err')}
+}
+async function migrateOldApprovals(){
+  if(!isCoach(auth.currentUser))return showStatus('سجّل الدخول بحساب الكابتن أولًا.','err');
+  if(!confirm('سيتم تحويل كل رابط لديه جهاز موافَق عليه سابقًا إلى موافقة دائمة لأي جهاز يملك الرابط. هل تريد المتابعة؟'))return;
+  const button=$('migrate');button.disabled=true;showStatus('جارٍ فحص المتدربين وموافقاتهم السابقة…');
+  try{
+    const trainees=await getDocs(collection(db,'trainees'));let batch=writeBatch(db),writes=0,activated=0;
+    for(const trainee of trainees.docs){
+      const members=await getDocs(collection(db,'trainees',trainee.id,'members'));
+      if(members.empty)continue;
+      batch.set(doc(db,'trainees',trainee.id,'linkAccess','status'),{enabled:true,approvedAt:Date.now(),approvedBy:auth.currentUser.uid,migratedFromDeviceApproval:true},{merge:true});
+      writes++;activated++;
+      if(writes>=400){await batch.commit();batch=writeBatch(db);writes=0;}
+    }
+    if(writes)await batch.commit();
+    showStatus('اكتمل الترحيل: تم تفعيل '+activated+' رابطًا كان له جهاز موافَق عليه. هذه الروابط ستعمل على أي جهاز.','ok');
+  }catch(err){showStatus('تعذر إكمال الترحيل: '+(err.code||err.message)+' — تأكد من نشر قواعد Firestore الجديدة.','err')}
+  finally{button.disabled=false;}
 }
 function watchRequests(){
   if(stopWatching)stopWatching();
@@ -146,6 +168,7 @@ else{
     }
   });
   $('refresh').addEventListener('click',watchRequests);
+  $('migrate').addEventListener('click',migrateOldApprovals);
   $('logout').addEventListener('click',()=>signOut(auth));
 }
 </script>

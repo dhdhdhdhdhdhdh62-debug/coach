@@ -479,8 +479,9 @@ function logsChanged(){
 function start(){
  const app=getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(CFG);
  const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
- const auth=getAuth(app);
- let chatSweepBusy=false;
+	 const auth=getAuth(app);
+	 let appStarted=false,linkAccessWatch=null;
+	 let chatSweepBusy=false;
  async function sweepExpiredChatMessages(){
   if(!tid||!auth.currentUser||!navigator.onLine||chatSweepBusy)return;
   chatSweepBusy=true;
@@ -493,7 +494,7 @@ function start(){
    }
   }catch(e){console.warn('chat expiry cleanup',e)}finally{chatSweepBusy=false}
  }
- const go=()=>{
+	 const go=()=>{if(appStarted)return;appStarted=true;if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
    $('sync').textContent=s.metadata.fromCache?'غير متصل — بتشتغل من آخر نسخة':'متصل ✓';$('sync').className='status'+(s.metadata.fromCache?' pend':'');
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
@@ -514,26 +515,33 @@ function start(){
    const memberRef=doc(db,'trainees',tid,'members',uid);
    const member=await getDoc(memberRef);
    if(member.exists()){go();return}
+   const linkRef=doc(db,'trainees',tid,'linkAccess','status');
+   const linkState=await getDoc(linkRef);
+   if(linkState.exists()&&linkState.data().enabled===true){go();return}
+   if(linkAccessWatch)linkAccessWatch();
+   linkAccessWatch=onSnapshot(linkRef,{includeMetadataChanges:true},approved=>{
+    if(approved.exists()&&approved.data().enabled===true&&!approved.metadata.fromCache){if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}msg('<div class="empty">تم تفعيل رابطك — جاري فتح تطبيقك…</div>');go()}
+   },watchError=>console.warn('Link approval listener',watchError));
    const requestId=tid+'_'+uid;
    const requestRef=doc(db,'accessRequests',requestId);
    const pending=await getDoc(requestRef);
    if(pending.exists()){
-    msg('<div class="empty"><b>طلبك وصل للكابتن وقيد المراجعة</b><br>لما الكابتن يوافق، افتح الرابط تاني على الجهاز ده.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');return
+    msg('<div class="empty"><b>طلبك وصل للكابتن وقيد المراجعة</b><br>سيب الصفحة مفتوحة؛ بعد ما الكابتن يوافق على الرابط، هيفتح تلقائيًا على أي جهاز يفتحه.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');return
    }
-   msg('<div class="empty"><b>الجهاز محتاج موافقة الكابتن</b><br>اضغط الزر لإرسال طلب ربط هذا الجهاز، وبعدها انتظر موافقة الكابتن.<br><button id="sendDeviceRequest" type="button" style="margin-top:14px;padding:10px 18px;border-radius:10px">إرسال طلب موافقة للكابتن</button></div>');
+   msg('<div class="empty"><b>الرابط محتاج موافقة الكابتن</b><br>اضغط الزر لإرسال طلب تفعيل الرابط. بعد موافقة الكابتن، الرابط يفتح على أجهزتك من غير طلب جديد.<br><button id="sendDeviceRequest" type="button" style="margin-top:14px;padding:10px 18px;border-radius:10px">إرسال طلب تفعيل الرابط</button></div>');
    $('sendDeviceRequest').addEventListener('click',async()=>{
     const button=$('sendDeviceRequest');if(!button||button.disabled)return;
     button.disabled=true;button.textContent='جارٍ إرسال الطلب…';
     try{
      await setDoc(requestRef,{tid,uid,requestedAt:Date.now(),platform:(navigator.userAgent||'').slice(0,160)});
-     msg('<div class="empty"><b>تم إرسال طلبك للكابتن</b><br>طلبك قيد المراجعة. بعد الموافقة، افتح الرابط تاني على الجهاز ده.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');
+     msg('<div class="empty"><b>تم إرسال طلب تفعيل الرابط للكابتن</b><br>طلبك قيد المراجعة. سيب الصفحة مفتوحة؛ بعد ما الكابتن يوافق على الرابط، هيفتح تلقائيًا على أي جهاز يفتحه.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');
     }catch(requestError){
      console.error('Access request could not be saved',requestError);
      const code=String(requestError&&requestError.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');
      msg('<div class="empty"><b>ماقدرناش نبعت الطلب</b><br>تأكد من الإنترنت، ولو استمرت المشكلة ابعت للكابتن رمز الخطأ ده: <code>'+code+'</code><br><small>لو ظهر permission-denied، لازم نشر قواعد Firestore المحدثة مع الملفات.</small><br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');
     }
    });
-  }catch(e){console.error(e);const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');msg('<div class="empty">تعذر التحقق من الجهاز: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
+  }catch(e){console.error(e);const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');msg('<div class="empty">تعذر التحقق من الرابط: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
  });
  setInterval(sweepExpiredChatMessages,60000);
  addEventListener('offline',()=>{$('sync').textContent='غير متصل — بتشتغل من آخر نسخة';$('sync').className='status pend'});
