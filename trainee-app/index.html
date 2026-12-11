@@ -2123,7 +2123,7 @@ function loadExt(c){
  ['iron','birds','crickets','drink','eat','click','notification','success','rest','save','message','open','warning','delete','del','warn'].forEach(function(n){
   ['mp3'].reduce(function(p,e){return p.then(function(ok){if(ok)return true;return fetch('sounds/'+n+'.'+e).then(function(r){if(!r.ok)return false;return r.arrayBuffer().then(function(a){return new Promise(function(res){c.decodeAudioData(a,function(buf){ext[n]=buf;res(true)},function(){res(false)})})})}).catch(function(){return false})})},Promise.resolve(false))})}
 function playExt(c,buf,k){
- var s=c.createBufferSource(),g=c.createGain();s.buffer=buf;g.gain.value=S().v;s.connect(g);g.connect(c.destination);s.start();
+ var s=c.createBufferSource(),g=c.createGain();s.buffer=buf;g.gain.value=S().v;s.connect(g);g.connect(c.destination);var T0=c.currentTime;g.gain.setValueAtTime(S().v,T0+1.85);g.gain.linearRampToValueAtTime(0,T0+2);s.start(T0);s.stop(T0+2);
  try{if(k==='iron'&&navigator.vibrate)navigator.vibrate([70,30,120,40,60])}catch(e){}}
 
 function play(k){
@@ -2134,7 +2134,7 @@ function play(k){
   loadExt(c);
   if(ext[k]){playExt(c,ext[k],k);return}
   if(!extAudio[k]){extAudio[k]=new Audio((window.CSH_EMBEDDED_SFX&&window.CSH_EMBEDDED_SFX[k==='del'?'delete':k==='warn'?'warning':k])||'');extAudio[k].preload='auto'}
-  if(extAudio[k]){try{if(activeAudio&&activeAudio!==extAudio[k]){activeAudio.pause();activeAudio.currentTime=0}activeAudio=extAudio[k];extAudio[k].currentTime=0;extAudio[k].volume=S().v;var pr=extAudio[k].play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+  if(extAudio[k]){try{if(activeAudio&&activeAudio!==extAudio[k]){activeAudio.pause();activeAudio.currentTime=0}activeAudio=extAudio[k];extAudio[k].currentTime=0;extAudio[k].volume=S().v;var pr=extAudio[k].play();if(pr&&pr.catch)pr.catch(function(){});clearTimeout(window.__cshSfxT);var _ea=extAudio[k];window.__cshSfxT=setTimeout(function(){try{_ea.pause();_ea.currentTime=0}catch(e){}},2000)}catch(e){}}
   else if(SYN[k])SYN[k](c,c.currentTime+.04);
  };
  if(c.state==='running')go();else{try{var r=c.resume();if(r&&r.then)r.then(go,function(){});else go()}catch(e){}}}
