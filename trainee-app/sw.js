@@ -23,7 +23,7 @@ try {
     const notification = payload.notification || {};
     const data = payload.data || {};
     return self.registration.showNotification(
-      notification.title || data.title || 'Coach Shshtawy',
+      notification.title || data.title || 'Coach Shshtawi',
       {
         body: notification.body || data.body || 'عندك تحديث جديد في التطبيق.',
         icon: './icon-192.png',
