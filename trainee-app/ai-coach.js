@@ -73,20 +73,51 @@
     const pendingDraft={};
     function renderTrainee(){
       const active=sheet.dataset.view==='assistant'; if(!modal.classList.contains('open')||!active)return;
-      sheet.innerHTML=head('مساعدك الذكي')+`<p class="ai-muted">اسأل عن التمرين أو التغذية، أو صوّر وجبتك. الرد المقترح لا يصل للكابتن إلا بعد مراجعته واعتماده.</p><div class="ai-card"><h3>اسأل عن التدريب أو التغذية</h3><textarea id="cshAiQuestion" maxlength="800" placeholder="مثال: فاتني تمرين امبارح، أعمل إيه؟"></textarea><div class="ai-actions"><button id="cshAiAsk">اسأل الذكاء الاصطناعي</button></div><div id="cshAiDraft"></div></div><div class="ai-card"><h3>صورة الوجبة</h3><p class="ai-muted">تقدير تقريبي للسعرات والماكروز؛ أرسله للكابتن ليصححه قبل اعتماد النتيجة.</p><input id="cshAiPhoto" type="file" accept="image/*" capture="environment"><div id="cshAiMealPreview"></div></div><div class="ai-card"><h3>طلباتي وردود الكابتن</h3><div id="cshAiRequests">تحميل…</div></div>`;
+      sheet.innerHTML=head('مساعدك الذكي')+`<p class="ai-muted">اسأل عن تمرين أو أكلة أو نظام. الرد من ملفات التطبيق.</p><div class="ai-card"><h3>اسأل عن التدريب أو التغذية</h3><textarea id="cshAiQuestion" maxlength="800" placeholder="مثال: فاتني تمرين امبارح، أعمل إيه؟"></textarea><div class="ai-actions"><button id="cshAiAsk">اسأل</button></div><div id="cshAiDraft"></div></div><div class="ai-card"><h3>طلباتي وردود الكابتن</h3><div id="cshAiRequests">تحميل…</div></div>`;
       sheet.dataset.view='assistant';
       sheet.querySelector('[data-ai-close]').onclick=close;
       sheet.querySelector('#cshAiAsk').onclick=askQuestion;
-      sheet.querySelector('#cshAiPhoto').onchange=analyzePhoto;
       drawRequests();
     }
     function openTrainee(){sheet.dataset.view='assistant';modal.classList.add('open');document.body.style.overflow='hidden';renderTrainee();}
     openTraineeHandler=openTrainee;
+/*LOCAL-START*/
+    const norm=t=>String(t||'').toLowerCase().replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^a-z0-9ء-ي]+/g,' ').trim();
+    const words=t=>norm(t).split(' ').map(w=>w.replace(/^(وال|بال|ال)(?=..)/,'')).filter(Boolean);
+    const ALIAS={'بنش':'bench press','سكوات':'squat','ديدليفت':'deadlift','عقله':'pull up','متوازي':'dip','لانجز':'lunge','رفرفه':'raise','تفتيح':'fly','سحب':'pulldown row','بلانك':'plank'};
+    const MUSCLE={'صدر':'Chest','ظهر':'Back','كتف':'Shoulders','اكتاف':'Shoulders','باي':'Biceps','تراي':'Triceps','ساعد':'Forearms','بطن':'Abs','رجل':'Quadriceps','فخذ':'Quadriceps','خلفي':'Hamstrings','ارداف':'Glutes','جلوتس':'Glutes','سمانه':'Calves','رقبه':'Neck'};
+    function localAnswer(q,foods,exercises,plans){
+      const w=words(q),text=' '+w.join(' ')+' ';
+      if(w.some(x=>/^(الم|وجع|بيوجعني|واجعني|اصابه|مصاب|دوخه|تعبان)/.test(x)))return 'لو فيه ألم أو إصابة أو دوخة، وقف التمرين وابعت للكابتن. ولو الأعراض شديدة أو مستمرة اكشف عند دكتور.';
+      const plan=plans.find(p=>w.includes(String(p.kcal)));
+      if(plan||/ (نظام|دايت|خطه) /.test(text)){
+        if(!plan)return 'الأنظمة الموجودة: '+plans.map(p=>p.kcal).join(' / ')+' سعر. اكتب مثلًا: نظام 2000';
+        return `${plan.name} (${plan.goal})\nبروتين ${plan.target.protein} جم، كارب ${plan.target.carbs} جم، دهون ${plan.target.fat} جم\n`+plan.meals.map(m=>`\n${m.name}: `+m.items.map(i=>`${i.n} ${i.q} ${i.u}`).join('، ')).join('')+'\n\nده نظام عام، والمعتمد هو اللي الكابتن يحدده لك.';
+      }
+      const found=foods.map(f=>{const n=words(f.name);return {f,score:n.filter(x=>w.includes(x)).length,first:w.includes(n[0]),len:n.length}}).filter(x=>x.first).sort((a,b)=>b.score-a.score||a.len-b.len).filter((x,i,a)=>x.score===a[0].score).slice(0,3);
+      if(found.length){
+        const m=norm(q).match(/(\d+)\s*(جرام|جم|غرام)/),g=m?+m[1]:100,r=v=>Math.round(v*g/10)/10;
+        return found.map(({f})=>`${f.name} (${g} جم): ${r(f.kcal)} سعر، بروتين ${r(f.p)}، كارب ${r(f.c)}، دهون ${r(f.f)}`).join('\n')+'\n(قيم تقريبية)';
+      }
+      const en=w.flatMap(x=>(ALIAS[x]||(/^[a-z]+$/.test(x)?x:'')).split(' ')).filter(Boolean);
+      const muscle=w.map(x=>MUSCLE[x]).find(Boolean);
+      if(en.length){
+        const best=exercises.map(x=>{const n=words(x.en);return {x,score:en.filter(t=>n.includes(t)).length,len:n.length}}).filter(a=>a.score).sort((a,b)=>b.score-a.score||a.len-b.len)[0];
+        if(best){const x=best.x;return `${x.en}\nالعضلة: ${x.primary}\n\nالتجهيز: ${x.setup}\n\nالأداء: ${x.execution}\n\nالتنفس: ${x.breathing}\n\nأخطاء شائعة: ${x.mistakes}`;}
+      }
+      if(muscle){const list=exercises.filter(x=>x.section.includes(muscle)).slice(0,8);if(list.length)return 'تمارين '+list[0].section+':\n'+list.map(x=>'• '+x.en).join('\n')+'\n\nاكتب اسم التمرين بالإنجليزي عشان أشرحه.';}
+      return 'مش لاقي إجابة في ملفات التطبيق. ابعت سؤالك للكابتن.';
+    }
+    /*LOCAL-END*/
+    const loadExercises=()=>typeof EXERCISES!=='undefined'?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='exercises.js';t.onload=ok;t.onerror=()=>{t.remove();no(new Error('ملف التمارين ما اتحملش'))};document.head.appendChild(t);});
     async function askQuestion(){
       const q=sheet.querySelector('#cshAiQuestion').value.trim();if(!q)return notify('اكتب سؤالك الأول.');
-      const b=sheet.querySelector('#cshAiAsk'),out=sheet.querySelector('#cshAiDraft');b.disabled=true;out.textContent='بجهز إجابة مقترحة…';
-      try{if(!user)user=await readyUser();const context=await contextFor(traineeId);const answer=await callAI({type:'question',tid:traineeId,question:q,context},user);pendingDraft.question={question:q,draft:String(answer.draft||'').slice(0,600)};out.innerHTML=`<div class="ai-card"><span class="ai-chip">مسودة للمراجعة</span><p>${esc(answer.draft||'لم يصل رد.').replace(/\n/g,'<br>')}</p><button id="cshAiSendQuestion">أرسلها للكابتن للمراجعة</button></div>`;sheet.querySelector('#cshAiSendQuestion').onclick=()=>submitRequest('question',pendingDraft.question);}
-      catch(e){out.innerHTML=`<p class="ai-bad">${esc(e.message||'حصل خطأ.')} إذا لم تُنشر خدمة الذكاء الاصطناعي فلن يعمل الرد بعد.</p>`}finally{b.disabled=false;}
+      const out=sheet.querySelector('#cshAiDraft');out.textContent='بدوّر…';
+      try{await loadExercises();const answer=localAnswer(q,typeof FOODS!=='undefined'?FOODS:[],EXERCISES,window.CSH_PLANS||[]);
+        pendingDraft.question={question:q,draft:answer.slice(0,600)};
+        out.innerHTML=`<div class="ai-card"><p>${esc(answer).replace(/\n/g,'<br>')}</p><button id="cshAiSendQuestion">ابعت السؤال للكابتن</button></div>`;
+        sheet.querySelector('#cshAiSendQuestion').onclick=async()=>{try{if(!user)user=await readyUser();await submitRequest('question',pendingDraft.question);}catch(e){notify('الإرسال فشل، جرّب تاني.');}};
+      }catch(e){out.innerHTML=`<p class="ai-bad">${esc(e.message)}</p>`;}
     }
     async function imageData(file){
       const src=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
