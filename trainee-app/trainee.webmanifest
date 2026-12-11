@@ -35,5 +35,44 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "ابدأ تمرين اليوم",
+      "short_name": "ابدأ التمرين",
+      "description": "افتح تمرين النهارده على طول",
+      "url": "./?app=trainee&go=start",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "نظامي الغذائي",
+      "short_name": "نظامي",
+      "url": "./?app=trainee&go=food",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "تقييم الأسبوع",
+      "short_name": "تقييم الأسبوع",
+      "url": "./?app=trainee&go=weekly",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
