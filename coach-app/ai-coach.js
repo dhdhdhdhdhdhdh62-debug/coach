@@ -17,6 +17,12 @@
     @media(prefers-reduced-motion:reduce){#cshAiSheet *{scroll-behavior:auto!important}}
   `;
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
+  if(trainee){const p=document.createElement('style');p.textContent=`html body #sync{position:static!important;max-width:100%!important;margin:6px 0 0!important}
+html body header .hrow{flex-wrap:wrap;row-gap:8px}
+html body header .hmain{flex:1 1 55%;min-width:0}
+html body header #hello{font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+html body header #progName{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:12.5px}
+html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
   const modal = document.createElement('div'); modal.id = 'cshAiModal'; modal.innerHTML = '<section id="cshAiSheet" role="dialog" aria-modal="true" aria-label="مساعد الذكاء الاصطناعي"></section>'; document.body.appendChild(modal);
   const sheet = modal.querySelector('#cshAiSheet');
   const open = html => { sheet.innerHTML = html; modal.classList.add('open'); document.body.style.overflow='hidden'; };
