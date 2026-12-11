@@ -2456,4 +2456,73 @@ html body header>.status{display:block;margin:0 12px 6px!important;padding:0!imp
 <style id="csh-modal-fix-v1">
 html body .csh-modal{z-index:10050!important}
 </style>
+<style id="csh-ui-v6">
+/* ===== csh-ui-v6: تنظيف تصميم صفحة المتدرب (هيدر، حالة، كروت، أزرار سريعة، شريط سفلي، خلفية) ===== */
+html:root{background-color:var(--bg,#070d18);min-height:100%}
+html:root body{min-height:100vh;min-height:100dvh;background-repeat:no-repeat;background-attachment:fixed}
+html:root[data-theme=light] body{background-image:radial-gradient(ellipse at 85% -10%,#f3e1c8 0,transparent 50%)}
+
+/* الهيدر: صفّين مرتبين بدل ما كل حاجة تتكسر وتنزل تحت */
+html:root body header{
+  position:sticky;top:0;z-index:40;display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"logo main clock" "tools tools side" "stat stat stat";
+  align-items:center;column-gap:10px;row-gap:8px;
+  max-width:none!important;margin:0!important;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px!important;
+  border:0!important;border-radius:0 0 22px 22px;
+  background:linear-gradient(160deg,#13213a,#0a1222)!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.30),inset 0 -1px 0 rgba(226,176,78,.22)}
+html:root[data-theme=light] body header{
+  background:linear-gradient(150deg,#5c3a18,#7a4a22)!important;
+  box-shadow:0 10px 24px rgba(92,58,24,.28)}
+html:root body header .hrow.hrow.hrow{display:contents!important}
+html:root body header .hrow .logo{grid-area:logo;width:42px!important;height:42px!important;flex:none;border-radius:13px!important;box-shadow:0 3px 10px rgba(0,0,0,.30)!important}
+html:root body header .hmain{grid-area:main;min-width:0}
+html:root body header .hrow h1#hello{margin:0!important;font-size:clamp(17px,5vw,21px)!important;line-height:1.3!important;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root body header .hrow .sub{margin:1px 0 0;font-size:11.5px!important;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root body header .hrow .clock{grid-area:clock;justify-self:end;min-width:0;text-align:end}
+html:root body header .hrow .clock b{font-size:15px!important;white-space:nowrap}
+html:root body header .hrow .clock small{display:none!important}
+
+/* صف الأدوات: اختصارات على اليمين، اللغة والثيم على الشمال، كله بنفس الحجم */
+html:root body header #cshTopActions{grid-area:tools;justify-self:start;position:relative!important;margin:0!important;gap:8px!important;flex-wrap:nowrap}
+html:root body header .hrow .hbtns{grid-area:side;justify-self:end;display:flex;gap:8px;margin:0!important}
+html:root body header .hrow .hbtns .mini{margin:0!important;min-height:36px!important;min-width:36px!important;height:36px;padding:0 12px!important;border-radius:99px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px!important;font-weight:700}
+html:root body header .hrow .hbtns #thm{width:36px;padding:0!important}
+html:root body header #cshTopActions #cshAudioToggle,
+html:root body header #cshTopActions #cshSafetyToggle,
+html:root body header #cshTopActions #cshFeaturesBtn,
+html:root body header #cshTopActions .csh-followup-icon,
+html:root body header #cshTopActions #cshAiFab{width:36px!important;height:36px!important;min-width:36px!important;font-size:18px!important}
+
+/* حالة الاتصال: تظهر بس لما فيه مشكلة أو مزامنة، وفي منتصف الهيدر */
+html:root body header>.status{grid-area:stat;justify-self:center;display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:3px 12px!important;font-size:11.5px!important;border-radius:99px;background:rgba(226,176,78,.16)!important;border:1px solid rgba(226,176,78,.35)!important;color:#f0c97a;text-align:center}
+html:root body header>.status:not(.pend){display:none!important}
+html:root[data-theme=light] body header>.status{background:#ffe3bf!important;border-color:#e8a050!important;color:#6b3a0c}
+
+/* الكروت: أرقام أوضح وحجم متوازن */
+html:root body #uiTop{padding:12px 12px 0}
+html:root body #uiTop .ui-cards{gap:10px;margin:0 0 12px}
+html:root body #uiTop .ui-card{padding:12px 8px 10px;border-radius:20px;font-size:13px;letter-spacing:.2px}
+html:root body #uiTop .ui-ring{width:96px;height:96px;margin:8px auto 2px}
+html:root body #uiTop .ui-ring b{font-size:22px;font-weight:800}
+
+/* الأزرار السريعة: كارت واحد فيه 4 أزرار في صف بدل شبكة فاضية */
+html:root body #uiTop .qk{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:12px 6px;margin:0 0 14px;border-radius:20px;background:var(--u-card);border:1px solid var(--u-dash)}
+html:root body #uiTop .qk>*{min-height:0;border-radius:0}
+html:root body #uiTop .qk button{min-width:0;gap:7px;font-size:11.5px;font-weight:700;line-height:1.25;text-align:center;color:var(--u-ink)}
+html:root body #uiTop .qk i{width:48px;height:48px}
+html:root body #uiTop .qk i:after{width:22px;height:22px}
+
+/* الشريط السفلي: التبويب النشط كان غامق على غامق، دلوقتي واضح */
+html:root body nav#tabs button.on{background:var(--u-ac)!important;color:var(--u-acink)!important;box-shadow:none!important;font-weight:800}
+html:root body nav#tabs button.on span{font-weight:800}
+
+html:root body header>#sync:not(.pend){display:none!important}
+html:root body header>#sync.pend{display:inline-flex!important}
+/* روابط الأسفل بنفس العرض */
+html:root body #igFoot{flex-direction:column;align-items:stretch;max-width:420px;margin-inline:auto;gap:10px}
+html:root body #igFoot .ig{justify-content:center}
+</style>
 </body></html>
