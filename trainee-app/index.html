@@ -1153,7 +1153,36 @@ function histDays(w){
   const open=EDIT&&x.a.some(l=>l.id===EDIT.id)?true:(x.d in HD?HD[x.d]:i===0),cn=x.a.some(l=>l.coachNote&&l.coachNote.t);
   return `<details class="dg" data-hd="${esc(x.d)}"${open?' open':''}><summary><b>${esc(x.d)}</b><small>${x.a.length} تمرين${cn?' • 💬':''}</small>${lvBadge(loadOf(x.a))}</summary>${x.a.map(logHtml).join('')}</details>`}).join('')}
 /* ===== تقرير الشهر ===== */
-function mrCard(){return '<section class="rdy"><div class="rh">📄 تقرير الشهر</div><p class="mexp">صفحة واحدة بأرقامك: الحصص، الأوزان، الأرقام القياسية والالتزام. ابعتها واتساب.</p><button type="button" class="btn" id="mrBtn">📤 ابعت تقرير الشهر</button></section>'}
+function mrCard(){return '<section class="rdy"><div class="rh">📄 تقرير الشهر</div><p class="mexp">صفحة واحدة بأرقامك: الحصص، الأوزان، الأرقام القياسية والالتزام. ابعتها واتساب.</p><button type="button" class="btn" id="mrBtn">📤 ابعت تقرير الشهر</button></section><section class="rdy"><div class="rh">🗂️ بياناتي</div><p class="mexp">نزّل تاريخك كله (تمارينك وقياساتك وعاداتك) كملف PDF تحتفظ بيه. في شاشة الطباعة اختار «حفظ كـ PDF».</p><button type="button" class="btn" id="exportBtn">📄 تصدير بياناتي (PDF)</button></section>'}
+
+/* ===== تصدير بياناتي (PDF) — من بيانات الصفحة نفسها، من غير أي رفع ===== */
+function exportMyData(){
+ try{
+  const by=(a,b)=>String(a.date).localeCompare(String(b.date));
+  const W=LOGS.filter(l=>l.kind==='workout').slice().sort(by),B=LOGS.filter(l=>l.kind==='body').slice().sort(by),H=LOGS.filter(l=>l.kind==='habit').slice().sort(by);
+  if(!W.length&&!B.length&&!H.length){toast('لسه مفيش بيانات تتصدّر');return}
+  const setTxt=l=>Array.isArray(l.perSet)&&l.perSet.length?l.perSet.map(q=>(Number(q.weight)||0)+'×'+(Number(q.reps)||0)).join(' ، '):[l.sets?l.sets+' جولة':'',l.weight?l.weight+' كجم':'',l.reps?l.reps+' تكرار':''].filter(Boolean).join(' • ');
+  const days=new Set(W.map(l=>l.date)),p=(T&&T.program)||{};
+  const first=[W[0],B[0],H[0]].filter(Boolean).map(l=>l.date).sort()[0]||'';
+  let wk='',prev='';
+  W.forEach(l=>{wk+='<tr><td>'+(l.date!==prev?esc(l.date):'')+'</td><td>'+esc(exName(l.exerciseId,l.exercise))+'</td><td>'+esc(setTxt(l))+'</td><td>'+esc((l.coachNote&&l.coachNote.t)||'')+'</td></tr>';prev=l.date});
+  const bd=B.map(l=>'<tr><td>'+esc(l.date)+'</td><td>'+esc(l.weight||'')+'</td><td>'+esc(l.waist||'')+'</td><td>'+esc(l.chest||'')+'</td><td>'+esc(l.arm||'')+'</td><td>'+esc(l.thigh||'')+'</td><td>'+esc(l.notes||'')+'</td></tr>').join('');
+  const hb=H.map(l=>'<tr><td>'+esc(l.date)+'</td><td>'+esc(l.water||'')+'</td><td>'+esc(l.sleep||'')+'</td><td>'+esc(l.food==='good'?'ملتزم':l.food||'')+'</td></tr>').join('');
+  const html='<h1>Coach Shshtawi — تقرير بياناتي</h1><p class="xs">'+esc((T&&T.name)||'')+(p.name?' • البرنامج: '+esc(p.name):'')+(p.goal?' • الهدف: '+esc(p.goal):'')+'</p>'
+   +'<p class="xs">تاريخ التصدير: '+esc(new Date().toLocaleDateString('ar-EG'))+(first?' • من '+esc(first):'')+' • أيام التمرين: '+days.size+' • عدد السجلات: '+W.length+'</p>'
+   +(W.length?'<h2>التمارين</h2><table><tr><th>التاريخ</th><th>التمرين</th><th>الجولات (وزن×تكرار)</th><th>ملاحظة الكابتن</th></tr>'+wk+'</table>':'')
+   +(B.length?'<h2>القياسات</h2><table><tr><th>التاريخ</th><th>الوزن</th><th>الوسط</th><th>الصدر</th><th>الذراع</th><th>الفخذ</th><th>ملاحظة</th></tr>'+bd+'</table>':'')
+   +(H.length?'<h2>العادات اليومية</h2><table><tr><th>التاريخ</th><th>المية (كوباية)</th><th>النوم (ساعة)</th><th>الأكل</th></tr>'+hb+'</table>':'');
+  if(!document.getElementById('cshExportCss')){const st=document.createElement('style');st.id='cshExportCss';
+   st.textContent='#cshExportDoc{display:none}@media print{html,body{background:#fff!important}body>*:not(#cshExportDoc){display:none!important}#cshExportDoc{display:block!important;direction:rtl;color:#111;background:#fff;font-family:Cairo,Tahoma,Arial,sans-serif;font-size:12px;line-height:1.6;padding:0}#cshExportDoc h1{font-size:20px;margin:0 0 4px}#cshExportDoc h2{font-size:15px;margin:16px 0 6px}#cshExportDoc .xs{margin:2px 0;color:#444;font-size:11px}#cshExportDoc table{width:100%;border-collapse:collapse}#cshExportDoc th,#cshExportDoc td{border:1px solid #bbb;padding:4px 6px;text-align:right;vertical-align:top}#cshExportDoc th{background:#eee}#cshExportDoc tr{page-break-inside:avoid}}';
+   document.head.appendChild(st)}
+  let box=document.getElementById('cshExportDoc');if(!box){box=document.createElement('div');box.id='cshExportDoc';document.body.appendChild(box)}
+  box.innerHTML=html;
+  if(typeof window.print!=='function'){toast('افتح الصفحة من المتصفح عشان تقدر تحفظ PDF');return}
+  setTimeout(()=>window.print(),150);
+ }catch(e){console.error(e);toast('تعذر تجهيز الملف، جرّب تاني')}
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#exportBtn');if(b)exportMyData()});
 function mrText(c,t,x,y,f,col,al,mw){c.font=f;c.fillStyle=col;c.textAlign=al||'right';mw?c.fillText(t,x,y,mw):c.fillText(t,x,y)}
 async function mrShare(blob,name){const f=new File([blob],name,{type:'image/png'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Coach Shshtawy'});fx('set')}catch(e){if(!e||e.name!=='AbortError')showImgs([blob])}}else showImgs([blob])}
