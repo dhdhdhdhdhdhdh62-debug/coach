@@ -1,6 +1,6 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-v80';
-const FONT_CACHE = 'csh-fonts-v2';
+const CACHE_NAME = 'csh-trainee-v5';
+const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
 
@@ -154,7 +154,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => key.startsWith('csh-v') && key !== CACHE_NAME && key !== FONT_CACHE)
+      .filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -186,7 +186,7 @@ async function navigationFallback(request) {
   if (cached) return cached;
 
   const path = new URL(request.url).pathname.toLowerCase();
-  const page = path.includes('trainee') ? './trainee.html' : './index.html';
+  const page = './index.html';
   return (await cache.match(page)) || Response.error();
 }
 
