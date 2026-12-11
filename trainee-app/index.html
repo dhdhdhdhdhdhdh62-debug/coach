@@ -2542,4 +2542,13 @@ html:root body header .hrow h1#hello{white-space:normal!important;overflow:visib
 html:root body header .hrow .sub{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 html:root body header .hmain{min-width:0;overflow:visible}
 </style>
+<style id="csh-trainee-browser-fix-v1">
+/* لما الصفحة تتفتح في كروم (مش متثبتة): زرار «ثبّت التطبيق» كان بيوسّع الهيدر ويضغط الاسم لحروف فوق بعض.
+   دلوقتي الزرار أيقونة صغيرة زي باقي الأزرار، والاسم ليه حد أدنى للعرض. التطبيق المثبّت ما بيتأثرش (الزرار مخفي فيه). */
+html:root body header .hrow .hbtns #inst:not(.hidden){font-size:0!important;gap:0!important;width:36px;min-width:36px!important;padding:0!important}
+html:root body header .hrow .hbtns #inst:not(.hidden)::before{content:"📲";font-size:16px;line-height:1}
+html:root body header .hmain{min-width:96px!important}
+html:root body header #cshTopActions{min-width:0;max-width:100%}
+</style>
+<script>try{var _i=document.getElementById('inst');if(_i){_i.setAttribute('aria-label','ثبّت تطبيق المتدرب');_i.setAttribute('title','ثبّت تطبيق المتدرب')}}catch(e){}</script>
 </body></html>
