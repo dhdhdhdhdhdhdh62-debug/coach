@@ -2,12 +2,13 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070d18">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coach Shshtawi"><link rel="manifest" href="trainee.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="Coach Shshtawi"><meta property="og:title" content="Coach Shshtawi"><meta property="og:description" content="صفحتك الخاصة: برنامجك وتمارينك وتقدمك مع الكابتن"><meta property="og:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/"><meta name="twitter:card" content="summary"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex,nofollow">
 <script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem("csh_theme");u=localStorage.getItem("csh_theme_user")}catch(e){}if(u&&s)return s;if(s==="light")return s;return window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"};if(cshAuto()==="light")document.documentElement.dataset.theme="light"</script>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="csh-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style id="csh-splash-css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="csh-splash-css">
 #cshSplash{--sb:#070d18;--sg:#e2b04e;--sg2:#f0c97a;--st:#eef2f8;--sm:#93a1b8;position:fixed;inset:0;z-index:100000;background:var(--sb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;text-align:center;-webkit-tap-highlight-color:transparent}
 html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#3b2108;--sm:#7a5a3a}
 #cshSplash.cs-out{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
@@ -402,9 +403,9 @@ function kill(){if(el&&el.parentNode)el.parentNode.removeChild(el);el=null}
 try{if(sessionStorage.getItem('csh_splash_v1')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){kill();return}sessionStorage.setItem('csh_splash_v1','1')}catch(e){}
 var t0=Date.now(),done=false;zGo(t0);
 function out(){if(done||!el)return;done=true;el.classList.add('cs-out');setTimeout(kill,450)}
-function ready(){setTimeout(out,Math.max(0,2100-(Date.now()-t0)))}
-if(document.readyState==='complete')ready();else addEventListener('load',ready);
-setTimeout(out,4000);el.addEventListener('click',out);
+function ready(){setTimeout(out,Math.max(0,600-(Date.now()-t0)))}
+if(document.readyState!=='loading')ready();else document.addEventListener('DOMContentLoaded',ready);
+setTimeout(out,1800);el.addEventListener('click',out);
 })();</script>
 
 <header><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo mono',textContent:'CS'}))"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div><span class="hbtns"><button type="button" class="mini hidden" id="inst">📲 ثبّت تطبيق المتدرب</button><button type="button" class="mini" id="lng" aria-label="تغيير لغة التمارين">🌐 EN</button><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span></div><span class="status pend" id="sync">جاري الاتصال…</span></header>
@@ -513,10 +514,11 @@ function start(){
    if(!auth.currentUser) await signInAnonymously(auth);
    const uid=auth.currentUser.uid;
    const memberRef=doc(db,'trainees',tid,'members',uid);
+   const linkRef=doc(db,'trainees',tid,'linkAccess','status');
+   const linkP=getDoc(linkRef);linkP.catch(()=>{});
    const member=await getDoc(memberRef);
    if(member.exists()){go();return}
-   const linkRef=doc(db,'trainees',tid,'linkAccess','status');
-   const linkState=await getDoc(linkRef);
+   const linkState=await linkP;
    if(linkState.exists()&&linkState.data().enabled===true){go();return}
    if(linkAccessWatch)linkAccessWatch();
    linkAccessWatch=onSnapshot(linkRef,{includeMetadataChanges:true},approved=>{

@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v11';
+const CACHE_NAME = 'csh-trainee-v12';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -204,6 +204,20 @@ async function networkFirstNavigation(request) {
   }
 }
 
+async function fastNavigation(request, event) {
+  // افتح النسخة المخزنة فورًا وحدّثها في الخلفية (بدل انتظار تحميل 2MB من الشبكة).
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+  const refresh = fetch(request).then(response => {
+    if (response && response.ok) cache.put(request, response.clone());
+    return response;
+  }).catch(() => null);
+  event.waitUntil(refresh);
+  if (cached) return cached;
+  const fresh = await refresh;
+  return fresh || navigationFallback(request);
+}
+
 async function staleWhileRevalidate(request, event) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request);
@@ -259,7 +273,7 @@ self.addEventListener('fetch', event => {
   if (!isSameOrigin(url)) return;
 
   if (request.mode === 'navigate' || request.destination === 'document') {
-    event.respondWith(networkFirstNavigation(request));
+    event.respondWith(fastNavigation(request, event));
     return;
   }
 
