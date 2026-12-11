@@ -110,7 +110,7 @@ async function boot(){
   const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)throw new Error('config');
   const [App,Au,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   const app=App.getApps().find(a=>a.name==='[DEFAULT]')||App.initializeApp(c);
-  const auth=Au.getAuth(app);Fs=F;db=F.getFirestore(app);
+  const auth=Au.getAuth(app);Fs=F;db=(window.cshDb?window.cshDb(F,app):F.getFirestore(app));
   if(!auth.currentUser)await Au.signInAnonymously(auth);
   uid=auth.currentUser.uid;
   try{const s=await F.getDoc(F.doc(db,'joinRequests',uid));if(s.exists()){old=s.data();fill(old);showDone(old.status==='imported')}}catch(e){}

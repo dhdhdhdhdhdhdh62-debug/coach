@@ -45,7 +45,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     const cfg=window.FIREBASE_CONFIG||window.firebaseConfig;
     if(!cfg||!cfg.apiKey)throw new Error('إعداد Firebase غير موجود');
     const app=appM.getApps().find(a=>a.options.projectId===cfg.projectId)||appM.initializeApp(cfg);
-    fs=fsM;auth=authM.getAuth(app);db=fsM.getFirestore(app);apiReady=true;return {fs,auth,db};
+    fs=fsM;auth=authM.getAuth(app);db=(window.cshDb?window.cshDb(fsM,app):fsM.getFirestore(app));apiReady=true;return {fs,auth,db};
   }
   async function readyUser(coachMode=false){
     await firebase();
