@@ -15,15 +15,19 @@ service cloud.firestore {
       return isTrainee()
         && exists(/databases/$(database)/documents/trainees/$(tid)/members/$(request.auth.uid));
     }
-    function canAccess(tid) { return isCoach() || isMember(tid); }
+    function hasApprovedLink(tid) {
+      return isTrainee()
+        && exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status)
+        && get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status).data.enabled == true;
+    }
+    function canAccess(tid) { return isCoach() || isMember(tid) || hasApprovedLink(tid); }
     function validText(field, max) {
       return request.resource.data.keys().hasAny([field])
         && request.resource.data[field] is string
         && request.resource.data[field].size() <= max;
     }
 
-    // طلبات ربط جهاز جديد: يستطيع الحساب المجهول إنشاء طلب لنفسه فقط.
-    // الكابتن وحده يقرأ الطلبات ويوافق عليها من صفحة approve-device.html.
+    // طلب تفعيل الرابط: الحساب المجهول يرسل طلبًا للرابط، والكابتن وحده يراجعه.
     match /accessRequests/{requestId} {
       allow create: if isTrainee()
         && request.resource.data.keys().hasOnly(['tid', 'uid', 'requestedAt', 'platform'])
@@ -53,11 +57,18 @@ service cloud.firestore {
     match /trainees/{tid} {
       allow get: if canAccess(tid);
       allow list, create, delete: if isCoach();
-      // المتدرب المربوط يستطيع تحديث المكملات فقط؛ باقي ملفه للكابتن.
+      // الرابط المعتمد يستطيع تحديث المكملات فقط؛ باقي ملفه للكابتن.
       allow update: if isCoach()
-        || (isMember(tid)
+        || ((isMember(tid) || hasApprovedLink(tid))
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['supplements', 'supplementsUpdatedAt']));
+
+      // يُسمح للمتدرب المسجّل مجهولًا بفحص حالة الرابط فقط؛ الموافقة تفعّل الرابط على كل الأجهزة.
+      match /linkAccess/{accessId} {
+        allow get: if isTrainee() && accessId == 'status';
+        allow list: if false;
+        allow create, update, delete: if isCoach();
+      }
 
       match /members/{uid} {
         allow get: if isCoach() || (isTrainee() && request.auth.uid == uid);
@@ -73,7 +84,7 @@ service cloud.firestore {
           && request.resource.data.createdAt < request.time.toMillis() + 86400000
           && !request.resource.data.keys().hasAny(['coachNote']);
         allow update: if isCoach()
-          || (isMember(tid)
+          || ((isMember(tid) || hasApprovedLink(tid))
             && resource.data.kind == 'workout'
             && request.time.toMillis() - resource.data.createdAt < 3600000
             && request.resource.data.diff(resource.data).affectedKeys()
@@ -94,12 +105,37 @@ service cloud.firestore {
         allow update, delete: if isCoach();
       }
 
+      // المتدرب يرسل مسودة للمراجعة فقط؛ لا يستطيع اعتمادها أو تعديلها.
+      match /aiRequests/{rid} {
+        allow create: if (isMember(tid) || hasApprovedLink(tid))
+          && request.resource.data.status == 'pending_review'
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt is number
+          && request.resource.data.createdAt > request.time.toMillis() - 60000
+          && request.resource.data.createdAt < request.time.toMillis() + 60000
+          && ((request.resource.data.type == 'question'
+              && request.resource.data.keys().hasOnly(['type', 'status', 'uid', 'createdAt', 'question', 'draft'])
+              && validText('question', 800)
+              && validText('draft', 1800))
+            || (request.resource.data.type == 'meal'
+              && request.resource.data.keys().hasOnly(['type', 'status', 'uid', 'createdAt', 'items', 'note', 'mealDate'])
+              && request.resource.data.items is list
+              && request.resource.data.items.size() > 0
+              && request.resource.data.items.size() <= 12
+              && validText('note', 240)
+              && request.resource.data.mealDate is string
+              && request.resource.data.mealDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+        allow read: if canAccess(tid);
+        allow update: if isCoach();
+        allow delete: if false;
+      }
+
       match /messages/{mid} {
         allow read: if canAccess(tid);
         allow create: if canAccess(tid)
           && request.resource.data.from in ['coach', 'trainee']
           && ((isCoach() && request.resource.data.from == 'coach')
-            || (isMember(tid) && request.resource.data.from == 'trainee'))
+            || ((isMember(tid) || hasApprovedLink(tid)) && request.resource.data.from == 'trainee'))
           && request.resource.data.createdAt is number
           && request.resource.data.createdAt > request.time.toMillis() - 300000
           && request.resource.data.createdAt < request.time.toMillis() + 60000
@@ -107,9 +143,9 @@ service cloud.firestore {
                 && request.resource.data.audioPath is string)
               || validText('text', 600));
         allow update: if isCoach()
-          || (isMember(tid) && resource.data.from == 'trainee');
+          || ((isMember(tid) || hasApprovedLink(tid)) && resource.data.from == 'trainee');
         allow delete: if isCoach()
-          || (isMember(tid) && (resource.data.from == 'trainee'
+          || ((isMember(tid) || hasApprovedLink(tid)) && (resource.data.from == 'trainee'
             || resource.data.createdAt <= request.time.toMillis() - 300000));
       }
 
