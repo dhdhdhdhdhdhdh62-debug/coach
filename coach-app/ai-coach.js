@@ -23,6 +23,10 @@ html body header .hmain{flex:1 1 55%;min-width:0}
 html body header #hello{font-size:20px;line-height:1.35;overflow-wrap:anywhere}
 html body header #progName{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:12.5px}
 html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
+  document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-chip]');if(!c)return;const q=document.getElementById('cshAiQuestion');if(!q)return;q.value=c.dataset.chip;if(c.dataset.chip==='نظام')document.getElementById('cshAiAsk').click();else q.focus();});
+  const P={'🤖':'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 16h6"/>','🔗':'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>','🔊':'<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M19 7a8 8 0 0 1 0 10"/>','🔇':'<path d="M4 10v4h4l5 4V6l-5 4zM16 10l5 5M21 10l-5 5"/>','🛡':'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>','💬':'<path d="M4 5h16v11H9l-5 4z"/>'};
+  const paint=d=>d.querySelectorAll('button').forEach(b=>b.childNodes.forEach(n=>{if(n.nodeType!==3)return;const k=n.textContent.replace(/\uFE0F/g,'').trim();if(!P[k])return;const t=document.createElement('span');t.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#17130c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;t.style.display='inline-flex';n.replaceWith(t);}));
+  const watch=(n=0)=>{const d=document.getElementById('cshTopActions');if(d){paint(d);new MutationObserver(()=>paint(d)).observe(d,{childList:true,subtree:true,characterData:true});}else if(n<40)setTimeout(()=>watch(n+1),250);};setTimeout(watch,0);
   const modal = document.createElement('div'); modal.id = 'cshAiModal'; modal.innerHTML = '<section id="cshAiSheet" role="dialog" aria-modal="true" aria-label="مساعد الذكاء الاصطناعي"></section>'; document.body.appendChild(modal);
   const sheet = modal.querySelector('#cshAiSheet');
   const open = html => { sheet.innerHTML = html; modal.classList.add('open'); document.body.style.overflow='hidden'; };
@@ -82,7 +86,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     const pendingDraft={};
     function renderTrainee(){
       const active=sheet.dataset.view==='assistant'; if(!modal.classList.contains('open')||!active)return;
-      sheet.innerHTML=head('مساعدك الذكي')+`<p class="ai-muted">اسأل عن تمرين أو أكلة أو نظام. الرد من ملفات التطبيق.</p><div class="ai-card"><h3>اسأل عن التدريب أو التغذية</h3><textarea id="cshAiQuestion" maxlength="800" placeholder="مثال: فاتني تمرين امبارح، أعمل إيه؟"></textarea><div class="ai-actions"><button id="cshAiAsk">اسأل</button></div><div id="cshAiDraft"></div></div><div class="ai-card"><h3>طلباتي وردود الكابتن</h3><div id="cshAiRequests">تحميل…</div></div>`;
+      sheet.innerHTML=head('مساعدك الذكي')+`<p class="ai-muted">اسأل عن تمرين أو أكلة أو نظام. الرد من ملفات التطبيق.</p><div class="ai-card"><h3>اسأل عن التدريب أو التغذية</h3><div class="ai-row"><button type="button" data-chip="بديل ">بديل تمرين</button><button type="button" data-chip="تمارين ">تمارين عضلة</button><button type="button" data-chip="100 جرام ">سعرات أكلة</button><button type="button" data-chip="نظام">الأنظمة الجاهزة</button></div><textarea id="cshAiQuestion" maxlength="800" placeholder="مثال: فاتني تمرين امبارح، أعمل إيه؟"></textarea><div class="ai-actions"><button id="cshAiAsk">اسأل</button></div><div id="cshAiDraft"></div></div><div class="ai-card"><h3>طلباتي وردود الكابتن</h3><div id="cshAiRequests">تحميل…</div></div>`;
       sheet.dataset.view='assistant';
       sheet.querySelector('[data-ai-close]').onclick=close;
       sheet.querySelector('#cshAiAsk').onclick=askQuestion;
