@@ -518,16 +518,18 @@ function start(){
    const linkP=getDoc(linkRef);linkP.catch(()=>{});
    const member=await getDoc(memberRef);
    if(member.exists()){go();return}
-   const linkState=await linkP;
-   if(linkState.exists()&&linkState.data().enabled===true){go();return}
+   let linkState=null;try{linkState=await linkP}catch(le){console.warn('link status check',le&&le.code)}
+   if(linkState&&linkState.exists()&&linkState.data().enabled===true){go();return}
    if(linkAccessWatch)linkAccessWatch();
    linkAccessWatch=onSnapshot(linkRef,{includeMetadataChanges:true},approved=>{
     if(approved.exists()&&approved.data().enabled===true&&!approved.metadata.fromCache){if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}msg('<div class="empty">تم تفعيل رابطك — جاري فتح تطبيقك…</div>');go()}
    },watchError=>console.warn('Link approval listener',watchError));
    const requestId=tid+'_'+uid;
    const requestRef=doc(db,'accessRequests',requestId);
-   const pending=await getDoc(requestRef);
-   if(pending.exists()){
+   const sentKey='csh_req_'+requestId;
+   let alreadySent=false;
+   try{alreadySent=(await getDoc(requestRef)).exists()}catch(pe){try{alreadySent=localStorage.getItem(sentKey)==='1'}catch(_){}}
+   if(alreadySent){
     msg('<div class="empty"><b>طلبك وصل للكابتن وقيد المراجعة</b><br>سيب الصفحة مفتوحة؛ بعد ما الكابتن يوافق على الرابط، هيفتح تلقائيًا على أي جهاز يفتحه.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');return
    }
    msg('<div class="empty"><b>الرابط محتاج موافقة الكابتن</b><br>اضغط الزر لإرسال طلب تفعيل الرابط. بعد موافقة الكابتن، الرابط يفتح على أجهزتك من غير طلب جديد.<br><button id="sendDeviceRequest" type="button" style="margin-top:14px;padding:10px 18px;border-radius:10px">إرسال طلب تفعيل الرابط</button></div>');
@@ -536,6 +538,7 @@ function start(){
     button.disabled=true;button.textContent='جارٍ إرسال الطلب…';
     try{
      await setDoc(requestRef,{tid,uid,requestedAt:Date.now(),platform:(navigator.userAgent||'').slice(0,160)});
+     try{localStorage.setItem(sentKey,'1')}catch(_){}
      msg('<div class="empty"><b>تم إرسال طلب تفعيل الرابط للكابتن</b><br>طلبك قيد المراجعة. سيب الصفحة مفتوحة؛ بعد ما الكابتن يوافق على الرابط، هيفتح تلقائيًا على أي جهاز يفتحه.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');
     }catch(requestError){
      console.error('Access request could not be saved',requestError);
