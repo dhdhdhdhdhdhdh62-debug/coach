@@ -209,7 +209,8 @@
       const myId = await lbId(tid);
       const joined = !!(ls.get(LB_NAME_KEY) || '').trim();
       if (joined) { try { await pushMyScore(f, tid); } catch (e) { console.warn('lb push', e); } }
-      const [board, tSnap] = await Promise.all([loadBoard(f), f.getDoc(f.doc(f.db, 'trainees', tid))]);
+      let boardErr = false;
+      const [board, tSnap] = await Promise.all([loadBoard(f).catch(e => { console.warn('leaderboard', e); boardErr = true; return []; }), f.getDoc(f.doc(f.db, 'trainees', tid))]);
       const T = tSnap.exists() ? tSnap.data() : {};
       const refs = Array.isArray(T.referrals) ? T.referrals : [];
       const code = codeOf(tid);
@@ -221,7 +222,7 @@
         '<div style="text-align:center"><button class="b" type="button" id="cshCopy">نسخ الكود</button><a class="b" style="text-decoration:none;display:inline-block;background:#25d366;color:#06240f" href="' + wa + '" target="_blank" rel="noopener">ابعته واتساب</a></div>' +
         '<div class="muted">أي صاحب يسجّل من لينكك (أو يقول الكود ده للكابتن) بيتسجّل لك. اتسجّل لك لحد دلوقتي: <b>' + refs.length + '</b></div>' + refRowsTrainee(refs) + giftTable() + '</div>' +
         '<div class="sec"><b>🏆 ترتيب الالتزام</b><div class="muted">الترتيب بعدد أيام التمرين اللي سجلتها آخر 7 أيام. الاشتراك اختياري، وبيظهر للمشتركين الاسم المستعار والنتيجة بس.</div>' +
-        (joined
+        (boardErr ? '<div class="muted" style="margin-top:6px">الترتيب مش متاح دلوقتي — جرّب بعد شوية. كود الإحالة شغال عادي.</div>' : joined
           ? '<div style="margin-top:6px">' + lbRows(board, myId) + '</div><div style="text-align:center;margin-top:8px"><button class="b alt" type="button" id="cshLeave">انسحب من الترتيب</button></div>'
           : '<input id="cshNick" maxlength="20" placeholder="اسمك المستعار (يظهر للباقي)" value="' + esc(first) + '"><button class="b" type="button" id="cshJoin">اشترك في الترتيب</button><div id="cshErr" class="err"></div>') +
         '</div>';
@@ -238,7 +239,7 @@
       };
     } catch (e) {
       console.error(e);
-      el.innerHTML = head('🏆 الترتيب والإحالة') + '<div class="err">مقدرتش أحمّل دلوقتي — اتأكد من النت وحاول تاني.</div>';
+      el.innerHTML = head('🏆 الترتيب والإحالة') + '<div class="err">مقدرتش أحمّل دلوقتي — اتأكد من النت وحاول تاني.' + (e && e.code ? ' <span style="direction:ltr;display:inline-block;opacity:.7">(' + esc(e.code) + ')</span>' : '') + '</div>';
     } finally { ui.busy = false; }
   }
 
@@ -255,7 +256,8 @@
     ui.busy = true;
     try {
       const f = await fb();
-      const [tSnap, board] = await Promise.all([f.getDocs(f.collection(f.db, 'trainees')), loadBoard(f)]);
+      let boardErr = false;
+      const [tSnap, board] = await Promise.all([f.getDocs(f.collection(f.db, 'trainees')), loadBoard(f).catch(e => { console.warn('leaderboard', e); boardErr = true; return []; })]);
       const list = tSnap.docs.map(d => ({ tid: d.id, ...d.data() }));
       const refd = list.filter(t => Array.isArray(t.referrals) && t.referrals.length).sort((a, b) => b.referrals.length - a.referrals.length);
       const dueOf = t => t.referrals.filter(r => r && giftOf(r.plan) && r.status !== 'given').reduce((n, r) => n + giftOf(r.plan), 0);
@@ -272,7 +274,7 @@
             (due ? '<div class="muted" style="padding:0 6px">🎁 مستحق له: <b>' + monthsTxt(due) + '</b> مجانًا</div>' : '') +
             t.referrals.map(r => r ? refRowCoach(t, r) : '').join('');
         }).join('') : '<div class="muted">لسه مفيش إحالات.</div>') + '</div>' +
-        '<div class="sec"><b>🏆 ترتيب الالتزام (آخر 7 أيام)</b><div style="margin-top:6px">' + lbRows(board, '') + '</div></div>';
+        '<div class="sec"><b>🏆 ترتيب الالتزام (آخر 7 أيام)</b><div style="margin-top:6px">' + (boardErr ? '<div class="muted">الترتيب مش متاح: انشر ملف firestore.rules الجديد (فيه صلاحيات leaderboard).</div>' : lbRows(board, '')) + '</div></div>';
       const $ = id => el.querySelector('#' + id);
       const find = key => { const i = key.lastIndexOf('|'), tid = key.slice(0, i), at = key.slice(i + 1); const t = list.find(x => x.tid === tid); return { t, r: t && (t.referrals || []).find(x => x && String(x.at || 0) === at) }; };
       $('cshRefAdd').onclick = async () => {
