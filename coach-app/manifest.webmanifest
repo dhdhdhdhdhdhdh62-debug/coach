@@ -35,5 +35,56 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "متابعة المتدربين",
+      "short_name": "المتابعة",
+      "url": "./?app=coach&go=followup",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ],
+      "description": "الغايبين والواقفين والشكاوى"
+    },
+    {
+      "name": "المتدربين",
+      "short_name": "المتدربين",
+      "url": "./?app=coach&go=clients",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "التغذية",
+      "short_name": "التغذية",
+      "url": "./?app=coach&go=nutrition",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "مكتبة التمارين",
+      "short_name": "المكتبة",
+      "url": "./?app=coach&go=library",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
