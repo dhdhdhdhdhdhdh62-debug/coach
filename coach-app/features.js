@@ -85,11 +85,44 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     box.innerHTML = rows.length ? rows.map((m,i) => `<div class="csh-msg ${m.from===role?'mine':''}"><b>${m.from==='coach'?'الكابتن':'المتدرب'}</b>${m.type==='audio'||m.audioUrl||m.audioData?`<span class="csh-audio-message"><span>رسالة صوتية</span><audio controls preload="metadata" src="${esc(m.audioUrl||m.audioData||'')}"></audio></span>`:`<span>${esc(m.text)}</span>`}<small>${new Date(m.createdAt).toLocaleString('ar-EG')} ${m.from===role?`<button type="button" class="csh-delete-msg" data-msg-del="${i}">مسح</button>`:''}</small></div>`).join('') : '<div class="csh-empty">مفيش رسائل لسه. ابدأ المحادثة.</div>';
     box.scrollTop = box.scrollHeight;
   }
+  const dayKey = d => { d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  const isDone = (x, d) => !!(x.log && x.log[dayKey(d)]);
+  function suppStats(x){
+    let week=0, streak=0, i=0; const now=new Date();
+    for(i=0;i<7;i++){ const d=new Date(now); d.setDate(now.getDate()-i); if(isDone(x,d)) week++; }
+    for(i=0;i<60;i++){ const d=new Date(now); d.setDate(now.getDate()-i); if(isDone(x,d)) streak++; else if(i>0) break; else continue; }
+    return {week, pct:Math.round(week/7*100), streak};
+  }
+  function normalizeSupp(x){
+    if(!x.log) x.log={};
+    if(x.doneToday && x.lastDoneDate===dayKey()) x.log[dayKey()]=true;
+    delete x.doneToday; delete x.lastDoneDate;
+    const keep=Object.keys(x.log).sort().slice(-45); const o={}; keep.forEach(k=>o[k]=true); x.log=o;
+    return x;
+  }
+  function suppRows(){ return supplements().map(normalizeSupp); }
   function renderSupplements(){
     const box = document.getElementById('cshSupplements'); if(!box) return;
-    const rows = supplements();
-    box.innerHTML = rows.length ? rows.map((x,i) => `<div class="csh-supp"><div><b>${esc(x.name)}</b><small>${esc(x.dose||'بدون جرعة')}${x.time?' • '+esc(x.time):''}</small></div><button type="button" data-supp-done="${i}" class="csh-mini ${x.doneToday?'done':''}">${x.doneToday?'تم اليوم':'سجّل اليوم'}</button><button type="button" data-supp-del="${i}" class="csh-mini danger">حذف</button></div>`).join('') : '<div class="csh-empty">مفيش مكملات مضافة.</div>';
+    const rows = suppRows();
+    box.innerHTML = rows.length ? rows.map((x,i) => { const st=suppStats(x), done=isDone(x); return `<div class="csh-supp"><div><b>${esc(x.name)}</b><small>${esc(x.dose||'بدون جرعة')}${x.time?' • '+esc(x.time):''}${x.remind?' • 🔔':''}</small><small>التزام الأسبوع: ${st.week}/7 (${st.pct}%)${st.streak>1?' • 🔥 '+st.streak+' أيام':''}</small></div>${traineeMode?`<button type="button" data-supp-done="${i}" class="csh-mini ${done?'done':''}">${done?'تم اليوم ✓':'سجّل اليوم'}</button><button type="button" data-supp-remind="${i}" class="csh-mini">${x.remind?'إيقاف التذكير':'🔔 ذكّرني'}</button>`:`<span class="csh-mini ${done?'done':''}">${done?'أخذه اليوم':'لسه اليوم'}</span>`}<button type="button" data-supp-del="${i}" class="csh-mini danger">حذف</button></div>`; }).join('') : '<div class="csh-empty">مفيش مكملات مضافة.</div>';
   }
+  function saveSupps(rows){ write(key('supplements',activeTid),rows); renderSupplements(); syncSupplements(); }
+  async function loadRemoteSupplements(){
+    if(!activeTid) return;
+    try{ const f=await firestore(); const snap=await f.getDoc(f.doc(f.db,'trainees',activeTid)); const r=snap.exists()&&snap.data().supplements; if(Array.isArray(r)){ const local=supplements(); const merged=r.map(rr=>{ const l=local.find(x=>x.name===rr.name&&x.createdAt===rr.createdAt); const log={...(rr.log||{}),...((l&&l.log)||{})}; return {...rr,...(l?{remind:l.remind}:{}),log}; }); write(key('supplements',activeTid),merged); renderSupplements(); } }catch(_){}
+  }
+  let lastReminderKey='';
+  function checkSuppReminders(){
+    if(!traineeMode||!activeTid||!('Notification' in window)||Notification.permission!=='granted') return;
+    const now=new Date(), hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    suppRows().forEach(x=>{
+      if(!x.remind||!/^\d{2}:\d{2}$/.test(x.time||'')||x.time!==hm||isDone(x)) return;
+      const k=dayKey()+'_'+x.name+'_'+hm; if(k===lastReminderKey) return; lastReminderKey=k;
+      const opts={body:'ميعاد '+x.name+(x.dose?' — '+x.dose:''),icon:'./icon-192.png',badge:'./icon-192.png',tag:'supp-'+x.name,data:{url:'./'}};
+      if(navigator.serviceWorker) navigator.serviceWorker.ready.then(r=>r.showNotification('💊 تذكير المكمل',opts)).catch(()=>{}); else new Notification('💊 تذكير المكمل',opts);
+    });
+  }
+  setInterval(checkSuppReminders,30000);
   async function syncMessage(message){
     if(!activeTid) return;
     try { const f=await firestore(); const remote={...message}; delete remote.audioData; await f.addDoc(f.collection(f.db,'trainees',activeTid,'messages'), remote); status('تمت مزامنة الرسالة مع Firestore', true); } catch(_){ status('الرسالة محفوظة محليًا وستحتاج Rules للمزامنة', false); }
@@ -121,13 +154,24 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   }
   async function syncSupplements(){
     if(!activeTid) return;
-    try { const f=await firestore(); await f.setDoc(f.doc(f.db,'trainees',activeTid),{supplements:supplements(),supplementsUpdatedAt:Date.now()},{merge:true}); status('تمت مزامنة المكملات مع Firestore', true); } catch(_){ status('المكملات محفوظة محليًا وستتزامن بعد ضبط Rules', false); }
+    try { const f=await firestore(); await f.setDoc(f.doc(f.db,'trainees',activeTid),{supplements:suppRows(),supplementsUpdatedAt:Date.now()},{merge:true}); status('تمت مزامنة المكملات مع Firestore', true); } catch(_){ status('المكملات محفوظة محليًا وستتزامن بعد ضبط Rules', false); }
   }
   function addSupplement(){
     const name=prompt('اسم المكمل؟'); if(!name||!name.trim()) return;
     const dose=prompt('الجرعة أو الوصف؟','حسب توجيه الكابتن') || '';
-    const time=prompt('الموعد (اختياري)؟','') || '';
-    const rows=supplements(); rows.push({name:name.trim(),dose,time,doneToday:false,createdAt:Date.now()}); write(key('supplements',activeTid),rows); renderSupplements(); syncSupplements();
+    let time=(prompt('الموعد بصيغة 24 ساعة مثل 21:30 (اختياري)؟','')||'').trim();
+    const m=time.match(/^(\d{1,2})[:.](\d{2})$/); time=m&&+m[1]<24&&+m[2]<60?String(+m[1]).padStart(2,'0')+':'+m[2]:'';
+    const rows=suppRows(); rows.push({name:name.trim(),dose,time,remind:false,log:{},createdAt:Date.now()}); saveSupps(rows);
+  }
+  async function toggleRemind(i){
+    const rows=suppRows(), x=rows[i]; if(!x) return;
+    if(!x.time){ status('حدد موعد للمكمل الأول (مثلًا 21:30) عشان التذكير يشتغل',false); return; }
+    if(!x.remind){
+      if(!('Notification' in window)){ status('المتصفح لا يدعم الإشعارات',false); return; }
+      const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+      if(perm!=='granted'){ status('لازم تسمح بالإشعارات عشان التذكير يشتغل',false); return; }
+    }
+    x.remind=!x.remind; saveSupps(rows); status(x.remind?'التذكير متفعّل — بيشتغل والتطبيق مفتوح أو في الخلفية':'تم إيقاف التذكير',x.remind);
   }
   function coachTrainees(){
     const clients=read('csh_clients_v1',[]), links=read('csh_online_links_v1',{});
@@ -148,7 +192,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
       const option=picker.options[picker.selectedIndex];
       activeTid=picker.value.trim();
       if(activeTid) localStorage.setItem('csh_active_trainee',activeTid);
-      renderMessages(); renderSupplements();
+      renderMessages(); renderSupplements(); loadRemoteSupplements();
       const title=modal.querySelector('#cshFeatureTitle'); if(title&&!traineeMode) title.textContent='شات '+selectedTraineeName();
       status(activeTid?'تم اختيار المتدرب — تقدر تستقبل وتبعت رسائل دلوقتي':'اختار متدرب من القائمة',!!activeTid);
       if(activeTid) listenRemote();
@@ -156,8 +200,9 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     modal.addEventListener('click', e=>{
       if(e.target.closest('[data-close-feature]')){modal.hidden=true;scheduleChatCleanup(activeTid)}
       const tab=e.target.closest('[data-ftab]'); if(tab){modal.querySelectorAll('[data-ftab]').forEach(x=>x.classList.toggle('active',x===tab)); document.getElementById('cshFeatureChat').hidden=tab.dataset.ftab!=='chat'; document.getElementById('cshFeatureSupp').hidden=tab.dataset.ftab!=='supp';}
-      const done=e.target.closest('[data-supp-done]'); if(done){const rows=supplements();const i=Number(done.dataset.suppDone);rows[i].doneToday=!rows[i].doneToday;write(key('supplements',activeTid),rows);renderSupplements();syncSupplements();}
-      const del=e.target.closest('[data-supp-del]'); if(del){const rows=supplements();rows.splice(Number(del.dataset.suppDel),1);write(key('supplements',activeTid),rows);renderSupplements();syncSupplements();}
+      const done=e.target.closest('[data-supp-done]'); if(done){const rows=suppRows();const x=rows[Number(done.dataset.suppDone)];if(x){const k=dayKey();if(x.log[k])delete x.log[k];else x.log[k]=true;saveSupps(rows);}}
+      const rem=e.target.closest('[data-supp-remind]'); if(rem){toggleRemind(Number(rem.dataset.suppRemind));}
+      const del=e.target.closest('[data-supp-del]'); if(del){if(confirm('تمسح المكمل؟')){const rows=suppRows();rows.splice(Number(del.dataset.suppDel),1);saveSupps(rows);}}
       const msgDel=e.target.closest('[data-msg-del]'); if(msgDel){deleteMessage(Number(msgDel.dataset.msgDel));}
       if(e.target.id==='cshAddSupp')addSupplement();
     });
@@ -180,7 +225,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
         recorder.start();audioBtn.textContent='⏹ إيقاف التسجيل';audioBtn.classList.add('recording');status('جاري تسجيل الرسالة الصوتية… اضغط إيقاف عند الانتهاء',true);
       }catch(_){status('اسمح للمتصفح باستخدام الميكروفون عشان تسجل رسالة صوتية',false)}
     });
-    if(activeTid) listenRemote();
+    if(activeTid){ listenRemote(); loadRemoteSupplements(); }
   }
   async function listenRemote(){
     if(!activeTid) return;
