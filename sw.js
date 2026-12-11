@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-v76';
+const CACHE_NAME = 'csh-v77';
 const FONT_CACHE = 'csh-fonts-v2';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -153,7 +153,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => key !== CACHE_NAME && key !== FONT_CACHE)
+      .filter(key => key.startsWith('csh-v') && key !== CACHE_NAME && key !== FONT_CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -161,13 +161,15 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const scope = self.registration.scope;
   const target = new URL(
     event.notification.data && event.notification.data.url || './',
-    self.location.origin
+    scope
   ).href;
   event.waitUntil((async () => {
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const existing = clients.find(client => client.url.startsWith(self.location.origin));
+    const targetInScope = target.startsWith(scope);
+    const existing = targetInScope ? clients.find(client => client.url.startsWith(scope)) : null;
     if (existing) {
       await existing.focus();
       if ('navigate' in existing && existing.url !== target) await existing.navigate(target);

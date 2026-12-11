@@ -688,7 +688,7 @@ async function fb0(){
 }
 const clients=()=>jget('csh_clients_v1',[]);
 const programs=()=>jget('coachShshtawyPrograms',[]);
-const baseUrl=()=>/^https?:/.test(location.protocol)?new URL('trainee.html',location.href).href.split('#')[0]:'';
+const baseUrl=()=>/^https?:/.test(location.protocol)?new URL((location.pathname.includes('/coach-app/')?'../':'')+'trainee-app/',location.href).href.split('#')[0]:'';
 const linkFor=cid=>{const l=S.links[cid];return l&&baseUrl()?baseUrl()+'#'+l.tid:''};
 
 async function syncLinks(){
@@ -4454,7 +4454,7 @@ function renderPhotoCompare(photos){
   var m=rd('csh_measurements_v1',[]).filter(function(x){return x.clientId===cid&&x.weight!==''&&x.weight!=null&&isFinite(Number(x.weight))}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))});
   if(!m.length)return null;var l=m[m.length-1],p=m.length>1?m[m.length-2]:null;
   return {w:Number(l.weight),d:p?Math.round((Number(l.weight)-Number(p.weight))*10)/10:null}}
- function linkOf(cid){var l=rd('csh_online_links_v1',{})[cid];if(!l||!l.tid)return '';try{return new URL('trainee.html#'+l.tid,location.href).href}catch(e){return ''}}
+ function linkOf(cid){var l=rd('csh_online_links_v1',{})[cid];if(!l||!l.tid)return '';try{return new URL((location.pathname.includes('/coach-app/')?'../':'')+'trainee-app/#'+l.tid,location.href).href}catch(e){return ''}}
  function rirLine(cid){
    var d=new Date();d.setDate(d.getDate()-6);var p=function(n){return String(n).padStart(2,'0')},from=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
    var v=rd('csh_logs_v1',[]).filter(function(l){return l.clientId===cid&&String(l.date)>=from&&l.rir!==''&&l.rir!=null}).map(function(l){return l.rir==='5+'?5:parseFloat(l.rir)}).filter(function(x){return isFinite(x)});
