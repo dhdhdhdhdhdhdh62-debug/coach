@@ -6615,4 +6615,17 @@ header.top-v3 #cshTopActions{order:6!important;margin:0 0 0 8px!important}
 }
 #cshTopActions>button,#cshTopActions>div>button{width:36px!important;height:36px!important;min-width:36px!important;border-radius:50%!important;background:#e2b04e!important;border:1px solid #9b762e!important;box-shadow:none!important}
 </style>
+<style id="csh-modal-fix-v1">
+/* نوافذ سجل التغييرات / سلة المحذوفات وأي نافذة مشابهة: فوق الشريط السفلي والأزرار العلوية، ونصها يظهر كامل */
+html body .csh-modal{z-index:10050!important;align-items:center;padding:12px}
+html body .enc-modal{z-index:10050!important}
+html body .csh-sheet{max-height:calc(var(--csh-safe-vh,100dvh) - 24px);color:var(--txt);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+html body .csh-sheet .saveditem{flex-wrap:wrap;color:var(--txt);margin-top:8px}
+html body .csh-sheet .saveditem>div:first-child{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+html body .csh-sheet .saveditem strong{display:block;color:var(--txt);font-size:14px;line-height:1.5}
+html body .csh-sheet .saveditem small{display:block;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere;white-space:normal}
+html body .csh-sheet .saveditem .actions{display:flex;flex-wrap:wrap;gap:6px}
+html body .csh-sheet .empty{color:var(--muted);font-size:14px}
+html[data-theme=light] body .csh-sheet .saveditem small{color:#6b4a2b}
+</style>
 </body></html>
