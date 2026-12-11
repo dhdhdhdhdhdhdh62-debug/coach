@@ -1,4 +1,4 @@
-/* Coach Shshtawy — كود الإحالة + لوحة الترتيب (leaderboard)
+/* Coach Shshtawi — كود الإحالة + لوحة الترتيب (leaderboard)
    ملف واحد بيشتغل في تطبيق المتدرب وتطبيق الكابتن. */
 (function () {
   'use strict';
@@ -150,7 +150,7 @@
       const refs = Array.isArray(T.referrals) ? T.referrals : [];
       const code = codeOf(tid);
       const first = String(T.name || '').trim().split(/\s+/)[0] || '';
-      const wa = 'https://wa.me/?text=' + encodeURIComponent('تعالى تمرن مع الكابتن شحتاوي 💪\nقوله إنك جاي من طرفي وقول الكود ده: ' + code);
+      const wa = 'https://wa.me/?text=' + encodeURIComponent('تعالى تمرن مع الكابتن ششتاوي 💪\nقوله إنك جاي من طرفي وقول الكود ده: ' + code);
       el.innerHTML = head('🏆 الترتيب والإحالة') +
         '<div class="sec"><b>🎁 كود الإحالة بتاعك</b><div class="code" id="cshCode">' + code + '</div>' +
         '<div style="text-align:center"><button class="b" type="button" id="cshCopy">نسخ الكود</button><a class="b" style="text-decoration:none;display:inline-block;background:#25d366;color:#06240f" href="' + wa + '" target="_blank" rel="noopener">ابعته واتساب</a></div>' +
