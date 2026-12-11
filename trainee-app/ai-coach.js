@@ -4,19 +4,25 @@
   const trainee = /\/trainee-app(?:\/|$)/i.test(location.pathname);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const css = `
-    #cshAiFab{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:9997;border:1px solid #d5a642;background:#e2b04e;color:#181307;border-radius:999px;padding:11px 15px;font:800 13px Cairo,system-ui;box-shadow:0 6px 20px #0007;cursor:pointer}
-    #cshAiModal{position:fixed;inset:0;z-index:99999;background:#000b;display:none;align-items:flex-end;justify-content:center;padding:10px;font:14px/1.7 Cairo,system-ui;direction:rtl;color:#eef2f8}
-    #cshAiModal.open{display:flex}#cshAiSheet{width:min(100%,620px);max-height:88vh;overflow:auto;background:#0d1626;border:1px solid #d5a642;border-radius:20px;padding:14px;box-shadow:0 16px 48px #000b}
-    #cshAiSheet h2{margin:0;color:#f0c97a;font-size:18px}#cshAiSheet h3{margin:12px 0 6px;color:#f0c97a;font-size:15px}
-    #cshAiSheet p{margin:6px 0}#cshAiSheet .ai-muted{color:#a8b4c7;font-size:12px}#cshAiSheet .ai-card{background:#111d33;border:1px solid #2a3b58;border-radius:14px;padding:10px;margin:8px 0}
-    #cshAiSheet input,#cshAiSheet textarea{width:100%;box-sizing:border-box;background:#080f1b;border:1px solid #354866;color:#eef2f8;border-radius:10px;padding:10px;font:inherit}#cshAiSheet textarea{min-height:90px;resize:vertical}
-    #cshAiSheet button{border:1px solid #7d632f;background:#e2b04e;color:#1b1508;border-radius:10px;padding:8px 11px;font:700 13px Cairo,system-ui;cursor:pointer;margin:4px 2px}#cshAiSheet button.secondary{background:#16233b;color:#eef2f8;border-color:#354866}#cshAiSheet button.danger{background:#442326;color:#ffdada;border-color:#8b4247}
-    #cshAiSheet button:disabled{opacity:.5}#cshAiSheet .ai-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#cshAiSheet .ai-row>*{flex:1}#cshAiSheet .ai-close{float:left;background:#16233b;color:#fff;border-color:#354866}#cshAiSheet .ai-chip{display:inline-block;border:1px solid #536985;border-radius:99px;padding:1px 8px;font-size:11px;color:#cbd7e8}#cshAiSheet .ai-ok{color:#9ce5b2}#cshAiSheet .ai-warn{color:#f2cc78}#cshAiSheet .ai-bad{color:#ff9c9c}#cshAiSheet .ai-actions{display:flex;gap:6px;flex-wrap:wrap}#cshAiSheet .ai-actions button{flex:1}
-    #cshAiSheet .ai-line{border-top:1px solid #253550;padding:8px 0}#cshAiSheet .ai-line:first-child{border-top:0}#cshAiSheet .ai-summary{font-size:13px;line-height:1.8}#cshAiSheet .ai-cal{font-weight:800;color:#f0c97a}
-    #cshAiFab.docked{position:static!important;width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;font-size:20px!important;display:inline-grid!important;place-items:center;flex:0 0 40px;box-shadow:none}
+    #cshAiFab{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:9997;border:1px solid var(--gold,#e2b04e);background:var(--gold,#e2b04e);color:#1b1508;border-radius:999px;padding:11px 15px;font:800 13px Cairo,system-ui;box-shadow:0 6px 20px #0007;cursor:pointer}
+    #cshAiModal{position:fixed;inset:0;z-index:99999;background:#000b;display:none;align-items:flex-end;justify-content:center;padding:10px;font:14px/1.7 Cairo,system-ui;direction:rtl;color:var(--txt,#eef2f8)}
+    #cshAiModal.open{display:flex}#cshAiSheet{width:min(100%,620px);max-height:88vh;overflow:auto;background:var(--panel,#0d1626);border:1px solid var(--gold,#e2b04e);border-radius:20px;padding:14px;box-shadow:0 16px 48px #000b}
+    #cshAiSheet h2{margin:0;color:var(--gold2,#f0c97a);font-size:18px}#cshAiSheet h3{margin:12px 0 6px;color:var(--gold2,#f0c97a);font-size:15px}
+    #cshAiSheet p{margin:6px 0}#cshAiSheet .ai-muted{color:var(--mut,var(--muted,#93a1b8));font-size:12px}#cshAiSheet .ai-card{background:var(--panel2,#111d33);border:1px solid var(--line,#22304a);border-radius:14px;padding:10px;margin:8px 0}
+    #cshAiSheet input,#cshAiSheet textarea{width:100%;box-sizing:border-box;background:var(--panel,#0d1626);border:1px solid var(--line,#22304a);color:var(--txt,#eef2f8);border-radius:10px;padding:10px;font:inherit}#cshAiSheet textarea{min-height:90px;resize:vertical}
+    #cshAiSheet button{border:1px solid var(--gold,#e2b04e);background:var(--gold,#e2b04e);color:#1b1508;border-radius:10px;padding:8px 11px;font:700 13px Cairo,system-ui;cursor:pointer;margin:4px 2px}#cshAiSheet button.secondary{background:var(--panel2,#111d33);color:var(--txt,#eef2f8);border-color:var(--line,#22304a)}#cshAiSheet button.danger{background:var(--panel2,#111d33);color:var(--txt,#eef2f8);border-color:var(--line,#22304a)}
+    #cshAiSheet button:disabled{opacity:.5}#cshAiSheet .ai-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#cshAiSheet .ai-row>*{flex:1}#cshAiSheet .ai-close{float:left;background:var(--panel2,#111d33);color:var(--txt,#eef2f8);border-color:var(--line,#22304a)}#cshAiSheet .ai-chip{display:inline-block;border:1px solid var(--line,#22304a);border-radius:99px;padding:1px 8px;font-size:11px;color:var(--txt,#eef2f8)}#cshAiSheet .ai-ok{color:var(--ok,var(--green,#7fe0a8))}#cshAiSheet .ai-warn{color:var(--gold2,#f0c97a)}#cshAiSheet .ai-bad{color:var(--bad,var(--red,#ff8a8a))}#cshAiSheet .ai-actions{display:flex;gap:6px;flex-wrap:wrap}#cshAiSheet .ai-actions button{flex:1}
+    #cshAiSheet .ai-line{border-top:1px solid var(--line,#22304a);padding:8px 0}#cshAiSheet .ai-line:first-child{border-top:0}#cshAiSheet .ai-summary{font-size:13px;line-height:1.8}#cshAiSheet .ai-cal{font-weight:800;color:var(--gold2,#f0c97a)}
+    #cshAiFab.docked,#cshLinksBtn{position:static!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;margin:0!important;border-radius:50%!important;border:1px solid #9b762e!important;background:#e2b04e!important;font-size:18px!important;line-height:1!important;display:inline-grid!important;place-items:center;flex:0 0 36px;box-shadow:none;cursor:pointer}
     @media(prefers-reduced-motion:reduce){#cshAiSheet *{scroll-behavior:auto!important}}
   `;
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
+  if(trainee){const p=document.createElement('style');p.textContent=`html body #sync{position:static!important;max-width:100%!important;margin:6px 0 0!important}
+html body header .hrow{flex-wrap:wrap;row-gap:8px}
+html body header .hmain{flex:1 1 55%;min-width:0}
+html body header #hello{font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+html body header #progName{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:12.5px}
+html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
   const modal = document.createElement('div'); modal.id = 'cshAiModal'; modal.innerHTML = '<section id="cshAiSheet" role="dialog" aria-modal="true" aria-label="مساعد الذكاء الاصطناعي"></section>'; document.body.appendChild(modal);
   const sheet = modal.querySelector('#cshAiSheet');
   const open = html => { sheet.innerHTML = html; modal.classList.add('open'); document.body.style.overflow='hidden'; };
@@ -67,7 +73,8 @@
   }
   const tidValue=()=>{const h=(location.hash||'').slice(1).trim();if(/^[a-z0-9]{16,40}$/.test(h))return h;try{const s=localStorage.getItem('csh_trainee_app_tid')||localStorage.getItem('csh_tid')||'';return /^[a-z0-9]{16,40}$/.test(s)?s:''}catch(_){return ''}};
   function launcher(text){const b=document.createElement('button');b.id='cshAiFab';b.type='button';b.textContent='🤖';b.title=text;b.setAttribute('aria-label',text);b.addEventListener('click',()=>{const fn=trainee?openTraineeHandler:openCoachHandler;if(typeof fn==='function')fn();});document.body.appendChild(b);
-    const dockIt=(n=0)=>{const d=document.getElementById('cshTopActions');if(d){b.classList.add('docked');d.appendChild(b);}else if(n<40)setTimeout(()=>dockIt(n+1),250);};dockIt();}
+    const dockIt=(n=0)=>{const d=document.getElementById('cshTopActions');if(d){b.classList.add('docked');d.appendChild(b);
+      if(!trainee&&!document.getElementById('cshLinksBtn')){const l=document.createElement('button');l.id='cshLinksBtn';l.type='button';l.textContent='🔗';l.title='تفعيل روابط المتدربين';l.setAttribute('aria-label',l.title);l.onclick=()=>{location.href='approve-device.html';};d.appendChild(l);const h=document.createElement('style');h.textContent='button[onclick*="approve-device"]{display:none!important}';document.head.appendChild(h);}}else if(n<40)setTimeout(()=>dockIt(n+1),250);};dockIt();}
   if(trainee){
     traineeId=tidValue(); if(!traineeId)return;
     launcher('اسأل الكابتن الذكي');
