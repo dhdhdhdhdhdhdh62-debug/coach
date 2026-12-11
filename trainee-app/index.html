@@ -2299,4 +2299,18 @@ header.top-v3 #cshTopActions{order:6!important;margin:0 0 0 8px!important}
 </script>
 
 <script src="ai-coach.js"></script>
+<style id="csh-trainee-header-v2">
+/* هيدر المتدرب: شريط رفيع ثابت زي شريط المدرب، و«أهلًا» بحجم صغير */
+html body header{position:sticky;top:0;z-index:30;max-width:none!important;margin:0!important;padding:env(safe-area-inset-top) 0 0!important;background:rgba(7,13,24,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid #1d2a40}
+html[data-theme=light] body header{background:linear-gradient(135deg,#5c3a18,#7a4a22);border-bottom-color:#5c3a18}
+html body header div.hrow.hrow{max-width:640px;margin:0 auto!important;padding:7px 12px!important;gap:10px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body header .hrow .logo{width:32px!important;height:32px!important;border-radius:9px!important;box-shadow:none!important}
+html body header .hrow h1#hello{margin:0!important;font-size:14px!important;line-height:1.3!important;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body header .hrow .sub{font-size:10.5px!important;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+html body header .hrow .clock b{font-size:13px!important}
+html body header .hrow .clock small{display:none!important}
+html body header .hrow .hbtns{display:flex;gap:6px;margin:0!important}
+html body header .hrow .hbtns .mini{margin:0!important;min-height:30px;padding:4px 9px!important;font-size:12px!important;border-radius:10px}
+html body header>.status{display:block;margin:0 12px 6px!important;padding:0!important;font-size:10px!important;background:none!important;border:0!important;text-align:center}
+</style>
 </body></html>
