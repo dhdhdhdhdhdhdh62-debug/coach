@@ -94,18 +94,20 @@
         if(!plan)return 'الأنظمة الموجودة: '+plans.map(p=>p.kcal).join(' / ')+' سعر. اكتب مثلًا: نظام 2000';
         return `${plan.name} (${plan.goal})\nبروتين ${plan.target.protein} جم، كارب ${plan.target.carbs} جم، دهون ${plan.target.fat} جم\n`+plan.meals.map(m=>`\n${m.name}: `+m.items.map(i=>`${i.n} ${i.q} ${i.u}`).join('، ')).join('')+'\n\nده نظام عام، والمعتمد هو اللي الكابتن يحدده لك.';
       }
+      const alt=w.includes('بديل')||w.includes('بدايل');
       const found=foods.map(f=>{const n=words(f.name);return {f,score:n.filter(x=>w.includes(x)).length,first:w.includes(n[0]),len:n.length}}).filter(x=>x.first).sort((a,b)=>b.score-a.score||a.len-b.len).filter((x,i,a)=>x.score===a[0].score).slice(0,3);
-      if(found.length){
+      if(found.length&&!alt){
         const m=norm(q).match(/(\d+)\s*(جرام|جم|غرام)/),g=m?+m[1]:100,r=v=>Math.round(v*g/10)/10;
         return found.map(({f})=>`${f.name} (${g} جم): ${r(f.kcal)} سعر، بروتين ${r(f.p)}، كارب ${r(f.c)}، دهون ${r(f.f)}`).join('\n')+'\n(قيم تقريبية)';
       }
-      const en=w.flatMap(x=>(ALIAS[x]||(/^[a-z]+$/.test(x)?x:'')).split(' ')).filter(Boolean);
       const muscle=w.map(x=>MUSCLE[x]).find(Boolean);
-      if(en.length){
-        const best=exercises.map(x=>{const n=words(x.en);return {x,score:en.filter(t=>n.includes(t)).length,len:n.length}}).filter(a=>a.score).sort((a,b)=>b.score-a.score||a.len-b.len)[0];
-        if(best){const x=best.x;return `${x.en}\nالعضلة: ${x.primary}\n\nالتجهيز: ${x.setup}\n\nالأداء: ${x.execution}\n\nالتنفس: ${x.breathing}\n\nأخطاء شائعة: ${x.mistakes}`;}
-      }
-      if(muscle){const list=exercises.filter(x=>x.section.includes(muscle)).slice(0,8);if(list.length)return 'تمارين '+list[0].section+':\n'+list.map(x=>'• '+x.en).join('\n')+'\n\nاكتب اسم التمرين بالإنجليزي عشان أشرحه.';}
+      const STOP=['بديل','بدايل','تمرين','تمارين','ازاي','العب','اعمل','طريقه','شرح','في','من','علي','عايز','عاوز'];
+      const t=w.filter(x=>!STOP.includes(x)).flatMap(x=>[x,...(ALIAS[x]||'').split(' ')]).filter(Boolean);
+      const best=exercises.map(x=>{let score=0,ratio=0;[x.eg,x.alias,x.en].forEach(name=>{const n=words(name),hit=n.filter(k=>t.includes(k)).length;if(hit>score||(hit===score&&hit/n.length>ratio)){score=hit;ratio=hit/n.length}});return {x,score,ratio}}).filter(a=>a.score).sort((a,b)=>b.score-a.score||b.ratio-a.ratio)[0];
+      if(muscle&&(w.includes('تمارين')||!best)){const list=exercises.filter(x=>x.section.includes(muscle)).slice(0,8);if(list.length)return 'تمارين '+list[0].section+':\n'+list.map(x=>'• '+x.en).join('\n')+'\n\nاكتب اسم التمرين عشان أشرحه.';}
+      if(best){const x=best.x;
+        if(alt){const list=exercises.filter(o=>o!==x&&o.section===x.section&&o.region===x.region).slice(0,6);return list.length?`بدايل ${x.eg||x.en}:\n`+list.map(o=>`• ${o.eg||o.alias} (${o.en})`).join('\n'):'مفيش بديل مسجل للتمرين ده. ابعت للكابتن.';}
+        return `${x.eg||x.alias} (${x.en})\nالعضلة: ${x.primary}\n\nالتجهيز: ${x.setup}\n\nالأداء: ${x.execution}\n\nالتنفس: ${x.breathing}\n\nأخطاء شائعة: ${x.mistakes}`;}
       return 'مش لاقي إجابة في ملفات التطبيق. ابعت سؤالك للكابتن.';
     }
     /*LOCAL-END*/
