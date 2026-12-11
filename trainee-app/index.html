@@ -691,7 +691,7 @@ function renderProg(){
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
  FIRSTEX=items.length?String(items[0].id):'';
- el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div><div id="tgtTop" class="tt"></div><div id="chalBox"></div>'+subBanner()+rdyCard()+wkCard()+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div><div id="tgtTop" class="tt"></div><div id="chalBox"></div>'+subBanner()+ciPill()+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>')+'<button type="button" class="btn shr" id="shImg">📤 ابعت البرنامج صورة (واتساب)</button>';
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
@@ -834,8 +834,28 @@ document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest
 const RDYK=()=>'csh_rdy_'+today();
 function rdyGet(){try{return JSON.parse(localStorage.getItem(RDYK())||'null')}catch(e){return null}}
 function rdyLow(){const r=rdyGet();return !!(r&&r.s!=null&&r.t!=null&&r.p!=null&&(r.s+r.t+r.p)<=3)}
+
+/* ===== نافذة الجاهزية والتقييم: مرة في اليوم (والأسبوع مرة في الأسبوع) ===== */
+const CISK=()=>'csh_ci_skip_'+today();
+function ciSkipped(){try{return localStorage.getItem(CISK())==='1'}catch(e){return false}}
+function ciPend(){const r=rdyGet()||{};return{r:!(r.s!=null&&r.t!=null&&r.p!=null),w:!wkDone()}}
+function ciPill(){setTimeout(ciSync,0);const p=ciPend();if(!(p.r||p.w)||!ciSkipped())return '';return '<button type="button" class="ci-pill" data-ci="open">🩺 فاضل تقييم '+(p.r&&p.w?'اليوم والأسبوع':p.r?'اليوم':'الأسبوع')+'</button>'}
+let ciEl=null,ciUser=false,ciTimer=null,ciR=false,ciW=false;
+function ciCss(){if(document.getElementById('ci-css'))return;const s=document.createElement('style');s.id='ci-css';s.textContent='#cshCi{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;direction:rtl}#cshCi.on{display:flex}#cshCi .sh{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--card,#101a2c);color:var(--txt,#eef2f8);border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -8px 30px rgba(0,0,0,.4)}#cshCi .sh .rdy{margin:0 0 10px}#cshCi .rbody[hidden]{display:block!important}#cshCi .rtg{display:none}#cshCi .later{display:block;width:100%;margin-top:6px;padding:10px;border:0;background:transparent;color:var(--mut,#93a1b8);font:700 14px Cairo,system-ui,sans-serif;cursor:pointer}.ci-pill{display:inline-block;margin:6px 0;padding:6px 12px;border-radius:99px;border:1px solid var(--line,#1d2a40);background:transparent;color:var(--mut,#93a1b8);font:700 12.5px Cairo,system-ui,sans-serif;cursor:pointer}';document.head.appendChild(s)}
+function ciClose(skip){if(!ciEl)return;ciEl.classList.remove('on');window.__ciOpen=false;if(skip){try{localStorage.setItem(CISK(),'1')}catch(e){}}ciUser=false;renderProg()}
+function ciDraw(){const p=ciPend();if(!ciEl)return;const body=(ciR?rdyCard():'')+(ciW?wkCard():'');ciEl.querySelector('.sh').innerHTML='<div class="b4row" style="margin-bottom:8px"><b>✅ تسجيل سريع</b></div>'+body+'<button type="button" class="later" data-ci="later">بعدين</button>'}
+function ciSync(){
+ if(!T||!T.program)return;ciCss();const p=ciPend();
+ if(!ciEl){ciEl=document.createElement('div');ciEl.id='cshCi';ciEl.innerHTML='<div class="sh"></div>';document.body.appendChild(ciEl);
+  ciEl.addEventListener('click',e=>{if(e.target===ciEl){ciClose(true);return}const b=e.target.closest&&e.target.closest('[data-ci="later"]');if(b)ciClose(true)})}
+ const open=ciEl.classList.contains('on');
+ if(!open){if((p.r||p.w)&&!ciSkipped()&&!ciUser){window.__ciOpen=true;ciUser=true;ciR=p.r;ciW=p.w;ciEl.classList.add('on');ciDraw()}return}
+ if(!((ciR&&p.r)||(ciW&&p.w))){clearTimeout(ciTimer);ciDraw();ciTimer=setTimeout(()=>ciClose(false),1200);return}
+ /* لو الجاهزية خلصت والأسبوع لسه، نفضل نعرض الاتنين لحد ما يخلص */
+ ciDraw()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ci="open"]');if(!b)return;try{localStorage.removeItem(CISK())}catch(_){}ciUser=false;ciSync()});
 let rdyJust=false;
-function rdyOpen(){let v=null;try{v=localStorage.getItem('csh_rdy_open')}catch(e){}if(v==='1')return true;if(v==='0')return false;const r=rdyGet()||{};return rdyJust||!(r.s!=null&&r.t!=null&&r.p!=null)}
+function rdyOpen(){if(window.__ciOpen)return true;let v=null;try{v=localStorage.getItem('csh_rdy_open')}catch(e){}if(v==='1')return true;if(v==='0')return false;const r=rdyGet()||{};return rdyJust||!(r.s!=null&&r.t!=null&&r.p!=null)}
 function rdyCard(){
  const r=rdyGet()||{},Q=[['s','😴 النوم'],['t','🔋 الطاقة'],['p','💪 وجع العضلات']],L=['ضعيف','عادي','تمام'],P=['كتير','شوية','مفيش'];
  const row=(k,n)=>`<div class="rq"><span>${n}</span>${[0,1,2].map(v=>`<button type="button" class="rb${r[k]===v?' on':''}" data-rdy="${k}" data-v="${v}">${k==='p'?P[v]:L[v]}</button>`).join('')}</div>`;
