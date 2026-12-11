@@ -683,7 +683,7 @@ async function fb0(){
   const c=cfg();if(!c)throw new Error('no-config');
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   S.app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);S.auth=Au.getAuth(S.app);S.db=Fs.getFirestore(S.app);S.api={...Au,...Fs};
-  Au.onAuthStateChanged(S.auth,u=>{S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().catch(()=>{}).finally(()=>{render();autoRun();sweepExpiredChatMessages()});else render()});
+  Au.onAuthStateChanged(S.auth,u=>{S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().catch(()=>{}).finally(()=>{render();autoRun();sweepExpiredChatMessages();liveSync()});else{liveStop();render()}});
   return S.api;
 }
 const clients=()=>jget('csh_clients_v1',[]);
@@ -908,6 +908,84 @@ async function autoRun(){
   try{await autoPull()}catch(e){console.error(e)}
   await autoBackup();
 }
+
+/* ===== مزامنة لحظية + إشعارات الكابتن (onSnapshot) =====
+   بدل ما تفتح وتحدّث: listener خفيف على كل متدرب مربوط (سجلات/صور/ردود/رسائل).
+   بيسمع بس للجديد (createdAt > وقت الفتح) فمفيش قراءات كتير، وأي جديد بيتسحب بنفس pull() وبيظهر العدّاد والإشعار. */
+const LIVE={un:{},t0:Date.now()-120000,q:{},tm:{}};
+const liveName=cid=>{const c=clients().find(x=>x.id===cid);return(c&&c.name)||'متدرب'};
+const liveCid=tid=>{for(const [cid,l] of Object.entries(S.links||{}))if(l&&l.tid===tid)return cid;return ''};
+function liveStop(){Object.values(LIVE.un).forEach(f=>{try{f()}catch(e){}});LIVE.un={}}
+async function liveNotify(title,body,tag){
+  try{
+    if(!(window.Notification&&Notification.permission==='granted'))return;
+    const opt={body,tag,icon:'icon-192.png',badge:'icon-192.png',renotify:true,data:{url:'./'}};
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg&&reg.showNotification)await reg.showNotification(title,opt);else new Notification(title,opt);
+  }catch(e){}
+}
+function liveAlert(title,body,tag){
+  try{
+    if(document.visibilityState==='visible'){
+      try{window.cshSfx&&window.cshSfx.play&&window.cshSfx.play('notification')}catch(e){}
+      say('🔔 '+title+(body?' — '+body:''));
+    }else liveNotify(title,body,tag);
+  }catch(e){}
+}
+function liveRefreshChat(){try{window.renderCommunication&&window.renderCommunication();window.renderFollowup&&window.renderFollowup()}catch(e){}}
+function liveStoreMsg(tid,d){
+  const x=d.data();if(!x||x.from==='coach')return null;
+  const k='csh_chat_'+tid,id=x.id||d.id;let a=[];
+  try{a=JSON.parse(LS.getItem(k))||[]}catch(e){a=[]}
+  if(a.some(m=>m&&(m.id===id||m.id===d.id)))return null;
+  a.push({...x,id});a.sort((p,q)=>(Number(p.createdAt)||0)-(Number(q.createdAt)||0));
+  try{LS.setItem(k,JSON.stringify(a.slice(-100)))}catch(e){}
+  return x;
+}
+function liveEvent(tid,kind,docs){
+  const cid=liveCid(tid);if(!cid||!docs.length)return;
+  const name=liveName(cid);
+  if(kind==='messages'){
+    let last=null,n=0;
+    docs.forEach(d=>{const x=liveStoreMsg(tid,d);if(x){last=x;n++}});
+    if(!n)return;
+    liveRefreshChat();
+    liveAlert(name,n===1?(last.text||(last.type==='audio'?'🎤 رسالة صوتية':'رسالة جديدة')):n+' رسائل جديدة','chat-'+tid);
+    return;
+  }
+  const key=cid+':'+kind;clearTimeout(LIVE.tm[key]);
+  LIVE.tm[key]=setTimeout(async()=>{
+    try{
+      const got=await pull(cid,{inc:true});
+      if(!got)return;
+      S.newCounts[cid]=(S.newCounts[cid]||0)+got;jset(NEW_KEY,S.newCounts);updateFab();
+      const body=kind==='logs'?'سجّل '+newText(got):kind==='photos'?'رفع صور تقدم جديدة':'ردّ على ملاحظتك';
+      liveAlert(name,body,kind+'-'+tid);
+    }catch(e){console.warn('live pull',e)}
+  },1200);
+}
+function liveWatch(tid){
+  if(LIVE.un[tid])return;
+  const {collection,query,where,orderBy,onSnapshot}=S.api,subs=['logs','photos','replies','messages'],offs=[];
+  subs.forEach(kind=>{
+    try{
+      const q=query(collection(S.db,'trainees',tid,kind),where('createdAt','>',LIVE.t0),orderBy('createdAt','asc'));
+      offs.push(onSnapshot(q,snap=>{
+        const add=snap.docChanges().filter(c=>c.type==='added').map(c=>c.doc);
+        if(add.length)liveEvent(tid,kind,add);
+      },e=>console.warn('live '+kind,e&&e.code||e)));
+    }catch(e){console.warn('live attach',e)}
+  });
+  LIVE.un[tid]=()=>offs.forEach(f=>{try{f()}catch(e){}});
+}
+function liveSync(){
+  if(!S.user||!S.api||!S.db||isOff())return;
+  const want=new Set();
+  for(const l of Object.values(S.links||{}))if(l&&l.tid){want.add(l.tid);liveWatch(l.tid)}
+  Object.keys(LIVE.un).forEach(t=>{if(!want.has(t)){try{LIVE.un[t]()}catch(e){}delete LIVE.un[t]}});
+}
+setInterval(liveSync,60000);window.addEventListener('online',liveSync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')liveSync()});
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){autoBackup();return}
   if(S.user&&Date.now()-S.lastAuto>300000){S.autoDone=false;autoRun()}
@@ -6209,7 +6287,7 @@ function loadExt(c){
  ['iron','birds','crickets','drink','eat','click','notification','success','rest','save','message','open','warning','delete','del','warn'].forEach(function(n){
   ['mp3'].reduce(function(p,e){return p.then(function(ok){if(ok)return true;return fetch('sounds/'+n+'.'+e).then(function(r){if(!r.ok)return false;return r.arrayBuffer().then(function(a){return new Promise(function(res){c.decodeAudioData(a,function(buf){ext[n]=buf;res(true)},function(){res(false)})})})}).catch(function(){return false})})},Promise.resolve(false))})}
 function playExt(c,buf,k){
- var s=c.createBufferSource(),g=c.createGain();s.buffer=buf;g.gain.value=S().v;s.connect(g);g.connect(c.destination);s.start();
+ var s=c.createBufferSource(),g=c.createGain();s.buffer=buf;g.gain.value=S().v;s.connect(g);g.connect(c.destination);var T0=c.currentTime;g.gain.setValueAtTime(S().v,T0+1.85);g.gain.linearRampToValueAtTime(0,T0+2);s.start(T0);s.stop(T0+2);
  try{if(k==='iron'&&navigator.vibrate)navigator.vibrate([70,30,120,40,60])}catch(e){}}
 
 function play(k){
@@ -6220,7 +6298,7 @@ function play(k){
   loadExt(c);
   if(ext[k]){playExt(c,ext[k],k);return}
   if(!extAudio[k]){extAudio[k]=new Audio((window.CSH_EMBEDDED_SFX&&window.CSH_EMBEDDED_SFX[k==='del'?'delete':k==='warn'?'warning':k])||'');extAudio[k].preload='auto'}
-  if(extAudio[k]){try{if(activeAudio&&activeAudio!==extAudio[k]){activeAudio.pause();activeAudio.currentTime=0}activeAudio=extAudio[k];extAudio[k].currentTime=0;extAudio[k].volume=S().v;var pr=extAudio[k].play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+  if(extAudio[k]){try{if(activeAudio&&activeAudio!==extAudio[k]){activeAudio.pause();activeAudio.currentTime=0}activeAudio=extAudio[k];extAudio[k].currentTime=0;extAudio[k].volume=S().v;var pr=extAudio[k].play();if(pr&&pr.catch)pr.catch(function(){});clearTimeout(window.__cshSfxT);var _ea=extAudio[k];window.__cshSfxT=setTimeout(function(){try{_ea.pause();_ea.currentTime=0}catch(e){}},2000)}catch(e){}}
   else if(SYN[k])SYN[k](c,c.currentTime+.04);
  };
  if(c.state==='running')go();else{try{var r=c.resume();if(r&&r.then)r.then(go,function(){});else go()}catch(e){}}}
