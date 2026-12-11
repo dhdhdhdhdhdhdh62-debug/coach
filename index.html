@@ -717,8 +717,7 @@ async function pushChal(cid){
 window.cshSyncChal=async function(ids){if(!S.api||!S.user||isOff())return 0;let n=0;for(const id of ids){try{await pushChal(id);n++}catch(e){console.error('challenge sync',e)}}return n};
 function subPayload(cid){const c=clients().find(x=>x.id===cid);if(!c||!/^\d{4}-\d{2}-\d{2}$/.test(c.membershipEnd||''))return null;
   const pk=(typeof window.cshPkgs==='function'?window.cshPkgs():[]).slice(0,8).map(p=>({n:String(p.n).slice(0,40),m:Number(p.m),p:Number(p.p)||0,o:String(p.o||'').slice(0,60)}));
-  let pay=null;try{const m=JSON.parse(localStorage.getItem('csh_paymethods_v1')||'null');if(m&&(m.ip||m.vc||m.cash))pay={ip:String(m.ip||'').slice(0,60),vc:String(m.vc||'').slice(0,20),cash:m.cash?1:0}}catch(e){}
-  return {pay,type:String(c.membershipType||''),start:/^\d{4}-\d{2}-\d{2}$/.test(c.membershipStart||'')?c.membershipStart:'',end:c.membershipEnd,status:String(c.membershipStatus||''),pk};
+  return {type:String(c.membershipType||''),start:/^\d{4}-\d{2}-\d{2}$/.test(c.membershipStart||'')?c.membershipStart:'',end:c.membershipEnd,status:String(c.membershipStatus||''),pk};
 }
 async function pushSub(cid){
   const l=S.links[cid];if(!l||!S.api||!S.user||isOff())return;
@@ -760,7 +759,7 @@ async function pull0(cid,opt){
     else if(x.kind==='habit'){const id='fbh_'+d.id;if(!haveH.has(id)){haveH.add(id);habs.unshift({id,clientId:cid,date:x.date,water:Number(x.water)||0,sleep:Number(x.sleep)||0,food:String(x.food||''),prot:x.prot?1:0,at:Number(x.createdAt)||0});hn++}}
     else if(x.kind==='ready'){const id='fbr_'+d.id,R=jget('csh_ready_v1',[]);if(!R.some(q=>q.id===id)){R.unshift({id,clientId:cid,date:x.date,s:Number(x.s),t:Number(x.t),p:Number(x.p),low:!!x.low});jset('csh_ready_v1',R.slice(0,200));if(x.low&&Date.now()-Number(x.createdAt)<864e5)try{cshChime('ready')}catch(_){}}}
     else if(x.kind==='weekly'){const id='fbw_'+d.id,W=jget('csh_weekly_v1',[]);if(!W.some(q=>q.id===id)){W.unshift({id,clientId:cid,date:x.date,week:x.week,s:Number(x.s),t:Number(x.t),h:Number(x.h),e:Number(x.e),low:!!x.low,note:String(x.note||'').slice(0,200),at:Number(x.createdAt)||0});jset('csh_weekly_v1',W.slice(0,300));wn++;if(x.low&&Date.now()-Number(x.createdAt)<864e5)try{cshChime('ready')}catch(_){}}}
-    else if(x.kind==='renew'){const id='fbn_'+d.id,Rn=jget('csh_renew_req_v1',[]);if(!Rn.some(q=>q.id===id)){Rn.unshift({id,clientId:cid,date:x.date,months:Number(x.months)||0,pkg:String(x.pkg||'').slice(0,40),price:Number(x.price)||0,note:String(x.note||'').slice(0,160),method:String(x.method||'').slice(0,12),ref:String(x.ref||'').slice(0,40),at:Number(x.createdAt)||0,done:false});jset('csh_renew_req_v1',Rn.slice(0,200));rn++}}
+    else if(x.kind==='renew'){const id='fbn_'+d.id,Rn=jget('csh_renew_req_v1',[]);if(!Rn.some(q=>q.id===id)){Rn.unshift({id,clientId:cid,date:x.date,months:Number(x.months)||0,pkg:String(x.pkg||'').slice(0,40),price:Number(x.price)||0,note:String(x.note||'').slice(0,160),at:Number(x.createdAt)||0,done:false});jset('csh_renew_req_v1',Rn.slice(0,200));rn++}}
     else if(x.kind==='pain'){const id='fbq_'+d.id;if(!havePn.has(id)){havePn.add(id);pains.unshift({id,clientId:cid,date:x.date,exercise:String(x.exercise||'').slice(0,120),note:String(x.note||'').slice(0,200),at:Number(x.createdAt)||0,done:false});pn++}}});
   if(n||ch){if(!(jset('csh_logs_v1',logs)&&jset('csh_measurements_v1',ms)))throw new Error('مساحة تخزين الجهاز ممتلئة — خد نسخة احتياطية وامسح صور قديمة')}
   if(hn){jset('csh_habits_v1',habs.slice(0,400));try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}}
@@ -1546,7 +1545,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
  <div id="membershipClientSummary"></div>
  <div class="profile-grid">
   <article class="profile-panel"><h3>تسجيل الحضور</h3><div class="field"><label>الحالة</label><select id="attendanceStatus"><option value="حاضر">حاضر</option><option value="غائب">غائب</option><option value="اعتذار">اعتذار</option></select></div><div class="field"><label>ملاحظات</label><input id="attendanceNotes" placeholder="اختياري"></div><button class="btn primary" onclick="saveAttendance()">حفظ الحضور</button><div id="attendanceHistory" class="profile-history" style="margin-top:12px"></div></article>
-  <article class="profile-panel"><h3>تسجيل دفعة</h3><div class="field"><label>المبلغ (جنيه)</label><input id="paymentAmount" type="number" min="1" step="1" placeholder="المبلغ المدفوع"></div><div class="field"><label>طريقة الدفع</label><select id="paymentMethod"><option>نقدي</option><option>إنستا باي</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>محفظة إلكترونية</option><option>بطاقة</option></select></div><div class="field"><label>ملاحظات / رقم إيصال</label><input id="paymentNotes" placeholder="اختياري"></div><button class="btn primary" onclick="savePayment()">حفظ الدفعة</button><div id="paymentHistory" class="profile-history" style="margin-top:12px"></div></article>
+  <article class="profile-panel"><h3>تسجيل دفعة</h3><div class="field"><label>المبلغ (جنيه)</label><input id="paymentAmount" type="number" min="1" step="1" placeholder="المبلغ المدفوع"></div><div class="field"><label>طريقة الدفع</label><select id="paymentMethod"><option>نقدي</option><option>تحويل بنكي</option><option>محفظة إلكترونية</option><option>بطاقة</option></select></div><div class="field"><label>ملاحظات / رقم إيصال</label><input id="paymentNotes" placeholder="اختياري"></div><button class="btn primary" onclick="savePayment()">حفظ الدفعة</button><div id="paymentHistory" class="profile-history" style="margin-top:12px"></div></article>
  </div>
  <article class="profile-panel" style="margin-top:12px"><h3>كل الاشتراكات والتنبيهات</h3><div id="membershipTable"></div></article>
 </section>
@@ -1840,8 +1839,6 @@ function saveClient(){
  else commit('');
 }
 function editClient(id){let c=loadClients().find(x=>x.id===id);if(!c)return;$('clientEditId').value=c.id;$('clientName').value=c.name;if($('clientPhone')){let pm={};try{pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(e){}$('clientPhone').value=c.phone||pm[c.id]||''}$('clientAge').value=c.age||'';$('clientHeight').value=c.height||'';$('clientWeight').value=c.weight||'';$('clientNotes').value=c.notes||'';if($('clientMembershipType'))$('clientMembershipType').value=c.membershipType||'شهري';if($('clientMembershipStatus'))$('clientMembershipStatus').value=c.membershipStatus||'نشط';if($('clientMembershipStart'))$('clientMembershipStart').value=c.membershipStart||'';if($('clientMembershipEnd'))$('clientMembershipEnd').value=c.membershipEnd||'';if($('clientMembershipFee'))$('clientMembershipFee').value=c.membershipFee||'';window.scrollTo({top:0,behavior:'auto'})}
-function cshPhoneOf(c){let pm={};try{pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(e){}return String(c.phone||pm[c.id]||'').replace(/[^\d]/g,'')}
-function cshPhoneLine(c){const p=cshPhoneOf(c);if(!p)return `<p style="margin:6px 0 0"><button class="btn" onclick="editClient('${c.id}');go('clients')">＋ أضف رقم واتساب</button></p>`;return `<p style="margin:8px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span dir="ltr" style="font-weight:700">📱 ${esc(c.phone||p)}</span><button class="btn primary" onclick="cshWaClient('${c.id}')" aria-label="مراسلة ${esc(c.name)} على واتساب">💬 واتساب</button></p>`}
 function cshWaClient(id){let c=loadClients().find(x=>x.id===id);if(!c)return;let pm={};try{pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(e){}let p=String(c.phone||pm[id]||'').replace(/[^\d]/g,'');if(!p){toast('مفيش رقم واتساب — اضغط تعديل وضيفه');return}window.open('https://wa.me/'+p,'_blank','noopener')}
 function deleteClient(id){let item=loadClients().find(c=>String(c.id)===String(id));if(!item)return;if(!confirm('ملف المتدرب هيروح لسلة المحذوفات لمدة ٣٠ يومًا. سجلاته وبرامجه مش هتتمسح. متأكد؟'))return;if(!cshStageDelete('trainee','csh_clients_v1',item))return;writeStore(STORE.clients,loadClients().filter(c=>String(c.id)!==String(id)));renderClients();refreshClientSelectors();toast('اتنقل ملف المتدرب لسلة المحذوفات')}
 
@@ -1908,7 +1905,7 @@ function renderClientProfile(){
  const recentHtml=logs.slice(0,6).map(x=>`<div class="profile-history-row"><div><strong>${esc(x.exercise||'تمرين')}</strong><small>${esc(x.date||'')} • ${Number(x.sets||0)} جولات × ${Number(x.reps||0)}</small></div><b>${Number(x.weight||0)} كجم</b></div>`).join('')||'<div class="profile-empty">لا توجد حصص مسجلة بعد.</div>';
  const latest=measurements[0]||{};
  root.innerHTML=`
- <div class="profile-hero"><div class="profile-identity">${c.photo?`<img class="profile-photo" src="${c.photo}" alt="صورة ${esc(c.name)}">`:`<div class="profile-avatar">${esc((c.name||'م').trim().charAt(0))}</div>`}<div><h2>${esc(c.name)}</h2><p>${c.age?esc(c.age)+' سنة':''}${c.height?' • '+esc(c.height)+' سم':''}${c.weight?' • وزن البداية '+esc(c.weight)+' كجم':''}<br>${esc(c.notes||'لا توجد ملاحظات أو هدف مسجل بعد.')}</p>${cshPhoneLine(c)}</div></div><div class="profile-actions"><button class="btn" onclick="editClient('${c.id}');go('clients')">تعديل البيانات</button><button class="btn primary" onclick="profileCreateProgram()">＋ برنامج جديد</button><button class="btn" onclick="openMembership('${c.id}')">الحضور والاشتراك</button><button class="btn" onclick="printClientReport('${c.id}')">تقرير PDF</button></div></div>
+ <div class="profile-hero"><div class="profile-identity">${c.photo?`<img class="profile-photo" src="${c.photo}" alt="صورة ${esc(c.name)}">`:`<div class="profile-avatar">${esc((c.name||'م').trim().charAt(0))}</div>`}<div><h2>${esc(c.name)}</h2><p>${c.age?esc(c.age)+' سنة':''}${c.height?' • '+esc(c.height)+' سم':''}${c.weight?' • وزن البداية '+esc(c.weight)+' كجم':''}<br>${esc(c.notes||'لا توجد ملاحظات أو هدف مسجل بعد.')}</p></div></div><div class="profile-actions"><button class="btn" onclick="editClient('${c.id}');go('clients')">تعديل البيانات</button><button class="btn primary" onclick="profileCreateProgram()">＋ برنامج جديد</button><button class="btn" onclick="openMembership('${c.id}')">الحضور والاشتراك</button><button class="btn" onclick="printClientReport('${c.id}')">تقرير PDF</button></div></div>
  <div class="profile-stat-grid">
   <div class="profile-stat"><small>آخر وزن مسجل</small><strong>${esc(lastWeight)} <em>كجم</em></strong><em>${latest.date?esc(latest.date):'من بيانات الملف'}</em></div>
   <div class="profile-stat"><small>البرامج المرتبطة</small><strong>${programs.length}</strong><em>برامج محفوظة</em></div>
@@ -4336,12 +4333,11 @@ function renderPhotoCompare(photos){
    +(window.cshPkgSel?cshPkgSel(c):'')+'<label>عدد الشهور<input id="rnMonths" type="number" min="1" max="24" value="'+months+'"></label>'
    +'<div class="rn-new">الاشتراك الجديد ينتهي: <span id="rnNew"></span></div>'
    +'<label>المبلغ المدفوع (جنيه) — سيبه فاضي لو مفيش دفعة<input id="rnAmount" type="number" min="0" step="1" value="'+E(c.membershipFee||'')+'"></label>'
-   +'<label>طريقة الدفع<select id="rnMethod"><option>نقدي</option><option>إنستا باي</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>محفظة إلكترونية</option><option>بطاقة</option></select></label>'
+   +'<label>طريقة الدفع<select id="rnMethod"><option>نقدي</option><option>تحويل بنكي</option><option>محفظة إلكترونية</option><option>بطاقة</option></select></label>'
    +'<label>ملاحظة (اختياري)<input id="rnNote"></label>'
    +'<div class="rn-r"><button class="btn primary" id="rnGo">تأكيد التجديد</button><button class="btn" id="rnX">إلغاء</button></div></div>';
   function upd(){var m=Math.max(1,Math.min(24,Math.round(Number($('rnMonths').value)||1)));$('rnNew').textContent=addMonths(base,m)}
   $('rnMonths').oninput=upd;upd();try{cshPkgBind(cid,upd)}catch(e){}$('rnX').onclick=closeR;
-  try{var rq0=JSON.parse(localStorage.getItem('csh_renew_req_v1')||'[]').filter(function(r){return r.clientId===cid&&!r.done})[0];if(rq0&&rq0.method){var mm=window.cshPayLabel(rq0.method);if(mm)$('rnMethod').value=mm;if(rq0.ref){var ni=$('rnNote');if(ni&&!ni.value)ni.value='رقم العملية: '+rq0.ref}}}catch(e){}
   s.onclick=function(e){if(e.target===s)closeR()};
   $('rnGo').onclick=function(){
    var btn=$('rnGo');if(btn.disabled)return;
@@ -6711,20 +6707,15 @@ html[data-theme=light] body .csh-sheet .saveditem small{color:#6b4a2b}
   var old=$('cshPkgSheet');if(old)old.remove();
   var s=document.createElement('div');s.id='cshPkgSheet';document.body.appendChild(s);
   function grab(){var out=[];s.querySelectorAll('.pk-row').forEach(function(r){out.push({n:r.querySelector('[data-f=n]').value.trim(),m:Math.round(Number(r.querySelector('[data-f=m]').value)||0),p:Math.max(0,Number(r.querySelector('[data-f=p]').value)||0),o:r.querySelector('[data-f=o]').value.trim(),on:r.querySelector('[data-f=on]').checked?1:0})});return out}
-  var PMK='csh_paymethods_v1',pm={};try{pm=JSON.parse(localStorage.getItem(PMK)||'{}')||{}}catch(e){}
-  function grabPM(){var a=s.querySelector('[data-pm=ip]');if(a){pm={ip:a.value.trim(),vc:s.querySelector('[data-pm=vc]').value.replace(/[^\d+]/g,''),cash:s.querySelector('[data-pm=cash]').checked?1:0}}}
   function draw(){s.innerHTML='<div class="pk-box"><h3>⚙ الباقات والعروض</h3><div class="pk-s">كل باقة ليها مدة وسعر. لما تختارها في التجديد أو ملف المتدرب بتتحسب نهاية الاشتراك والسعر تلقائي، والباقات المفعّلة بتظهر للمتدرب في طلب التجديد. اكتب العرض في خانة العرض (مثال: خصم ١٠٪).</div>'
    +rows.map(function(p,i){return '<div class="pk-row"><div class="pk-g"><label>الاسم<input type="text" data-f="n" maxlength="40" value="'+E(p.n)+'"></label><label>المدة (شهور)<input type="number" data-f="m" min="1" max="24" value="'+p.m+'"></label><label>السعر (جنيه)<input type="number" data-f="p" min="0" value="'+(p.p||'')+'"></label><label>العرض (اختياري)<input type="text" data-f="o" maxlength="60" value="'+E(p.o)+'"></label></div><div class="pk-r"><label style="flex:1"><input type="checkbox" data-f="on"'+(p.on?' checked':'')+'> مفعّلة</label><button type="button" class="btn" data-del="'+i+'">حذف</button></div></div>'}).join('')
-   +'<div class="pk-row"><h3 style="font-size:15px">💳 طرق الدفع (بتظهر للمتدرب في طلب التجديد)</h3><div class="pk-g"><label>إنستا باي (عنوان الدفع IPA أو رقم)<input type="text" dir="ltr" data-pm="ip" maxlength="60" placeholder="name@instapay" value="'+E(pm.ip||'')+'"></label><label>فودافون كاش (رقم المحفظة)<input type="tel" dir="ltr" data-pm="vc" maxlength="20" placeholder="01012345678" value="'+E(pm.vc||'')+'"></label></div><div class="pk-r"><label style="flex:1"><input type="checkbox" data-pm="cash"'+(pm.cash===0?'':' checked')+'> نقدي (يدفع للكابتن مباشرة)</label></div></div>'
    +'<div class="pk-r"><button type="button" class="btn" id="pkAdd">＋ باقة جديدة</button></div><div class="pk-r"><button type="button" class="btn primary" id="pkSave">حفظ</button><button type="button" class="btn" id="pkX">إلغاء</button></div></div>';
-   s.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){rows=grab();grabPM();rows.splice(Number(b.dataset.del),1);draw()}});
-   $('pkAdd').onclick=function(){rows=grab();grabPM();rows.push({n:'',m:1,p:0,o:'',on:1});draw()};
+   s.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){rows=grab();rows.splice(Number(b.dataset.del),1);draw()}});
+   $('pkAdd').onclick=function(){rows=grab();rows.push({n:'',m:1,p:0,o:'',on:1});draw()};
    $('pkX').onclick=function(){s.remove()};
    $('pkSave').onclick=function(){var a=grab();
     for(var i=0;i<a.length;i++){if(!a[i].n){say('اكتب اسم لكل باقة');return}if(a[i].m<1||a[i].m>24){say('مدة الباقة من 1 لـ 24 شهر');return}}
     if(!a.length){say('سيب باقة واحدة على الأقل');return}
-    grabPM();if(pm.vc&&pm.vc.replace(/\D/g,'').length<10){say('رقم فودافون كاش غير صحيح');return}
-    try{localStorage.setItem(PMK,JSON.stringify(pm))}catch(e){}
     if(!wr(PK,a)){say('مساحة التخزين ممتلئة');return}
     s.remove();pkgFill();say('اتحفظت الباقات ✓');
     try{window.cshSyncSubAll&&window.cshSyncSubAll()}catch(e){}};
@@ -6735,10 +6726,9 @@ html[data-theme=light] body .csh-sheet .saveditem small{color:#6b4a2b}
  window.cshRenewDone=function(cid){var R=rd('csh_renew_req_v1'),ch=false;R.forEach(function(r){if(r.clientId===cid&&!r.done){r.done=true;ch=true}});if(ch)wr('csh_renew_req_v1',R);
   try{window.cshSyncSub&&window.cshSyncSub([cid])}catch(e){}try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}};
  window.cshRenewDismiss=function(id){var R=rd('csh_renew_req_v1');R.forEach(function(r){if(r.id===id)r.done=true});wr('csh_renew_req_v1',R);try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}};
- window.cshPayLabel=function(k){return {instapay:'إنستا باي',vodafone:'فودافون كاش',cash:'نقدي'}[k]||''};
  window.cshRenewItems=function(clients){return rd('csh_renew_req_v1').filter(function(r){return !r.done}).slice(0,3).map(function(r){
   var c=(clients||[]).find(function(z){return z.id===r.clientId});
-  return '<div class="home-item soon"><div><strong>'+E(c?c.name:'متدرب')+'</strong><small>🔄 طلب تجديد اشتراك'+(r.pkg?' — '+E(r.pkg):'')+(r.price?' • '+N(r.price)+' ج':'')+(r.method?' • 💳 '+E(window.cshPayLabel(r.method))+(r.ref?' ('+E(r.ref)+')':''):'')+(r.note?' — '+E(r.note):'')+'</small></div><button class="btn" onclick="cshRenew(\''+E(r.clientId)+'\')">تجديد</button><button class="btn" onclick="cshRenewDismiss(\''+E(r.id)+'\')">تجاهل</button></div>'})};
+  return '<div class="home-item soon"><div><strong>'+E(c?c.name:'متدرب')+'</strong><small>🔄 طلب تجديد اشتراك'+(r.pkg?' — '+E(r.pkg):'')+(r.price?' • '+N(r.price)+' ج':'')+(r.note?' — '+E(r.note):'')+'</small></div><button class="btn" onclick="cshRenew(\''+E(r.clientId)+'\')">تجديد</button><button class="btn" onclick="cshRenewDismiss(\''+E(r.id)+'\')">تجاهل</button></div>'})};
 
  /* ===== تقييم الأسبوع في ملف المتدرب ===== */
  var WL={s:['ضعيف','عادي','تمام'],t:['عالي','متوسط','هادي'],h:['جعان دايمًا','عادي','مرتاح'],e:['ضعيفة','عادية','عالية']};
@@ -6749,7 +6739,7 @@ html[data-theme=light] body .csh-sheet .saveditem small{color:#6b4a2b}
     +(w.note?'<br>💬 '+E(w.note):'')+(W.length>1?'<br>آخر '+N(Math.min(4,W.length))+' أسابيع: '+trend:'')
     +(lw?'<br>⚠️ <b>أسبوع تقيل</b> — يُقترح تخفيف الحمل حوالي ١٠٪ هذا الأسبوع'+(W.length>1&&low(W[1])?' (تكرر أسبوعين: فكّر في أسبوع ديلود)':'')+'. القرار ليك، والبرنامج ما بيتغيرش تلقائي.':'')+'</div>'}
   rd('csh_renew_req_v1').filter(function(r){return r.clientId===cid&&!r.done}).slice(0,1).forEach(function(r){
-   h+='<div class="ol-s">🔄 طلب تجديد اشتراك</div><div class="ol-lg b4-wk">'+E(r.pkg||'')+(r.months?' • '+N(r.months)+' شهر':'')+(r.price?' • '+N(r.price)+' ج':'')+(r.method?' • 💳 '+E(window.cshPayLabel(r.method))+(r.ref?' ('+E(r.ref)+')':''):'')+(r.note?'<br>💬 '+E(r.note):'')+'</div><div class="ol-r"><button class="ol-b" onclick="cshRenew(\''+E(cid)+'\')">تجديد الآن</button><button class="ol-b ol-g" onclick="cshRenewDismiss(\''+E(r.id)+'\')">تجاهل</button></div>'});
+   h+='<div class="ol-s">🔄 طلب تجديد اشتراك</div><div class="ol-lg b4-wk">'+E(r.pkg||'')+(r.months?' • '+N(r.months)+' شهر':'')+(r.price?' • '+N(r.price)+' ج':'')+(r.note?'<br>💬 '+E(r.note):'')+'</div><div class="ol-r"><button class="ol-b" onclick="cshRenew(\''+E(cid)+'\')">تجديد الآن</button><button class="ol-b ol-g" onclick="cshRenewDismiss(\''+E(r.id)+'\')">تجاهل</button></div>'});
   return h};
  function decoProfile(){var root=$('clientProfileContent'),sel=$('profileClient'),old=$('cshB4Prof');if(old)old.remove();
   if(!root||!sel||!sel.value)return;var h=window.cshWeeklyLine(sel.value);if(!h)return;
@@ -6760,4 +6750,10 @@ html[data-theme=light] body .csh-sheet .saveditem small{color:#6b4a2b}
  injectForm();
 })();
 </script>
+<script id="coach-go-v1">/* اختصارات الشاشة الرئيسية للكابتن: ?go=followup|clients|nutrition|library|home */
+(function(){try{var q=new URLSearchParams(location.search),g=q.get('go');if(!g)return;
+var ok={followup:1,clients:1,nutrition:1,library:1,home:1,schedule:1};if(!ok[g])return;
+q.delete('go');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+var tries=0;(function run(){if(typeof window.go==='function'&&document.getElementById('page-'+g)){try{window.go(g)}catch(_){}return}
+if(++tries<40)setTimeout(run,150)})();}catch(_){}})();</script>
 </body></html>
