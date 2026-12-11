@@ -84,7 +84,7 @@
 #cshSocialSheet .muted{opacity:.75;font-size:12.5px;line-height:1.6}
 #cshSocialSheet .code{font-size:26px;font-weight:800;letter-spacing:3px;text-align:center;direction:ltr;color:#e2b04e;margin:6px 0}
 :root[data-theme="light"] #cshSocialSheet .code{color:#a35d12}
-#cshSocialSheet button.b{border:0;border-radius:10px;padding:10px 14px;font:700 14px Cairo,system-ui,sans-serif;background:#e2b04e;color:#2b1a05;cursor:pointer;margin:3px}
+#cshSocialSheet button.b,#cshSocialSheet a.b{border:0;border-radius:10px;padding:10px 14px;font:700 14px Cairo,system-ui,sans-serif;background:#e2b04e;color:#2b1a05;cursor:pointer;margin:3px}
 #cshSocialSheet button.b.alt{background:transparent;color:inherit;border:1px solid rgba(226,176,78,.6)}
 #cshSocialSheet button.b.red{background:#a8321f;color:#fff}
 #cshSocialSheet input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(226,176,78,.5);background:rgba(255,255,255,.08);color:inherit;font:14px Cairo,system-ui,sans-serif;margin:4px 0}
@@ -153,7 +153,7 @@
       const wa = 'https://wa.me/?text=' + encodeURIComponent('تعالى تمرن مع الكابتن شحتاوي 💪\nقوله إنك جاي من طرفي وقول الكود ده: ' + code);
       el.innerHTML = head('🏆 الترتيب والإحالة') +
         '<div class="sec"><b>🎁 كود الإحالة بتاعك</b><div class="code" id="cshCode">' + code + '</div>' +
-        '<div style="text-align:center"><button class="b" type="button" id="cshCopy">نسخ الكود</button><a class="b" style="text-decoration:none;display:inline-block" href="' + wa + '" target="_blank" rel="noopener">ابعته واتساب</a></div>' +
+        '<div style="text-align:center"><button class="b" type="button" id="cshCopy">نسخ الكود</button><a class="b" style="text-decoration:none;display:inline-block;background:#25d366;color:#06240f" href="' + wa + '" target="_blank" rel="noopener">ابعته واتساب</a></div>' +
         '<div class="muted">أي صاحب يشترك مع الكابتن ويقول الكود ده، بيتسجّل لك. اتسجّل لك لحد دلوقتي: <b>' + refs.length + '</b>' +
         (refs.length ? ' (' + refs.map(r => esc(r && r.name)).filter(Boolean).join('، ') + ')' : '') + '</div></div>' +
         '<div class="sec"><b>🏆 ترتيب الالتزام</b><div class="muted">الترتيب بعدد أيام التمرين اللي سجلتها آخر 7 أيام. الاشتراك اختياري، وبيظهر للمشتركين الاسم المستعار والنتيجة بس.</div>' +
