@@ -58,6 +58,8 @@ button.go:disabled{opacity:.6}
 <select id="goal"><option value="">اختار</option><option>خسارة وزن</option><option>زيادة عضلات</option><option>تضخيم وتنشيف</option><option>لياقة وصحة عامة</option><option>تأهيل بعد إصابة</option><option>حاجة تانية</option></select>
 <label for="plan">طريقة الاشتراك</label>
 <select id="plan"><option value="">اختار</option><option value="شهري">شهري</option><option value="ربع سنوي">ربع سنوي (3 شهور)</option><option value="نصف سنوي">نصف سنوي (6 شهور)</option><option value="سنوي">سنوي</option><option value="جلسات">باقة جلسات</option><option value="تجريبي">تجريبي</option></select>
+<label for="refc">كود الإحالة <span style="font-weight:600;opacity:.7">(لو جاي من طرف صاحب — اختياري)</span></label>
+<input id="refc" maxlength="20" placeholder="مثال: CSAB12CD" dir="ltr" autocapitalize="characters" autocomplete="off">
 </div>
 
 <div class="card"><h2>🏋️ التمرين</h2>
@@ -101,6 +103,7 @@ const LIKES=['حديد','كارديو','جري','كروس فيت','يوجا / م
 $('trainDays').innerHTML=DAYS.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join('');
 $('likes').innerHTML=LIKES.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join('');
 const ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
+if(ref)$('refc').value=ref.toUpperCase();
 const AR='٠١٢٣٤٥٦٧٨٩';const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
 const val=id=>String($(id).value||'').trim();
 const checked=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
@@ -119,6 +122,7 @@ function setChecks(sel,str){const set=new Set(String(str||'').split('،').map(x=
 function fill(d){
   ['name','phone','age','height','weight','goal','plan','level','place','injuries','foodLikes','foodDislikes','allergies','notes'].forEach(k=>{if(d[k]!=null&&$(k))$(k).value=d[k]});
   if(d.mealsPerDay)$('meals').value=d.mealsPerDay;
+  if(d.ref&&!$('refc').value)$('refc').value=String(d.ref).toUpperCase();
   if(d.daysPerWeek){const r=document.querySelector('input[name=dpw][value="'+d.daysPerWeek+'"]');if(r)r.checked=true}
   setChecks('#trainDays',d.trainDays);
   const known=new Set(LIKES),parts=String(d.likesTrain||'').split('،').map(x=>x.trim()).filter(Boolean);
@@ -142,7 +146,8 @@ $('f').addEventListener('submit',async e=>{
   const dpw=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
   const now=Date.now();
   const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:val('foodLikes'),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:val('notes'),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
-  if(ref)data.ref=ref;else if(old&&old.ref)data.ref=old.ref;
+  const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+  if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
   try{await Fs.setDoc(Fs.doc(db,'joinRequests',uid),data);old=data;showDone(false)}
   catch(err){console.error(err);say(/permission/i.test(String(err&&err.code)+String(err&&err.message))?'مقدرناش نستلم البيانات. اتأكد إن الكابتن فعّل الصفحة وجرّب تاني.':'حصلت مشكلة في الاتصال. اتأكد من النت وجرّب تاني.')}
