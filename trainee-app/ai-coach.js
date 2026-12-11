@@ -79,7 +79,7 @@
       sheet.querySelector('#cshAiPhoto').onchange=analyzePhoto;
       drawRequests();
     }
-    function openTrainee(){sheet.dataset.view='assistant';renderTrainee();modal.classList.add('open');document.body.style.overflow='hidden';}
+    function openTrainee(){sheet.dataset.view='assistant';modal.classList.add('open');document.body.style.overflow='hidden';renderTrainee();}
     async function askQuestion(){
       const q=sheet.querySelector('#cshAiQuestion').value.trim();if(!q)return notify('اكتب سؤالك الأول.');
       const b=sheet.querySelector('#cshAiAsk'),out=sheet.querySelector('#cshAiDraft');b.disabled=true;out.textContent='بجهز إجابة مقترحة…';
