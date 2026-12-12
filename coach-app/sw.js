@@ -267,6 +267,17 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Exercise videos downloaded by the user are served from device storage, including Range requests.
+  if (request.destination === 'video' || /\\.(mp4|webm|mov)(?:$|\\?)/i.test(url.href) || url.hostname === 'ymove.app') {
+    event.respondWith((async () => {
+      const cache = await caches.open('csh-exercise-videos-v1');
+      const cached = await cache.match(request.url);
+      if (cached) return cached;
+      return fetch(request);
+    })());
+    return;
+  }
+
   if (!isSameOrigin(url)) return;
 
   if (request.mode === 'navigate' || request.destination === 'document') {
