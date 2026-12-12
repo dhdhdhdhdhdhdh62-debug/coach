@@ -311,10 +311,24 @@ window.CSH_REAL_VIDEOS={
     "name": "Close-Grip Bench Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/close-grip-bench-press.mp4"
   },
+  "165": {
+    "name": "Tricep Pushdown with Straight Bar | TWEAK THIS!",
+    "type": "youtube",
+    "videoId": "8JBHlaS7Dkk",
+    "url": "https://www.youtube.com/watch?v=8JBHlaS7Dkk",
+    "credit": "BarBend"
+  },
   "166": {
     "name": "Rope Triceps Pushdown",
     "url": "https://ymove.app/api/free/f32940f7-7da6-4741-a72f-13e52c56a79c?type=video",
     "credit": "Your Move"
+  },
+  "169": {
+    "name": "How To Do Triceps Pushdown (Single Arm) | Exercise Demo",
+    "type": "youtube",
+    "videoId": "FSD-tbnEX2k",
+    "url": "https://www.youtube.com/watch?v=FSD-tbnEX2k",
+    "credit": "OriGym"
   },
   "172": {
     "name": "Barbell Wrist Curl",
