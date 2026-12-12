@@ -189,6 +189,13 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=TXIhho2I1Zk",
     "credit": "Tuscaloosa Fitness"
   },
+  "44": {
+    "name": "How To Use The Assisted Pull Up Machine",
+    "type": "youtube",
+    "videoId": "wFj808u2HWU",
+    "url": "https://www.youtube.com/watch?v=wFj808u2HWU",
+    "credit": "PureGym"
+  },
   "46": {
     "name": "Wide-Grip Lat Pulldown",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/lat-pull-down.mp4"
@@ -207,6 +214,20 @@ window.CSH_REAL_VIDEOS=
   "50": {
     "name": "Straight-Arm Pulldown",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/straight-arm-lat-pull-down.mp4"
+  },
+  "51": {
+    "name": "Machine Pullover | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "h1ovCN-J474",
+    "url": "https://www.youtube.com/watch?v=h1ovCN-J474",
+    "credit": "FitMetrics"
+  },
+  "52": {
+    "name": "Dumbbell Pullover Guide | How To, Muscles Worked, Mistakes",
+    "type": "youtube",
+    "videoId": "moKuOuFNBDM",
+    "url": "https://www.youtube.com/watch?v=moKuOuFNBDM",
+    "credit": "BarBend"
   },
   "53": {
     "name": "Barbell Bent-Over Row",
@@ -238,6 +259,20 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=EsmIWi_0lio",
     "credit": "mountaindog1"
   },
+  "60": {
+    "name": "How To Do A Chest Supported Dumbbell Row Correctly",
+    "type": "youtube",
+    "videoId": "ro2vfHfD0DQ",
+    "url": "https://www.youtube.com/watch?v=ro2vfHfD0DQ",
+    "credit": "Jack Hanrahan Fitness"
+  },
+  "61": {
+    "name": "Chest Supported Machine Row - Quick Technique Demo",
+    "type": "youtube",
+    "videoId": "eS5kmxxsTr0",
+    "url": "https://www.youtube.com/watch?v=eS5kmxxsTr0",
+    "credit": "Rapid Fitness"
+  },
   "62": {
     "name": "Seated Cable Row (Close Grip)",
     "url": "https://ymove.app/api/free/a695c691-cf4f-4d93-92e4-b832c08de504?type=video",
@@ -249,6 +284,11 @@ window.CSH_REAL_VIDEOS=
     "videoId": "ELwKZR6-qXE",
     "url": "https://www.youtube.com/watch?v=ELwKZR6-qXE",
     "credit": "Eric Bach"
+  },
+  "64": {
+    "name": "Single-Arm Cable Row",
+    "url": "https://player.vimeo.com/video/129779863?app_id=122963&dnt=1",
+    "credit": "Russ Howe PTI"
   },
   "70": {
     "name": "Barbell Shrug",
