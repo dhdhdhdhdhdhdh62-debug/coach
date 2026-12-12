@@ -290,6 +290,20 @@ window.CSH_REAL_VIDEOS=
     "url": "https://player.vimeo.com/video/129779863?app_id=122963&dnt=1",
     "credit": "Russ Howe PTI"
   },
+  "65": {
+    "name": "Hammer Strength Iso-Lateral Row | Machine Demonstration",
+    "type": "youtube",
+    "videoId": "91KiENkk2Fw",
+    "url": "https://www.youtube.com/watch?v=91KiENkk2Fw",
+    "credit": "TEAMJJ"
+  },
+  "68": {
+    "name": "How To Do Inverted Rows",
+    "type": "youtube",
+    "videoId": "0AsxBmXeOIo",
+    "url": "https://www.youtube.com/watch?v=0AsxBmXeOIo",
+    "credit": "PureGym"
+  },
   "70": {
     "name": "Barbell Shrug",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/barbell-shrug.mp4"
@@ -302,12 +316,33 @@ window.CSH_REAL_VIDEOS=
     "name": "Barbell Shrug (machine-exercise variation)",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/barbell-shrug.mp4"
   },
+  "75": {
+    "name": "How to Rack Pull (Deadlift Variation) | Advanced Training Techniques",
+    "type": "youtube",
+    "videoId": "sqflK1W7wZk",
+    "url": "https://www.youtube.com/watch?v=sqflK1W7wZk",
+    "credit": "Fitness Culture"
+  },
   "76": {
     "name": "One-Sided Kettlebell Farmer Walk (variation)",
     "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Kettlebell_Farmer_Walks.webm",
     "credit": "Wikimedia",
     "creditText": "Taco Fleur · CC BY-SA 4.0",
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Kettlebell_Farmer_Walks.webm"
+  },
+  "77": {
+    "name": "DB Incline Y Raise (Great Upper Back Movement!)",
+    "type": "youtube",
+    "videoId": "zTL8LfmFDSY",
+    "url": "https://www.youtube.com/watch?v=zTL8LfmFDSY",
+    "credit": "Bodybuilding Wizard"
+  },
+  "78": {
+    "name": "Cable Y-Raise Form",
+    "type": "youtube",
+    "videoId": "Xj0vKjvuWhM",
+    "url": "https://www.youtube.com/watch?v=Xj0vKjvuWhM",
+    "credit": "Mike Doyle"
   },
   "82": {
     "name": "Conventional Deadlift",
@@ -321,6 +356,34 @@ window.CSH_REAL_VIDEOS=
   "84": {
     "name": "Back Extension on Machine (45° variation)",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/hyperextension.mp4"
+  },
+  "85": {
+    "name": "Movement Demo - Weighted Back Extensions",
+    "type": "youtube",
+    "videoId": "tIxtyWW0vF4",
+    "url": "https://www.youtube.com/watch?v=tIxtyWW0vF4",
+    "credit": "Rogue Fitness"
+  },
+  "86": {
+    "name": "How To Do A Seated Machine Back Extension (Matrix)",
+    "type": "youtube",
+    "videoId": "l1BmzpEiPQI",
+    "url": "https://www.youtube.com/watch?v=l1BmzpEiPQI",
+    "credit": "Live Lean TV Daily Exercises"
+  },
+  "87": {
+    "name": "The Reverse Hyperextension Exercise",
+    "type": "youtube",
+    "videoId": "Ef4noCz83A4",
+    "url": "https://www.youtube.com/watch?v=Ef4noCz83A4",
+    "credit": "Paul Chek"
+  },
+  "89": {
+    "name": "The Bird Dog Exercise",
+    "type": "youtube",
+    "videoId": "QABW99qPiNM",
+    "url": "https://www.youtube.com/watch?v=QABW99qPiNM",
+    "credit": "Muscle & Motion"
   },
   "91": {
     "name": "Standing Barbell Overhead Press",
@@ -340,6 +403,13 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=ris9tKqMwgU",
     "credit": "ATHLEAN-X"
   },
+  "96": {
+    "name": "How To: Overhead Press (Cybex)",
+    "type": "youtube",
+    "videoId": "Wqq43dKW1TU",
+    "url": "https://www.youtube.com/watch?v=Wqq43dKW1TU",
+    "credit": "ScottHermanFitness"
+  },
   "97": {
     "name": "Smith Machine Shoulder Press Form Guide",
     "type": "youtube",
@@ -347,10 +417,45 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=ii04rytCmjQ",
     "credit": "Andrew Kwong"
   },
+  "98": {
+    "name": "Kettlebell Overhead Press (single bell, two hands) - Exercise Demo",
+    "type": "youtube",
+    "videoId": "MbBDsXTDPXc",
+    "url": "https://www.youtube.com/watch?v=MbBDsXTDPXc",
+    "credit": "Pike Fitness"
+  },
   "99": {
     "name": "Kettlebell Push Press (variation)",
     "url": "https://ymove.app/api/free/3880aaa4-e1c0-4153-95d0-da44ea01e099?type=video",
     "credit": "Your Move"
+  },
+  "101": {
+    "name": "Standing Landmine Shoulder Press – Developing Overhead Control",
+    "type": "youtube",
+    "videoId": "6cSTRPhpubs",
+    "url": "https://www.youtube.com/watch?v=6cSTRPhpubs",
+    "credit": "BarBend"
+  },
+  "102": {
+    "name": "How To: Dumbbell Front Raise",
+    "type": "youtube",
+    "videoId": "-t7fuZ0KhDA",
+    "url": "https://www.youtube.com/watch?v=-t7fuZ0KhDA",
+    "credit": "ScottHermanFitness"
+  },
+  "104": {
+    "name": "Cable Front Raise - Exercise Tutorial",
+    "type": "youtube",
+    "videoId": "KjqHI59JizY",
+    "url": "https://www.youtube.com/watch?v=KjqHI59JizY",
+    "credit": "James Harrison"
+  },
+  "105": {
+    "name": "How To Do Pike Push-Ups | Correct Form",
+    "type": "youtube",
+    "videoId": "shEnAXgc9y4",
+    "url": "https://www.youtube.com/watch?v=shEnAXgc9y4",
+    "credit": "Calixpert"
   },
   "107": {
     "name": "Dumbbell Lateral Raise",
