@@ -30,6 +30,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           python -m pip install --upgrade pip pillow
+      - name: Smoke test the generator
+        run: python tools/generate_exercise_animations.py --limit 1
       - name: Generate all exercise videos
         run: python tools/generate_exercise_animations.py --skip-existing
       - name: Commit generated videos
