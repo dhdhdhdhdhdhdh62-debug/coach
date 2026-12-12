@@ -2297,7 +2297,7 @@ function buildRecord(e){
   instructions:steps,start_position:e.setup||'',end_position:steps.length?steps[steps.length-1]:'',
   breathing:e.breathing||'',range_of_motion:e.rom||'',common_mistakes:splitList(e.mistakes),safety_notes:e.safety||'',
   alternatives:[], // computed on demand by the alternatives engine (see exportDB())
-  media:{start_image:media.start||'',end_image:media.end||'',video_url:media.video||realVideo.url||'',video_name:realVideo.name||'',video_credit:realVideo.creditText||realVideo.credit||'',video_credit_url:realVideo.creditUrl||'',anatomy:'generated-svg'},
+  media:{start_image:media.start||'',end_image:media.end||'',anatomy:'generated-svg'},
   coaching_notes:(ov.notes!==undefined?ov.notes:(e.notes||'')),
   legacy:{section:e.section,region:e.region,school:e.school,equipment_group:e.equipment,primary_text:e.primary,secondary_text:e.secondary},
   review_status:ov.p||ov.s||ov.st||ov.d||ov.t||ov.m||ov.eq||ov.loc?'coach_reviewed':'auto_classified_needs_review',
@@ -2818,7 +2818,6 @@ const Media={
    const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const max=720,sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
      const data=c.toDataURL('image/jpeg',.78),m=mediaStore();m[id]=m[id]||{};m[id][slot]=data;if(Core.write(KEYS.media,m)){invalidate();Card.refresh(id);say('تم حفظ الصورة')}};im.src=rd.result};rd.readAsDataURL(f)};i.click()},
  clear(id,slot){const m=mediaStore();if(m[id]){delete m[id][slot];Core.write(KEYS.media,m);invalidate();Card.refresh(id)}},
- setVideo(id){const u=($('encVideoUrl')?.value||'').trim();if(u&&!/^https?:\/\//i.test(u)){say('الرابط يجب أن يبدأ بـ http أو https');return}
   const m=mediaStore();m[id]=m[id]||{};if(u)m[id].video=u;else delete m[id].video;Core.write(KEYS.media,m);invalidate();Card.refresh(id);say(u?'تم حفظ رابط الفيديو':'تمت إزالة الفيديو')}
 };
 const Edit={
@@ -3682,7 +3681,7 @@ function installBackup(){
 }
 function exportDB(){
  return allRecords().map(r=>{const o=JSON.parse(JSON.stringify(r));delete o._search;o.alternatives=Alt.find(r.id,{limit:5}).map(x=>({id:x.r.id,name_en:x.r.name_en,score:x.pct}));
-  o.media={start_image:r.media.start_image?'(embedded)':'',end_image:r.media.end_image?'(embedded)':'',video_url:r.media.video_url,anatomy:'generated-svg'};return o});
+  o.media={start_image:r.media.start_image?'(embedded)':'',end_image:r.media.end_image?'(embedded)':'',anatomy:'generated-svg'};return o});
 }
 const API={
  openCard:(id,o)=>Card.open(id,o||{}),closeModal:()=>Modal.close(),more:()=>Lib.more(),media:Media,edit:Edit,
