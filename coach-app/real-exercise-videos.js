@@ -1,5 +1,6 @@
 /* Real exercise demonstrations. Sources include CC0 1.0 and CC BY / CC BY-SA videos; credits are displayed with each attributed video. */
-window.CSH_REAL_VIDEOS={
+window.CSH_REAL_VIDEOS=
+{
   "1": {
     "name": "Incline Barbell Bench Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/incline-bench-press.mp4"
@@ -10,6 +11,27 @@ window.CSH_REAL_VIDEOS={
     "credit": "Wikimedia",
     "creditText": "Gantner626 · CC BY-SA 4.0",
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Video_showing_how_to_perform_the_dumbbell_bench_press_and_the_dumbbell_incline_bench_press.webm"
+  },
+  "3": {
+    "name": "Incline Neutral-Grip Dumbbell Press",
+    "type": "youtube",
+    "videoId": "1KYLfZLNjxY",
+    "url": "https://www.youtube.com/watch?v=1KYLfZLNjxY",
+    "credit": "Hart Athletics"
+  },
+  "4": {
+    "name": "Incline Smith Machine Press | Set Up & Execution",
+    "type": "youtube",
+    "videoId": "eWf4Jz315SA",
+    "url": "https://www.youtube.com/watch?v=eWf4Jz315SA",
+    "credit": "Charlie Cuthbert"
+  },
+  "5": {
+    "name": "Incline Chest Press Machine | Setup and Demonstration",
+    "type": "youtube",
+    "videoId": "EGAZDVz8bW4",
+    "url": "https://www.youtube.com/watch?v=EGAZDVz8bW4",
+    "credit": "PRIME Fitness"
   },
   "6": {
     "name": "Incline Dumbbell Fly | How to Do an Incline Dumbbell Fly",
@@ -24,6 +46,20 @@ window.CSH_REAL_VIDEOS={
     "videoId": "jJ84oP8FGXA",
     "url": "https://www.youtube.com/watch?v=jJ84oP8FGXA",
     "credit": "PrazeNation"
+  },
+  "8": {
+    "name": "Reverse-Grip Bench Press | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "SgC09rD_jWk",
+    "url": "https://www.youtube.com/watch?v=SgC09rD_jWk",
+    "credit": "Howcast"
+  },
+  "10": {
+    "name": "Feet-Elevated (Decline) Push-Up",
+    "type": "youtube",
+    "videoId": "SKPab2YC8BE",
+    "url": "https://www.youtube.com/watch?v=SKPab2YC8BE",
+    "credit": "ScottHermanFitness"
   },
   "11": {
     "name": "Flat Barbell Bench Press",
@@ -89,6 +125,13 @@ window.CSH_REAL_VIDEOS={
     "videoId": "rr6eFNNDQdU",
     "url": "https://www.youtube.com/watch?v=rr6eFNNDQdU",
     "credit": "Howcast"
+  },
+  "28": {
+    "name": "Decline Barbell Bench Press | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "XP-Gc02eUFI",
+    "url": "https://www.youtube.com/watch?v=XP-Gc02eUFI",
+    "credit": "Live Lean TV Daily Exercises"
   },
   "35": {
     "name": "Chest Dips",
