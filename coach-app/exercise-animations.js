@@ -15,7 +15,7 @@ function loadMap(globalName,file,promiseName){
   return w[promiseName];
 }
 const loadReal=()=>loadMap('CSH_REAL_VIDEOS','real-exercise-videos.js','CSH_REAL_VIDEOS_PROMISE');
-const loadGif=()=>loadMap('CSH_GIFD','gifd.js','CSH_GIFD_PROMISE');
+// Coach view intentionally does not fall back to the old generated stick-figure GIFs.
 function mount(id,host,exercise){
   if(!host||host.dataset.cshMotion===String(id))return;
   host.dataset.cshMotion=String(id);
@@ -38,18 +38,7 @@ function mount(id,host,exercise){
     p.style.cssText='margin:0;padding:16px;color:#aab4c3;font-size:13px;text-align:center';
     media.appendChild(p);
   };
-  const showGif=()=>loadGif().then(map=>{
-    const src=map&&map[String(id)];
-    if(!src){message('الفيديو الحقيقي لهذا التمرين لم يُضف بعد. لن نعرض حركة بديلة غير مطابقة.');return}
-    media.textContent='';
-    const img=d.createElement('img');
-    img.src=src;
-    img.alt='الأداء الحركي للتمرين '+id;
-    img.loading='lazy';
-    img.decoding='async';
-    img.style.cssText='display:block;width:100%;aspect-ratio:3/2;object-fit:contain';
-    media.appendChild(img);
-  }).catch(()=>message('تعذر تحميل الحركة التوضيحية حاليًا. حاول مرة أخرى مع اتصال بالإنترنت.'));
+  const showGif=()=>{message('فيديو الأداء لهذا التمرين غير متاح حاليًا. لن نعرض الرسمة القديمة أو حركة غير مطابقة.');};
   loadReal().then(map=>{
     const item=map&&map[String(id)];
     if(!item||!item.url)return showGif();
