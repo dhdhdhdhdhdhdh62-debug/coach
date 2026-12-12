@@ -1,5 +1,7 @@
 /* Real exercise demonstrations. Sources include CC0 1.0 and CC BY / CC BY-SA videos; credits are displayed with each attributed video. */
 window.CSH_REAL_VIDEOS={
+  "165": {"name":"Tricep Pushdown with Straight Bar | TWEAK THIS!","type":"youtube","videoId":"8JBHlaS7Dkk","url":"https://www.youtube.com/watch?v=8JBHlaS7Dkk","credit":"BarBend"},
+  "169": {"name":"How To Do Triceps Pushdown (Single Arm) | Exercise Demo","type":"youtube","videoId":"FSD-tbnEX2k","url":"https://www.youtube.com/watch?v=FSD-tbnEX2k","credit":"OriGym"},
   "92": {
     "name": "How to do the Seated Dumbbell Shoulder Press | 2 Minute Tutorial",
     "type": "youtube",
