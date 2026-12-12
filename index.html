@@ -6530,10 +6530,7 @@ html[data-theme=light] body nav.nav{background:#fff8ee;border-color:#d7c3a8}
 <style id="csh-ui-stability-v1">
 /* Decorative motion is disabled so page content does not jump or animate unexpectedly. */
 html, body { scroll-behavior: auto !important; }
-*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-#cshSplash .cs-bar { stroke-dashoffset: 0 !important; }
-#cshSplash .cs-pl { transform: none !important; }
-#cshSplash .cs-logo, #cshSplash .cs-name, #cshSplash .cs-sub { opacity: 1 !important; transform: none !important; }
+*:not(:where(#cshSplash, #cshSplash *)), *:not(:where(#cshSplash, #cshSplash *))::before, *:not(:where(#cshSplash, #cshSplash *))::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 #cshTopActions { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 64px); right: 10px; z-index: 9995; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 20px); margin: 0; padding: 5px 8px; direction: rtl; overflow: visible; border: 1px solid rgba(226,176,78,.38); border-radius: 999px; background: rgba(15,25,42,.94); box-shadow: 0 5px 16px rgba(0,0,0,.2); }
 html[data-theme="light"] #cshTopActions { background: rgba(255,248,237,.96); border-color: rgba(162,105,38,.34); }
 #cshTopActions #cshAudioTools, #cshTopActions #cshSafetyTools { position: relative !important; inset: auto !important; z-index: auto !important; margin: 0 !important; }
