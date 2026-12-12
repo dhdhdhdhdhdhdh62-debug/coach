@@ -1,45 +1,79 @@
+/* الفيديوهات بتتحفظ أوفلاين لوحدها في الخلفية، والمعاينة بتتحمل بس لما الفيديو يظهر. */
 (function(){
 'use strict';
 const CACHE='csh-exercise-videos-v1';
-function addOfflineControl(){
-  if(document.getElementById('csh-offline-video-box'))return;
-  const box=document.createElement('div');
-  box.id='csh-offline-video-box';
-  box.style.cssText='position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9998;max-width:min(310px,calc(100vw - 24px));font:13px/1.5 system-ui,sans-serif';
-  const btn=document.createElement('button');
-  btn.type='button';
-  btn.textContent='⬇ تحميل فيديوهات التمارين للأوفلاين';
-  btn.style.cssText='border:1px solid #b88936;border-radius:999px;padding:11px 14px;background:#172235;color:#ffe0a0;font-weight:700;box-shadow:0 3px 14px #0005';
-  const status=document.createElement('div');
-  status.setAttribute('role','status');
-  status.style.cssText='display:none;margin-top:7px;padding:9px 11px;border-radius:10px;background:#101827;color:#f3f4f6;box-shadow:0 2px 12px #0005;overflow-wrap:anywhere';
-  box.append(btn,status);
-  document.body.appendChild(box);
-  const say=(msg)=>{status.textContent=msg;status.style.display='block'};
-  btn.addEventListener('click',async()=>{
-    const map=window.CSH_REAL_VIDEOS||{};
-    const entries=Object.entries(map).filter(([,v])=>v&&v.url);
-    if(!entries.length){say('قائمة الفيديوهات لم تُحمّل بعد. حدّث الصفحة وحاول مرة أخرى.');return}
-    btn.disabled=true;btn.style.opacity='.65';
-    try{
-      const cache=await caches.open(CACHE);
-      let done=0,skipped=0,failed=[];
-      for(let i=0;i<entries.length;i++){
-        const [id,item]=entries[i];
-        const url=item.url;
-        try{
-          if(await cache.match(url)){skipped++;done++;say('تم تجهيز '+done+' من '+entries.length+' فيديو…');continue}
-          const response=await fetch(url,{mode:'cors',credentials:'omit'});
-          if(!response.ok||response.type==='opaque')throw new Error('video unavailable');
-          await cache.put(url,response.clone());
-          done++;
-        }catch(e){failed.push(id)}
-        say('تم تجهيز '+done+' من '+entries.length+' فيديو…'+(failed.length?' · تعذر '+failed.length:''));
-      }
-      say('اكتمل التحميل: '+(done-failed.length)+' فيديو محفوظ على الجهاز. '+(failed.length?'تعذر تحميل '+failed.length+' فيديو؛ تحتاج إنترنت لها.':'يمكن تشغيل الفيديوهات المحفوظة دون إنترنت.'));
-    }catch(e){say('تعذر حفظ الفيديوهات. تأكد من مساحة الجهاز واتصال الإنترنت.')}
-    finally{btn.disabled=false;btn.style.opacity='1'}
-  });
+const DONE='csh-videos-ready';
+const failed=new Set();
+let running=false,again=false,timer=0;
+const conn=()=>navigator.connection||{};
+const metered=()=>conn().saveData||conn().type==='cellular'||/2g/.test(conn().effectiveType||'');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* تمارين برنامج المتدرب الأول، وبعدها باقي المكتبة (على الواي فاي بس) */
+function wanted(){
+  const list=[...document.querySelectorAll('#prog video[src]')].map(v=>v.src);
+  if(!metered())for(const v of Object.values(window.CSH_REAL_VIDEOS||{}))if(v&&v.url)list.push(v.url);
+  return [...new Set(list)];
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addOfflineControl,{once:true});else addOfflineControl();
+async function save(cache,url){
+  if(failed.has(url)||await cache.match(url))return false;
+  try{
+    const r=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store'});
+    if(r.status!==200)throw new Error('unavailable');
+    await cache.put(url,r);
+    return true;
+  }catch(e){if(navigator.onLine)failed.add(url);return false}
+}
+function toast(msg){
+  const t=document.createElement('div');
+  t.setAttribute('role','status');
+  t.textContent=msg;
+  t.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:9998;margin:auto;max-width:360px;padding:11px 14px;border-radius:12px;background:#101827;color:#ffe0a0;text-align:center;font:13px/1.6 system-ui,sans-serif;direction:rtl;pointer-events:none';
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),5000);
+}
+async function run(){
+  if(!('caches' in window)||!navigator.onLine)return;
+  if(running){again=true;return}
+  running=true;
+  try{
+    const cache=await caches.open(CACHE);
+    let added=0;
+    for(const url of wanted()){
+      if(!navigator.onLine)break;
+      if(await save(cache,url)){added++;await wait(400)}
+    }
+    if(added&&!metered()){
+      let ready=true;
+      for(const url of wanted())if(!await cache.match(url)){ready=false;break}
+      let told=false;try{told=!!localStorage.getItem(DONE)}catch(e){}
+      if(ready&&!told){toast('فيديوهات التمارين بقت متاحة أوفلاين ✓');try{localStorage.setItem(DONE,'1')}catch(e){}}
+    }
+  }catch(e){console.warn('offline videos',e)}
+  finally{running=false;if(again){again=false;schedule()}}
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(run,4000)}
+function start(){
+  const seen=new WeakSet();
+  const io='IntersectionObserver' in window&&new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    io.unobserve(e.target);
+    if(e.target.preload==='none'&&e.target.paused){e.target.preload='metadata';e.target.load()}
+  }),{rootMargin:'150px'});
+  let queued=false;
+  const scan=()=>{
+    queued=false;
+    let fresh=false;
+    document.querySelectorAll('video[src]').forEach(v=>{if(!seen.has(v)){seen.add(v);fresh=true;if(io)io.observe(v)}});
+    if(fresh)schedule();
+  };
+  new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(scan)}}).observe(document.body,{childList:true,subtree:true});
+  scan();
+  /* أي فيديو بيتشغّل بيتحفظ، حتى على باقة الموبايل */
+  document.addEventListener('play',e=>{const u=e.target.tagName==='VIDEO'&&e.target.src;if(u&&/^https?:/.test(u))caches.open(CACHE).then(c=>save(c,u)).catch(()=>{})},true);
+  window.addEventListener('online',()=>{failed.clear();schedule()});
+  if(conn().addEventListener)conn().addEventListener('change',schedule);
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  schedule();
+}
+if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
 })();
