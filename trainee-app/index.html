@@ -1372,9 +1372,24 @@ function renderHist(){
 }
 
 
-// ===== تشغيل فيديو الحركة المحلي لكل تمرين =====
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vq]');if(!b)return;const card=b.closest('.ex[data-id]');if(!card)return;const id=card.dataset.id;const ex=LIB.get(String(id));const show=()=>{if(window.CSH_MOTION){window.CSH_MOTION.mount(id,card,ex);const box=card.querySelector('.csh-motion-box');if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'});}else{toast('تعذر تحميل مشغل الحركة. حدّث الصفحة وحاول مرة أخرى.')}};if(window.CSH_MOTION)show();else{const script=document.createElement('script');script.src='exercise-animations.js';script.onload=show;script.onerror=()=>toast('تعذر تحميل مشغل الحركة');document.head.appendChild(script);}});
-
+// ===== مشغل فيديو التمرين المحلي — مسار GitHub Pages صريح =====
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('[data-vq]');if(!b)return;
+ const card=b.closest('.ex[data-id]');if(!card)return;
+ const id=String(card.dataset.id||'').trim();if(!id)return;
+ let box=card.querySelector('.csh-motion-box');
+ if(!box){box=document.createElement('section');box.className='csh-motion-box';box.style.cssText='margin:12px 0;padding:12px;border:1px solid var(--line,#d6bd98);border-radius:14px;background:var(--panel,#f4e2c6)';card.insertBefore(box,b.nextSibling);}
+ box.innerHTML='';
+ const title=document.createElement('h4');title.textContent='فيديو الحركة التوضيحي';title.style.cssText='margin:0 0 10px;font-weight:700';box.appendChild(title);
+ const video=document.createElement('video');video.controls=true;video.loop=true;video.muted=true;video.playsInline=true;video.preload='metadata';video.setAttribute('webkit-playsinline','');video.style.cssText='display:block;width:100%;max-width:560px;aspect-ratio:16/9;object-fit:contain;background:#080b12;border-radius:10px';
+ video.src=new URL('/coach-shshtawi/exercises-media/ex-'+encodeURIComponent(id)+'.mp4',location.origin).href;
+ const err=document.createElement('p');err.hidden=true;err.textContent='الفيديو لم يصل من الاستضافة لهذا التمرين. جرّب فتحه بعد تحديث الصفحة.';err.style.cssText='color:#9b3c22;font-size:13px';
+ video.addEventListener('error',()=>{err.hidden=false;});
+ box.appendChild(video);box.appendChild(err);
+ const ex=(window.CSH_EX||[]).find(x=>String(x.id)===id);
+ if(ex){const info=document.createElement('small');info.textContent='العضلة المستهدفة: '+(ex.primary||'—');info.style.cssText='display:block;margin-top:8px';box.appendChild(info);}
+ box.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
 // ===== زرار "حسيت بألم" =====
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-pain]');
