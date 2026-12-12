@@ -1,5 +1,27 @@
 /* Real exercise demonstrations. Sources include CC0 1.0 and CC BY / CC BY-SA videos; credits are displayed with each attributed video. */
 window.CSH_REAL_VIDEOS={
+  "6": {
+    "name": "Incline Dumbbell Fly | How to Do an Incline Dumbbell Fly",
+    "type": "youtube",
+    "videoId": "ajdFwa-qM98",
+    "url": "https://www.youtube.com/watch?v=ajdFwa-qM98",
+    "credit": "Howcast"
+  },
+  "17": {
+    "name": "How To Do A Pec Deck Fly | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "YG5RHe7xdmw",
+    "url": "https://www.youtube.com/watch?v=YG5RHe7xdmw",
+    "credit": "Live Lean TV Daily Exercises"
+  },
+  "20": {
+    "name": "Smith Machine Flat Bench Press",
+    "type": "youtube",
+    "videoId": "7DVKtudRtas",
+    "url": "https://www.youtube.com/watch?v=7DVKtudRtas",
+    "credit": "Ahmed Moftah"
+  },
+
   "7": {
     "name": "Low-to-High Cable Fly | Proper Form & Upper Chest Exercise Demo",
     "type": "youtube",
