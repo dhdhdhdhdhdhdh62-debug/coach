@@ -927,7 +927,7 @@ function exCard(it,tag,gi0){
  const body=(isNote?'':rb)+inner;
  const mtb=tag?(it.methodNote?`<div class="mtb">${esc(it.methodNote)}</div>`:''):((it.methodName||it.group)?`<div class="mtb">⚡ ${esc(mAn(it.method,it.methodName))}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>`:'');
  return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(exName(it.id,it.en||it.ar))}</h3>${mtb}${tag?'':mxBlock(it)}
- <div class="meta">${m}</div><button type="button" class="mini vidbtn" data-vq="${esc((exName(it.id,it.en||it.ar)||'')+' exercise proper form')}">🎥 شوف فيديو</button><button type="button" class="mini painbtn" data-pain="${id}" data-pn="${esc(exName(it.id,it.en||it.ar)||'')}">⚠️ حسيت بألم</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${GIFS.has(Number(it.id))?`<figure class="exgif"><img loading="lazy" decoding="async" width="300" height="200" src="${GIFD[it.id]}" alt="شكل حركة التمرين"><figcaption>رسم توضيحي للحركة — الجهاز أو القبضة ممكن تختلف شوية</figcaption></figure>`:''}${body}</details>`:''}
+ <div class="meta">${m}</div><button type="button" class="mini painbtn" data-pain="${id}" data-pn="${esc(exName(it.id,it.en||it.ar)||'')}">⚠️ حسيت بألم</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary><div class="exercise-video-link" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><b>🎥 فيديو الأداء على YouTube</b><p style="margin:6px 0 10px">افتح نتائج الفيديو الخاصة بهذا التمرين لمشاهدة الأداء الحقيقي.</p><button type="button" class="mini vidbtn" data-vq="${esc((exName(it.id,it.en||it.ar)||'')+' exercise proper form technique')}">🎥 شوف فيديو</button></div>${GIFS.has(Number(it.id))?`<figure class="exgif"><img loading="lazy" decoding="async" width="300" height="200" src="${GIFD[it.id]}" alt="شكل حركة التمرين"><figcaption>رسم توضيحي للحركة — الجهاز أو القبضة ممكن تختلف شوية</figcaption></figure>`:''}${body}</details>`:''}
  ${exFb(it)}<div class="last" data-ex="${id}"></div><div class="sug" data-ex="${id}"></div>${String(it.id)===FIRSTEX?wuBlock(it):''}
  ${setsForm(it)}</article>`;
 }
@@ -1372,23 +1372,11 @@ function renderHist(){
 }
 
 
-// ===== مشغل فيديو التمرين المحلي — مسار GitHub Pages صريح =====
+// ===== زر شوف فيديو: يفتح نتائج YouTube الأصلية كما طلب المستخدم =====
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-vq]');if(!b)return;
- const card=b.closest('.ex[data-id]');if(!card)return;
- const id=String(card.dataset.id||'').trim();if(!id)return;
- let box=card.querySelector('.csh-motion-box');
- if(!box){box=document.createElement('section');box.className='csh-motion-box';box.style.cssText='margin:12px 0;padding:12px;border:1px solid var(--line,#d6bd98);border-radius:14px;background:var(--panel,#f4e2c6)';card.insertBefore(box,b.nextSibling);}
- box.innerHTML='';
- const title=document.createElement('h4');title.textContent='فيديو الحركة التوضيحي';title.style.cssText='margin:0 0 10px;font-weight:700';box.appendChild(title);
- const video=document.createElement('video');video.controls=true;video.loop=true;video.muted=true;video.playsInline=true;video.preload='metadata';video.setAttribute('webkit-playsinline','');video.style.cssText='display:block;width:100%;max-width:560px;aspect-ratio:16/9;object-fit:contain;background:#080b12;border-radius:10px';
- video.src=new URL('/coach-shshtawi/exercises-media/ex-'+encodeURIComponent(id)+'.mp4',location.origin).href;
- const err=document.createElement('p');err.hidden=true;err.textContent='الفيديو لم يصل من الاستضافة لهذا التمرين. جرّب فتحه بعد تحديث الصفحة.';err.style.cssText='color:#9b3c22;font-size:13px';
- video.addEventListener('error',()=>{err.hidden=false;});
- box.appendChild(video);box.appendChild(err);
- const ex=(window.CSH_EX||[]).find(x=>String(x.id)===id);
- if(ex){const info=document.createElement('small');info.textContent='العضلة المستهدفة: '+(ex.primary||'—');info.style.cssText='display:block;margin-top:8px';box.appendChild(info);}
- box.scrollIntoView({behavior:'smooth',block:'nearest'});
+ const q=String(b.dataset.vq||'').trim();if(!q)return;
+ window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
 });
 // ===== زرار "حسيت بألم" =====
 document.addEventListener('click',e=>{
