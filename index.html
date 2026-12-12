@@ -1686,7 +1686,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <script src="diet-plans.js"></script>
 <script src="trainee-app/real-exercise-videos.js?v=22"></script>
 <script src="trainee-app/gifd.js?v=7"></script>
-<script src="trainee-app/offline-exercise-videos.js?v=1"></script>
+<script src="offline-exercise-videos.js?v=2"></script>
 <script id="csh-lang">
 /* أسماء التمارين بالمصري في العرض بس — البيانات المتخزنة والتصنيف بيفضلوا بالإنجليزي */
 (function(){
@@ -2895,9 +2895,11 @@ const Card={current:null,opts:{},tab:'anat',
  mediaHtml(r,coach){
   const v=String((r.media&&r.media.video_url)||'').trim();
   const slot=(k,label,src)=>`<div class="med"><div class="med-box">${src?`<img src="${src}" alt="${label} — ${esc(r.name_ar)}">`:`<div class="med-empty">${coach?'لم تتم إضافة صورة':'—'}</div>`}</div><div class="med-cap">${label}</div>${coach?`<div class="med-act"><button class="btn" onclick="CSH_ENC.media.pick(${r.id},'${k}')">${src?'استبدال':'رفع صورة'}</button>${src?`<button class="btn danger" onclick="CSH_ENC.media.clear(${r.id},'${k}')">حذف</button>`:''}</div>`:''}</div>`;
+  const generatedVideo=(location.pathname.indexOf('/coach-app/')!==-1?'../exercises-media/':'exercises-media/')+'ex-'+encodeURIComponent(r.id)+'.mp4';
   const real=(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(r.id)])||null;
   const gif=(window.CSH_GIFD&&window.CSH_GIFD[String(r.id)])||null;
-  const mediaView=real&&real.url?`<figure class="exgif"><video controls playsinline preload="metadata" loop style="display:block;width:100%;max-width:560px;border-radius:12px;background:#000" src="${esc(real.url)}"></video><figcaption>🎥 ${esc(real.name||r.name_en||r.name_ar)} — فيديو أداء مصوّر${real.credit?` · <a href="${esc(real.creditUrl||'https://ymove.app/exercise-api')}" target="_blank" rel="noopener noreferrer">${esc(real.creditText||'مصدر الفيديو')}</a>`:''}</figcaption></figure>`:gif?`<figure class="exgif"><img loading="lazy" decoding="async" width="300" height="200" src="${gif}" alt="عرض حركة التمرين"><figcaption>عرض حركي متاح لهذا التمرين</figcaption></figure>`:`<p class="med-empty" style="padding:10px 12px;margin:8px 0">لا يوجد فيديو مطابق متاح لهذا التمرين في المكتبة حاليًا. استخدم زر «شوف فيديو» لمشاهدة نتائج التمرين نفسه.</p>`;
+  const fallbackMarkup=gif?`<img loading="lazy" decoding="async" width="300" height="200" src="${gif}" alt="عرض حركة التمرين">`:`<p class="med-empty" style="padding:10px 12px;margin:8px 0">لا يوجد فيديو محلي لهذا التمرين، ولم يتوفر بديل حاليًا.</p>`;
+  const mediaView=`<figure class="exgif"><video controls playsinline preload="metadata" loop data-fallback="${esc(real&&real.url||'')}" onerror="if(this.dataset.fallback){var u=this.dataset.fallback;this.dataset.fallback='';this.src=u}else{this.hidden=true;this.nextElementSibling.hidden=false}" style="display:block;width:100%;max-width:560px;border-radius:12px;background:#000" src="${esc(generatedVideo)}"></video><div hidden>${fallbackMarkup}</div><figcaption>🎥 ${esc((real&&real.name)||r.name_en||r.name_ar)} — فيديو التمرين</figcaption></figure>`;
   const q=(r.name_en||r.name_ar||'exercise')+' exercise proper form technique';
   return `<section class="card-sec"><h3>صور الحركة والفيديو</h3>
   <div class="exercise-video-link" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><b>🎥 فيديو الأداء على YouTube</b><p style="margin:6px 0 10px">افتح نتائج الفيديو الخاصة بهذا التمرين لمشاهدة الأداء الحقيقي.</p><button type="button" class="btn primary" onclick="window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('${esc(q)}'),'_blank','noopener')">🎥 شوف فيديو</button></div>
