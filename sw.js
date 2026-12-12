@@ -264,7 +264,7 @@ self.addEventListener('fetch', event => {
   }
 
   // Local exercise MP4s and downloaded fallback videos are available offline.
-  if (request.destination === 'video' || /\\.(mp4|webm|mov)(?:$|\\?)/i.test(url.href) || url.hostname === 'ymove.app') {
+  if (request.destination === 'video' || /\.(mp4|webm|mov)(?:$|\?)/i.test(url.href) || url.hostname === 'ymove.app') {
     event.respondWith((async () => {
       const cache = await caches.open('csh-exercise-videos-v1');
       const cached = await cache.match(request.url);
