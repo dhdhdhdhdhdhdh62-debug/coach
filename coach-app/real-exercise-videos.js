@@ -461,14 +461,49 @@ window.CSH_REAL_VIDEOS=
     "name": "Dumbbell Lateral Raise",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/dumbbell-lateral-raise.mp4"
   },
+  "109": {
+    "name": "Lean-Away Lateral Raise | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "FPO5LTeB7ro",
+    "url": "https://www.youtube.com/watch?v=FPO5LTeB7ro",
+    "credit": "Catalyst Athletics"
+  },
   "110": {
     "name": "Cable Lateral Raise",
     "url": "https://ymove.app/api/free/710d4aa4-e4ea-4fad-8930-a7b9bf582cae?type=video",
     "credit": "Your Move"
   },
+  "111": {
+    "name": "Seated Machine Lateral Raise | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "Q5BBBq1hGYs",
+    "url": "https://www.youtube.com/watch?v=Q5BBBq1hGYs",
+    "credit": "JD Botezelli PhD"
+  },
   "113": {
     "name": "Barbell Upright Row",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/barbell-upright-row.mp4"
+  },
+  "116": {
+    "name": "Bent-Over Dumbbell Reverse Fly | Proper Form",
+    "type": "youtube",
+    "videoId": "Gfr4pQ8dZfY",
+    "url": "https://www.youtube.com/watch?v=Gfr4pQ8dZfY",
+    "credit": "Dr. Fitology"
+  },
+  "117": {
+    "name": "Exercise Tutorial: Chest Supported Reverse Fly",
+    "type": "youtube",
+    "videoId": "7pE90Lysxss",
+    "url": "https://www.youtube.com/watch?v=7pE90Lysxss",
+    "credit": "Travis Tarrant"
+  },
+  "118": {
+    "name": "Exercise Technique: Reverse Pec Deck",
+    "type": "youtube",
+    "videoId": "Z84HkxGCBqQ",
+    "url": "https://www.youtube.com/watch?v=Z84HkxGCBqQ",
+    "credit": "Lyle McDonald"
   },
   "119": {
     "name": "Cable Reverse Fly",
@@ -478,6 +513,13 @@ window.CSH_REAL_VIDEOS=
     "name": "Face Pull",
     "url": "https://ymove.app/api/free/77976f52-b13a-4fd0-addf-f4404e3a8e95?type=video",
     "credit": "Your Move"
+  },
+  "124": {
+    "name": "How To Do Band Pull Apart | Exercise Demo",
+    "type": "youtube",
+    "videoId": "Btby_hN_qd0",
+    "url": "https://www.youtube.com/watch?v=Btby_hN_qd0",
+    "credit": "OriGym"
   },
   "125": {
     "name": "Incline Dumbbell Curl",
@@ -508,9 +550,51 @@ window.CSH_REAL_VIDEOS=
     "creditText": "Colossus Fitness · CC BY 3.0",
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Video_of_EZ_Bar_Curl_and_Straight_Bar_Curl.webm"
   },
+  "133": {
+    "name": "How To: Alternating Dumbbell Curl",
+    "type": "youtube",
+    "videoId": "sAq_ocpRh_I",
+    "url": "https://www.youtube.com/watch?v=sAq_ocpRh_I",
+    "credit": "ScottHermanFitness"
+  },
+  "134": {
+    "name": "Preacher Curls | How To Perform It Correctly",
+    "type": "youtube",
+    "videoId": "fIWP-FRFNU0",
+    "url": "https://www.youtube.com/watch?v=fIWP-FRFNU0",
+    "credit": "KAGED"
+  },
+  "135": {
+    "name": "Machine Preacher Curl",
+    "type": "youtube",
+    "videoId": "Ja6ZlIDONac",
+    "url": "https://www.youtube.com/watch?v=Ja6ZlIDONac",
+    "credit": "Renaissance Periodization"
+  },
   "136": {
     "name": "Concentration Curl",
     "url": "https://fitness-exercise-videos.b-cdn.net/dumbbell-concentration-curl.mp4"
+  },
+  "137": {
+    "name": "Dumbbell Spider Curl Exercise",
+    "type": "youtube",
+    "videoId": "kPKvWfxWb50",
+    "url": "https://www.youtube.com/watch?v=kPKvWfxWb50",
+    "credit": "BPI Sports"
+  },
+  "138": {
+    "name": "Standing Straight Bar Cable Curl",
+    "type": "youtube",
+    "videoId": "840rgLSw-84",
+    "url": "https://www.youtube.com/watch?v=840rgLSw-84",
+    "credit": "BPI Sports"
+  },
+  "139": {
+    "name": "High Cable Curls | Biceps Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "ONzEBGwCAQU",
+    "url": "https://www.youtube.com/watch?v=ONzEBGwCAQU",
+    "credit": "HASfit"
   },
   "142": {
     "name": "Hammer Curl",
@@ -526,6 +610,13 @@ window.CSH_REAL_VIDEOS=
     "name": "Reverse-Grip EZ-Bar Curl (variation)",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/reverse-grip-barbell-curl.mp4"
   },
+  "149": {
+    "name": "Overhead Dumbbell Triceps Extension",
+    "type": "youtube",
+    "videoId": "YbX7Wd8jQ-Q",
+    "url": "https://www.youtube.com/watch?v=YbX7Wd8jQ-Q",
+    "credit": "Exercise demonstration"
+  },
   "151": {
     "name": "Overhead Cable Triceps Extension",
     "url": "https://ymove.app/api/free/a1c3384e-62db-4595-9b97-df2e7f131234?type=video",
@@ -538,6 +629,20 @@ window.CSH_REAL_VIDEOS=
   "156": {
     "name": "Close-Grip Bench Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/close-grip-bench-press.mp4"
+  },
+  "159": {
+    "name": "How To: Diamond Push-Up",
+    "type": "youtube",
+    "videoId": "J0DnG1_S92I",
+    "url": "https://www.youtube.com/watch?v=J0DnG1_S92I",
+    "credit": "ScottHermanFitness"
+  },
+  "161": {
+    "name": "How To Do Bench Dips | Exercise Demo",
+    "type": "youtube",
+    "videoId": "Pei7QKgavrA",
+    "url": "https://www.youtube.com/watch?v=Pei7QKgavrA",
+    "credit": "OriGym"
   },
   "165": {
     "name": "Tricep Pushdown with Straight Bar | TWEAK THIS!",
