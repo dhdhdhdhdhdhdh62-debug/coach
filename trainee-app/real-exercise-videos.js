@@ -1,5 +1,8 @@
 /* Real exercise demonstrations. Sources include CC0 1.0 and CC BY / CC BY-SA videos; credits are displayed with each attributed video. */
 window.CSH_REAL_VIDEOS={
+  "63": {"name":"Seated Cable Row (Wide Grip) — Wide-Grip Low Row","type":"youtube","videoId":"ELwKZR6-qXE","url":"https://www.youtube.com/watch?v=ELwKZR6-qXE","credit":"Eric Bach"},
+  "58": {"name":"Meadows Row — Exercise Index","type":"youtube","videoId":"EsmIWi_0lio","url":"https://www.youtube.com/watch?v=EsmIWi_0lio","credit":"mountaindog1"},
+  "48": {"name":"How To: Reverse Lat Pulldown","type":"youtube","videoId":"apzFTbsm7HU","url":"https://www.youtube.com/watch?v=apzFTbsm7HU","credit":"ScottHermanFitness"},
   "1": {
     "name": "Incline Barbell Bench Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/incline-bench-press.mp4"
