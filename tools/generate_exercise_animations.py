@@ -71,7 +71,18 @@ def frame(ex,k,t,path):
     line(sh,elbow); line(elbow,wrist,w=9); line(sh,elbow2); line(elbow2,wrist2,w=9)
     line(hip,knee,w=15); line(knee,ankle,w=11); line(hip,knee2,w=15); line(knee2,ankle2,w=11)
     d.ellipse((head[0]-17,head[1]-17,head[0]+17,head[1]+17),fill=(224,229,238))
-    d.ellipse((sh[0]-15,sh[1]-9,sh[0]+15,sh[1]+17),fill=(228,112,64),outline=gold,width=3)
+    target=str(ex.get("primary") or "").lower()
+    if any(x in target for x in ("chest","صدر")):
+        region=(sh[0]-22,sh[1]+7,sh[0]+22,sh[1]+38)
+    elif any(x in target for x in ("biceps","triceps","باي","تراي","ذراع","arm")):
+        region=(sh[0]-34,sh[1]+12,sh[0]-12,sh[1]+48)
+    elif any(x in target for x in ("quad","hamstring","glute","calf","ساق","فخذ","أرداف","سمانة")):
+        region=(hip[0]-24,hip[1]+15,hip[0]+7,hip[1]+60)
+    elif any(x in target for x in ("back","lat","ظهر")):
+        region=(sh[0]-16,sh[1]+15,sh[0]+17,hip[1]-10)
+    else:
+        region=(sh[0]-15,sh[1]-9,sh[0]+15,sh[1]+17)
+    d.ellipse(region,fill=(228,112,64),outline=gold,width=3)
     d.rounded_rectangle((18,332,622,355),8,fill=(28,38,54))
     d.text((30,337),("TARGET: "+str(ex.get("primary") or "Working muscles"))[:76],font=font(10),fill=gold)
     im.save(path)
