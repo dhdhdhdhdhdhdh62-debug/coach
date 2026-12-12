@@ -1,5 +1,26 @@
 /* Real exercise demonstrations. Sources include CC0 1.0 and CC BY / CC BY-SA videos; credits are displayed with each attributed video. */
 window.CSH_REAL_VIDEOS={
+  "92": {
+    "name": "How to do the Seated Dumbbell Shoulder Press | 2 Minute Tutorial",
+    "type": "youtube",
+    "videoId": "rO_iEImwHyo",
+    "url": "https://www.youtube.com/watch?v=rO_iEImwHyo",
+    "credit": "Max Euceda"
+  },
+  "95": {
+    "name": "Stop F*cking Up The Arnold Press (Proper Form)",
+    "type": "youtube",
+    "videoId": "ris9tKqMwgU",
+    "url": "https://www.youtube.com/watch?v=ris9tKqMwgU",
+    "credit": "ATHLEAN-X"
+  },
+  "97": {
+    "name": "Smith Machine Shoulder Press Form Guide",
+    "type": "youtube",
+    "videoId": "ii04rytCmjQ",
+    "url": "https://www.youtube.com/watch?v=ii04rytCmjQ",
+    "credit": "Andrew Kwong"
+  },
   "63": {
     "name": "Seated Cable Row (Wide Grip) — Wide-Grip Low Row",
     "type": "youtube",
