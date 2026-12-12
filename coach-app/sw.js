@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v46';
+const CACHE_NAME = 'csh-coach-v47';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -45,8 +45,6 @@ const APP_SHELL = [
   './approve-device.html',
   './exercises.js',
   './real-exercise-videos.js',
-  './exercise-animations.js',
-  './offline-exercise-videos.js',
   '../exercises-media/manifest.json',
   './foods.js',
   './diet-plans.js',
@@ -153,7 +151,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE)
+      .filter(key => (key.startsWith('csh-coach-') || key.startsWith('csh-trainee-')) && key !== CACHE_NAME && key !== FONT_CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
