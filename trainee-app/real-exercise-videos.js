@@ -133,6 +133,20 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=XP-Gc02eUFI",
     "credit": "Live Lean TV Daily Exercises"
   },
+  "29": {
+    "name": "How To Decline Dumbbell Press",
+    "type": "youtube",
+    "videoId": "4R_GwRhG0rY",
+    "url": "https://www.youtube.com/watch?v=4R_GwRhG0rY",
+    "credit": "PureGym"
+  },
+  "33": {
+    "name": "How to do High to Low Cable Crossover",
+    "type": "youtube",
+    "videoId": "Okf47GzYt9Y",
+    "url": "https://www.youtube.com/watch?v=Okf47GzYt9Y",
+    "credit": "Idris"
+  },
   "35": {
     "name": "Chest Dips",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/chest-dip.mp4"
@@ -141,6 +155,25 @@ window.CSH_REAL_VIDEOS=
     "name": "Weighted Dips",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/weighted-tricep-dips.mp4"
   },
+  "37": {
+    "name": "How To Do A MACHINE SEATED DIP | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "pMarNxAvHPc",
+    "url": "https://www.youtube.com/watch?v=pMarNxAvHPc",
+    "credit": "Live Lean TV Daily Exercises"
+  },
+  "38": {
+    "name": "Chalk Talk: Assisted Dip Machine",
+    "url": "https://www.dvidshub.net/video/embed/717015",
+    "credit": "U.S. Air National Guard · Public Domain"
+  },
+  "39": {
+    "name": "How to do an incline push-up (press-up)",
+    "type": "youtube",
+    "videoId": "NEdo_I3OuVk",
+    "url": "https://www.youtube.com/watch?v=NEdo_I3OuVk",
+    "credit": "Luke Selway | Strength Coaching Online"
+  },
   "40": {
     "name": "Wide-Grip Pull-Up",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/wide-grip-pull-up.mp4"
@@ -148,6 +181,13 @@ window.CSH_REAL_VIDEOS=
   "41": {
     "name": "Chin-Up",
     "url": "https://fitness-exercise-videos.b-cdn.net/standard-under-hand-grip-pull-ups.mp4"
+  },
+  "42": {
+    "name": "Neutral Grip Pull Up Video Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "TXIhho2I1Zk",
+    "url": "https://www.youtube.com/watch?v=TXIhho2I1Zk",
+    "credit": "Tuscaloosa Fitness"
   },
   "46": {
     "name": "Wide-Grip Lat Pulldown",
