@@ -1,5 +1,54 @@
 /* Real exercise demonstrations. Sources include CC0 1.0 and CC BY / CC BY-SA videos; credits are displayed with each attributed video. */
 window.CSH_REAL_VIDEOS={
+  "6": {
+    "name": "Incline Dumbbell Fly | How to Do an Incline Dumbbell Fly",
+    "type": "youtube",
+    "videoId": "ajdFwa-qM98",
+    "url": "https://www.youtube.com/watch?v=ajdFwa-qM98",
+    "credit": "Howcast"
+  },
+  "7": {
+    "name": "Low-to-High Cable Fly | Proper Form & Upper Chest Exercise Demo",
+    "type": "youtube",
+    "videoId": "jJ84oP8FGXA",
+    "url": "https://www.youtube.com/watch?v=jJ84oP8FGXA",
+    "credit": "PrazeNation"
+  },
+  "13": {
+    "name": "How to Do the Flat Dumbbell Fly | Perfect Form in 30 Seconds",
+    "type": "youtube",
+    "videoId": "UijZ5WY3U0E",
+    "url": "https://www.youtube.com/watch?v=UijZ5WY3U0E",
+    "credit": "All Strength Training"
+  },
+  "17": {
+    "name": "How To Do A Pec Deck Fly | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "YG5RHe7xdmw",
+    "url": "https://www.youtube.com/watch?v=YG5RHe7xdmw",
+    "credit": "Live Lean TV Daily Exercises"
+  },
+  "20": {
+    "name": "Smith Machine Flat Bench Press",
+    "type": "youtube",
+    "videoId": "7DVKtudRtas",
+    "url": "https://www.youtube.com/watch?v=7DVKtudRtas",
+    "credit": "Ahmed Moftah"
+  },
+  "21": {
+    "name": "Dumbbell Floor Press | Full Explanation",
+    "type": "youtube",
+    "videoId": "aHZuTZBrRAs",
+    "url": "https://www.youtube.com/watch?v=aHZuTZBrRAs",
+    "credit": "Sergio Tejeda"
+  },
+  "25": {
+    "name": "How to Do a Wide Grip Push-Up | Chest Workout",
+    "type": "youtube",
+    "videoId": "rr6eFNNDQdU",
+    "url": "https://www.youtube.com/watch?v=rr6eFNNDQdU",
+    "credit": "Howcast"
+  },
   "92": {
     "name": "How to do the Seated Dumbbell Shoulder Press | 2 Minute Tutorial",
     "type": "youtube",
