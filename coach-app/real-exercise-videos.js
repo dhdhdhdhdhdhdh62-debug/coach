@@ -1,100 +1,5 @@
 /* Real exercise demonstrations. Sources include CC0 1.0 and CC BY / CC BY-SA videos; credits are displayed with each attributed video. */
 window.CSH_REAL_VIDEOS={
-  "165": {"name":"Tricep Pushdown with Straight Bar | TWEAK THIS!","type":"youtube","videoId":"8JBHlaS7Dkk","url":"https://www.youtube.com/watch?v=8JBHlaS7Dkk","credit":"BarBend"},
-  "169": {"name":"How To Do Triceps Pushdown (Single Arm) | Exercise Demo","type":"youtube","videoId":"FSD-tbnEX2k","url":"https://www.youtube.com/watch?v=FSD-tbnEX2k","credit":"OriGym"},
-  "92": {
-    "name": "How to do the Seated Dumbbell Shoulder Press | 2 Minute Tutorial",
-    "type": "youtube",
-    "videoId": "rO_iEImwHyo",
-    "url": "https://www.youtube.com/watch?v=rO_iEImwHyo",
-    "credit": "Max Euceda"
-  },
-  "95": {
-    "name": "Stop F*cking Up The Arnold Press (Proper Form)",
-    "type": "youtube",
-    "videoId": "ris9tKqMwgU",
-    "url": "https://www.youtube.com/watch?v=ris9tKqMwgU",
-    "credit": "ATHLEAN-X"
-  },
-  "97": {
-    "name": "Smith Machine Shoulder Press Form Guide",
-    "type": "youtube",
-    "videoId": "ii04rytCmjQ",
-    "url": "https://www.youtube.com/watch?v=ii04rytCmjQ",
-    "credit": "Andrew Kwong"
-  },
-  "63": {
-    "name": "Seated Cable Row (Wide Grip) — Wide-Grip Low Row",
-    "type": "youtube",
-    "videoId": "ELwKZR6-qXE",
-    "url": "https://www.youtube.com/watch?v=ELwKZR6-qXE",
-    "credit": "Eric Bach"
-  },
-  "58": {
-    "name": "Meadows Row — Exercise Index",
-    "type": "youtube",
-    "videoId": "EsmIWi_0lio",
-    "url": "https://www.youtube.com/watch?v=EsmIWi_0lio",
-    "credit": "mountaindog1"
-  },
-  "48": {
-    "name": "How To: Reverse Lat Pulldown",
-    "type": "youtube",
-    "videoId": "apzFTbsm7HU",
-    "url": "https://www.youtube.com/watch?v=apzFTbsm7HU",
-    "credit": "ScottHermanFitness"
-  },
-  "21": {
-    "name": "Dumbbell Floor Press | Full Explanation",
-    "type": "youtube",
-    "videoId": "aHZuTZBrRAs",
-    "url": "https://www.youtube.com/watch?v=aHZuTZBrRAs",
-    "credit": "Sergio Tejeda"
-  },
-  "25": {
-    "name": "How to Do a Wide Grip Push-Up | Chest Workout",
-    "type": "youtube",
-    "videoId": "rr6eFNNDQdU",
-    "url": "https://www.youtube.com/watch?v=rr6eFNNDQdU",
-    "credit": "Howcast"
-  },
-
-  "6": {
-    "name": "Incline Dumbbell Fly | How to Do an Incline Dumbbell Fly",
-    "type": "youtube",
-    "videoId": "ajdFwa-qM98",
-    "url": "https://www.youtube.com/watch?v=ajdFwa-qM98",
-    "credit": "Howcast"
-  },
-  "17": {
-    "name": "How To Do A Pec Deck Fly | Exercise Demonstration",
-    "type": "youtube",
-    "videoId": "YG5RHe7xdmw",
-    "url": "https://www.youtube.com/watch?v=YG5RHe7xdmw",
-    "credit": "Live Lean TV Daily Exercises"
-  },
-  "20": {
-    "name": "Smith Machine Flat Bench Press",
-    "type": "youtube",
-    "videoId": "7DVKtudRtas",
-    "url": "https://www.youtube.com/watch?v=7DVKtudRtas",
-    "credit": "Ahmed Moftah"
-  },
-
-  "7": {
-    "name": "Low-to-High Cable Fly | Proper Form & Upper Chest Exercise Demo",
-    "type": "youtube",
-    "videoId": "jJ84oP8FGXA",
-    "url": "https://www.youtube.com/watch?v=jJ84oP8FGXA",
-    "credit": "PrazeNation"
-  },
-  "13": {
-    "name": "How to Do the Flat Dumbbell Fly | Perfect Form in 30 Seconds",
-    "type": "youtube",
-    "videoId": "UijZ5WY3U0E",
-    "url": "https://www.youtube.com/watch?v=UijZ5WY3U0E",
-    "credit": "All Strength Training"
-  },
   "1": {
     "name": "Incline Barbell Bench Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/incline-bench-press.mp4"
@@ -106,6 +11,20 @@ window.CSH_REAL_VIDEOS={
     "creditText": "Gantner626 · CC BY-SA 4.0",
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Video_showing_how_to_perform_the_dumbbell_bench_press_and_the_dumbbell_incline_bench_press.webm"
   },
+  "6": {
+    "name": "Incline Dumbbell Fly | How to Do an Incline Dumbbell Fly",
+    "type": "youtube",
+    "videoId": "ajdFwa-qM98",
+    "url": "https://www.youtube.com/watch?v=ajdFwa-qM98",
+    "credit": "Howcast"
+  },
+  "7": {
+    "name": "Low-to-High Cable Fly | Proper Form & Upper Chest Exercise Demo",
+    "type": "youtube",
+    "videoId": "jJ84oP8FGXA",
+    "url": "https://www.youtube.com/watch?v=jJ84oP8FGXA",
+    "credit": "PrazeNation"
+  },
   "11": {
     "name": "Flat Barbell Bench Press",
     "url": "https://ymove.app/api/free/dd7e706c-2086-4f4b-867f-d7fece2f720d?type=video",
@@ -114,6 +33,13 @@ window.CSH_REAL_VIDEOS={
   "12": {
     "name": "Flat Dumbbell Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/dumbbell-bench-press.mp4"
+  },
+  "13": {
+    "name": "How to Do the Flat Dumbbell Fly | Perfect Form in 30 Seconds",
+    "type": "youtube",
+    "videoId": "UijZ5WY3U0E",
+    "url": "https://www.youtube.com/watch?v=UijZ5WY3U0E",
+    "credit": "All Strength Training"
   },
   "15": {
     "name": "Seated Machine Chest Press",
@@ -124,10 +50,31 @@ window.CSH_REAL_VIDEOS={
     "name": "Plate-Loaded Chest Press",
     "url": "https://fitness-exercise-videos.b-cdn.net/leverage-chest-press.mp4"
   },
+  "17": {
+    "name": "How To Do A Pec Deck Fly | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "YG5RHe7xdmw",
+    "url": "https://www.youtube.com/watch?v=YG5RHe7xdmw",
+    "credit": "Live Lean TV Daily Exercises"
+  },
   "18": {
     "name": "Cable Crossover (Mid)",
     "url": "https://ymove.app/api/free/e2b1d801-055a-4dc5-ad6e-486e3dbfcfb7?type=video",
     "credit": "Your Move"
+  },
+  "20": {
+    "name": "Smith Machine Flat Bench Press",
+    "type": "youtube",
+    "videoId": "7DVKtudRtas",
+    "url": "https://www.youtube.com/watch?v=7DVKtudRtas",
+    "credit": "Ahmed Moftah"
+  },
+  "21": {
+    "name": "Dumbbell Floor Press | Full Explanation",
+    "type": "youtube",
+    "videoId": "aHZuTZBrRAs",
+    "url": "https://www.youtube.com/watch?v=aHZuTZBrRAs",
+    "credit": "Sergio Tejeda"
   },
   "24": {
     "name": "Interval Chest Push-Up (variation)",
@@ -135,6 +82,13 @@ window.CSH_REAL_VIDEOS={
     "credit": "Wikimedia",
     "creditText": "Taco Fleur · CC BY-SA 4.0",
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Interval_Push-ups.webm"
+  },
+  "25": {
+    "name": "How to Do a Wide Grip Push-Up | Chest Workout",
+    "type": "youtube",
+    "videoId": "rr6eFNNDQdU",
+    "url": "https://www.youtube.com/watch?v=rr6eFNNDQdU",
+    "credit": "Howcast"
   },
   "35": {
     "name": "Chest Dips",
@@ -159,6 +113,13 @@ window.CSH_REAL_VIDEOS={
   "47": {
     "name": "Close Neutral-Grip Lat Pulldown",
     "url": "https://fitness-exercise-videos.b-cdn.net/v-bar-pulldown.mp4"
+  },
+  "48": {
+    "name": "How To: Reverse Lat Pulldown",
+    "type": "youtube",
+    "videoId": "apzFTbsm7HU",
+    "url": "https://www.youtube.com/watch?v=apzFTbsm7HU",
+    "credit": "ScottHermanFitness"
   },
   "50": {
     "name": "Straight-Arm Pulldown",
@@ -187,10 +148,24 @@ window.CSH_REAL_VIDEOS={
     "url": "https://ymove.app/api/free/d3fece95-c7e2-4794-ba8f-65a5b3e30a28?type=video",
     "credit": "Your Move"
   },
+  "58": {
+    "name": "Meadows Row — Exercise Index",
+    "type": "youtube",
+    "videoId": "EsmIWi_0lio",
+    "url": "https://www.youtube.com/watch?v=EsmIWi_0lio",
+    "credit": "mountaindog1"
+  },
   "62": {
     "name": "Seated Cable Row (Close Grip)",
     "url": "https://ymove.app/api/free/a695c691-cf4f-4d93-92e4-b832c08de504?type=video",
     "credit": "Your Move"
+  },
+  "63": {
+    "name": "Seated Cable Row (Wide Grip) — Wide-Grip Low Row",
+    "type": "youtube",
+    "videoId": "ELwKZR6-qXE",
+    "url": "https://www.youtube.com/watch?v=ELwKZR6-qXE",
+    "credit": "Eric Bach"
   },
   "70": {
     "name": "Barbell Shrug",
@@ -228,6 +203,27 @@ window.CSH_REAL_VIDEOS={
     "name": "Standing Barbell Overhead Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/military-press.mp4"
   },
+  "92": {
+    "name": "How to do the Seated Dumbbell Shoulder Press | 2 Minute Tutorial",
+    "type": "youtube",
+    "videoId": "rO_iEImwHyo",
+    "url": "https://www.youtube.com/watch?v=rO_iEImwHyo",
+    "credit": "Max Euceda"
+  },
+  "95": {
+    "name": "Stop F*cking Up The Arnold Press (Proper Form)",
+    "type": "youtube",
+    "videoId": "ris9tKqMwgU",
+    "url": "https://www.youtube.com/watch?v=ris9tKqMwgU",
+    "credit": "ATHLEAN-X"
+  },
+  "97": {
+    "name": "Smith Machine Shoulder Press Form Guide",
+    "type": "youtube",
+    "videoId": "ii04rytCmjQ",
+    "url": "https://www.youtube.com/watch?v=ii04rytCmjQ",
+    "credit": "Andrew Kwong"
+  },
   "99": {
     "name": "Kettlebell Push Press (variation)",
     "url": "https://ymove.app/api/free/3880aaa4-e1c0-4153-95d0-da44ea01e099?type=video",
@@ -258,6 +254,20 @@ window.CSH_REAL_VIDEOS={
   "125": {
     "name": "Incline Dumbbell Curl",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/incline-dumbbell-curl.mp4"
+  },
+  "127": {
+    "name": "Drag Curl | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "NIyuxZtC5ko",
+    "url": "https://www.youtube.com/watch?v=NIyuxZtC5ko",
+    "credit": "BarBend"
+  },
+  "128": {
+    "name": "Bayesian Cable Curl | Exercise Tutorial",
+    "type": "youtube",
+    "videoId": "6TvtR2N9_eg",
+    "url": "https://www.youtube.com/watch?v=6TvtR2N9_eg",
+    "credit": "Chris Gates Fitness"
   },
   "130": {
     "name": "Standing Barbell Curl",
@@ -301,10 +311,24 @@ window.CSH_REAL_VIDEOS={
     "name": "Close-Grip Bench Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/close-grip-bench-press.mp4"
   },
+  "165": {
+    "name": "Tricep Pushdown with Straight Bar | TWEAK THIS!",
+    "type": "youtube",
+    "videoId": "8JBHlaS7Dkk",
+    "url": "https://www.youtube.com/watch?v=8JBHlaS7Dkk",
+    "credit": "BarBend"
+  },
   "166": {
     "name": "Rope Triceps Pushdown",
     "url": "https://ymove.app/api/free/f32940f7-7da6-4741-a72f-13e52c56a79c?type=video",
     "credit": "Your Move"
+  },
+  "169": {
+    "name": "How To Do Triceps Pushdown (Single Arm) | Exercise Demo",
+    "type": "youtube",
+    "videoId": "FSD-tbnEX2k",
+    "url": "https://www.youtube.com/watch?v=FSD-tbnEX2k",
+    "credit": "OriGym"
   },
   "172": {
     "name": "Barbell Wrist Curl",
