@@ -1682,8 +1682,8 @@ setTimeout(out,4000);el.addEventListener('click',out);
 })();
 </script>
 <script src="exercises.js"></script>
-<script src="../trainee-app/real-exercise-videos.js?v=20"></script>
-<script src="../trainee-app/gifd.js?v=5"></script>
+<script src="../trainee-app/real-exercise-videos.js?v=21"></script>
+<script src="../trainee-app/gifd.js?v=6"></script>
 <script src="foods.js"></script>
 <script src="diet-plans.js"></script>
 <script id="csh-lang">
@@ -2893,11 +2893,18 @@ const isTrainee=()=>document.body.classList.contains('trainee-kiosk');
 const Card={current:null,opts:{},tab:'anat',
  altOpts(){return {sameEquip:!!$('altEq')?.checked,home:!!$('altHome')?.checked,level:$('altLvl')?.value||'any',limit:8}},
  mediaHtml(r,coach){
+  const v=String((r.media&&r.media.video_url)||'').trim();
   const slot=(k,label,src)=>`<div class="med"><div class="med-box">${src?`<img src="${src}" alt="${label} — ${esc(r.name_ar)}">`:`<div class="med-empty">${coach?'لم تتم إضافة صورة':'—'}</div>`}</div><div class="med-cap">${label}</div>${coach?`<div class="med-act"><button class="btn" onclick="CSH_ENC.media.pick(${r.id},'${k}')">${src?'استبدال':'رفع صورة'}</button>${src?`<button class="btn danger" onclick="CSH_ENC.media.clear(${r.id},'${k}')">حذف</button>`:''}</div>`:''}</div>`;
-  const real=(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(r.id)])||null;const gif=(window.CSH_GIFD&&window.CSH_GIFD[String(r.id)])||null;const mediaView=real?'<figure class="exgif"><video controls playsinline preload="metadata" loop style="display:block;width:100%;max-width:560px;border-radius:12px;background:#000" src="'+esc(real.url)+'"></video><figcaption>🎥 '+esc(real.name)+' — فيديو أداء مصوّر'+(real.credit?' · '+esc(real.creditText||'مصدر الفيديو'):'')+'</figcaption></figure>':gif?'<figure class="exgif"><img loading="lazy" decoding="async" width="300" height="200" src="'+gif+'" alt="عرض حركة التمرين"><figcaption>عرض حركي متاح لهذا التمرين</figcaption></figure>':'<p class="med-empty" style="padding:10px 12px;margin:8px 0">لا يوجد فيديو مطابق متاح لهذا التمرين في المكتبة حاليًا.</p>';
-  return `<section class="card-sec"><h3>صور الحركة والفيديو</h3><div class="csh-generated-motion" style="margin:12px 0">${mediaView}<small class="muted">${real?("🎥 فيديو أداء: "+esc(real.name)+(real.creditText?" · "+esc(real.creditText):"")):gif?"عرض حركي متحرك للتمرين":"لا يوجد ملف حركة مطابق بعد."}</small></div><div class="med-grid">${slot('start','بداية الحركة',r.media.start_image)}${slot('end','نهاية الحركة',r.media.end_image)}</div>
+  const real=(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(r.id)])||null;
+  const gif=(window.CSH_GIFD&&window.CSH_GIFD[String(r.id)])||null;
+  const mediaView=real&&real.url?`<figure class="exgif"><video controls playsinline preload="metadata" loop style="display:block;width:100%;max-width:560px;border-radius:12px;background:#000" src="${esc(real.url)}"></video><figcaption>🎥 ${esc(real.name||r.name_en||r.name_ar)} — فيديو أداء مصوّر${real.credit?` · <a href="${esc(real.creditUrl||'https://ymove.app/exercise-api')}" target="_blank" rel="noopener noreferrer">${esc(real.creditText||'مصدر الفيديو')}</a>`:''}</figcaption></figure>`:gif?`<figure class="exgif"><img loading="lazy" decoding="async" width="300" height="200" src="${gif}" alt="عرض حركة التمرين"><figcaption>عرض حركي متاح لهذا التمرين</figcaption></figure>`:`<p class="med-empty" style="padding:10px 12px;margin:8px 0">لا يوجد فيديو مطابق متاح لهذا التمرين في المكتبة حاليًا. استخدم زر «شوف فيديو» لمشاهدة نتائج التمرين نفسه.</p>`;
+  const q=(r.name_en||r.name_ar||'exercise')+' exercise proper form technique';
+  return `<section class="card-sec"><h3>صور الحركة والفيديو</h3>
+  <div class="exercise-video-link" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><b>🎥 فيديو الأداء على YouTube</b><p style="margin:6px 0 10px">افتح نتائج الفيديو الخاصة بهذا التمرين لمشاهدة الأداء الحقيقي.</p><button type="button" class="btn primary" onclick="window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('${esc(q)}'),'_blank','noopener')">🎥 شوف فيديو</button></div>
+  <div class="csh-generated-motion" style="margin:12px 0">${mediaView}</div>
+  <div class="med-grid">${slot('start','بداية الحركة',r.media.start_image)}${slot('end','نهاية الحركة',r.media.end_image)}</div>
   ${v?`<p><a class="btn primary" href="${esc(v)}" target="_blank" rel="noopener noreferrer">▶ مشاهدة الفيديو التوضيحي</a></p>`:''}
-  ${coach?`<details class="xc-vid"><summary>رابط فيديو توضيحي (اختياري)</summary><div class="field"><label for="encVideoUrl">رابط من مصدر موثوق</label><div class="row"><input id="encVideoUrl" type="url" inputmode="url" placeholder="https://..." value="${esc(v)}"><button class="btn" onclick="CSH_ENC.media.setVideo(${r.id})">حفظ</button></div><small class="muted">يمكنك إضافة رابط فيديو أداء موثوق لهذا التمرين أو رفع صورتي البداية والنهاية. لن تظهر رسومات المانيكان بدل فيديو الأداء.</small></div></details>`:''}</section>`;
+  ${coach?`<details class="xc-vid"><summary>رابط فيديو توضيحي (اختياري)</summary><div class="field"><label for="encVideoUrl">رابط من مصدر موثوق</label><div class="row"><input id="encVideoUrl" type="url" inputmode="url" placeholder="https://..." value="${esc(v)}"><button class="btn" onclick="CSH_ENC.media.setVideo(${r.id})">حفظ</button></div><small class="muted">يمكنك إضافة رابط فيديو أداء موثوق لهذا التمرين أو رفع صورتي البداية والنهاية.</small></div></details>`:''}</section>`;
  },
  editorHtml(r){
   const opts=(obj,sel)=>Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
