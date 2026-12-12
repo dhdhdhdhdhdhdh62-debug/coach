@@ -1682,8 +1682,8 @@ setTimeout(out,4000);el.addEventListener('click',out);
 })();
 </script>
 <script src="exercises.js"></script>
-<script src="./real-exercise-videos.js?v=22"></script>
-<script src="./gifd.js?v=7"></script>
+<script src="./real-exercise-videos.js?v=23"></script>
+<script src="./gifd.js?v=8"></script>
 <!-- Removed coach-side local exercise video downloader; use the same real exercise videos as trainee app. -->
 <script src="foods.js"></script>
 <script src="diet-plans.js"></script>
@@ -2900,7 +2900,7 @@ const Card={current:null,opts:{},tab:'anat',
   const q=(r.name_en||r.name_ar||'exercise')+' exercise proper form technique';
   return `<section class="card-sec"><h3>صور الحركة والفيديو</h3>
   <div class="exercise-video-link" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><b>🎥 فيديو الأداء على YouTube</b><p style="margin:6px 0 10px">افتح نتائج الفيديو الخاصة بهذا التمرين لمشاهدة الأداء الحقيقي.</p><button type="button" class="btn primary" onclick="window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('${esc(q)}'),'_blank','noopener')">🎥 شوف فيديو</button></div>
-  <div class="csh-generated-motion" style="margin:12px 0">${mediaView}</div>
+  <div class="csh-library-video" style="margin:12px 0">${mediaView}</div>
   <div class="med-grid">${slot('start','بداية الحركة',r.media.start_image)}${slot('end','نهاية الحركة',r.media.end_image)}</div>
   </section>`;
  },
