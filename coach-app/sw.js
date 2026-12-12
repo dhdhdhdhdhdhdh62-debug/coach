@@ -53,7 +53,7 @@ const APP_SHELL = [
   './push.js',
   './features.js',
   './social.js',
-  './gifd.js',
+  '../trainee-app/gifd.js',
   './ai-coach.js',
   './manifest.webmanifest',
   './icon-192.png',
