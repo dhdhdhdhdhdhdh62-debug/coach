@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v32';
+const CACHE_NAME = 'csh-trainee-v33';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -268,7 +268,7 @@ self.addEventListener('fetch', event => {
   }
 
   // Exercise videos downloaded by the user are served from device storage, including Range requests.
-  if (request.destination === 'video' || /\\.(mp4|webm|mov)(?:$|\\?)/i.test(url.href) || url.hostname === 'ymove.app') {
+  if (request.destination === 'video' || /\.(mp4|webm|mov)(?:$|\?)/i.test(url.href) || url.hostname === 'ymove.app') {
     event.respondWith((async () => {
       const cache = await caches.open('csh-exercise-videos-v1');
       const cached = await cache.match(request.url);
