@@ -1372,10 +1372,8 @@ function renderHist(){
 }
 
 
-// ===== زرار الفيديو: بحث يوتيوب (محتاج إنترنت) =====
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vq]');if(!b)return;
- if(navigator.onLine===false){toast('الفيديو محتاج إنترنت — الشرح المكتوب موجود في ℹ️ تفاصيل التمرين');return}
- window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(b.dataset.vq),'_blank','noopener')});
+// ===== تشغيل فيديو الحركة المحلي لكل تمرين =====
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vq]');if(!b)return;const card=b.closest('.ex[data-id]');if(!card)return;const id=card.dataset.id;const ex=LIB.get(String(id));const show=()=>{if(window.CSH_MOTION){window.CSH_MOTION.mount(id,card,ex);const box=card.querySelector('.csh-motion-box');if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'});}else{toast('تعذر تحميل مشغل الحركة. حدّث الصفحة وحاول مرة أخرى.')}};if(window.CSH_MOTION)show();else{const script=document.createElement('script');script.src='exercise-animations.js';script.onload=show;script.onerror=()=>toast('تعذر تحميل مشغل الحركة');document.head.appendChild(script);}});
 
 // ===== زرار "حسيت بألم" =====
 document.addEventListener('click',e=>{
