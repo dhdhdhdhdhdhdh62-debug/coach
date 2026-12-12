@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v47';
+const CACHE_NAME = 'csh-trainee-v48';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -272,7 +272,18 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cache = await caches.open('csh-exercise-videos-v1');
       const cached = await cache.match(request.url);
-      if (cached) return cached;
+      if (cached) {
+        const m = /bytes=(\d*)-(\d*)/.exec(request.headers.get('range') || '');
+        if (!m || (!m[1] && !m[2]) || cached.type === 'opaque') return cached;
+        const blob = await cached.blob();
+        const start = m[1] ? Number(m[1]) : Math.max(0, blob.size - Number(m[2]));
+        const end = m[1] && m[2] ? Math.min(Number(m[2]), blob.size - 1) : blob.size - 1;
+        if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + blob.size } });
+        return new Response(blob.slice(start, end + 1), { status: 206, headers: {
+          'Content-Type': cached.headers.get('Content-Type') || 'video/mp4',
+          'Content-Range': 'bytes ' + start + '-' + end + '/' + blob.size,
+          'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+      }
       return fetch(request);
     })());
     return;
