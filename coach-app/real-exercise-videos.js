@@ -1,5 +1,20 @@
 /* Real exercise demonstrations. Sources include CC0 1.0 and CC BY / CC BY-SA videos; credits are displayed with each attributed video. */
 window.CSH_REAL_VIDEOS={
+  "21": {
+    "name": "Dumbbell Floor Press | Full Explanation",
+    "type": "youtube",
+    "videoId": "aHZuTZBrRAs",
+    "url": "https://www.youtube.com/watch?v=aHZuTZBrRAs",
+    "credit": "Sergio Tejeda"
+  },
+  "25": {
+    "name": "How to Do a Wide Grip Push-Up | Chest Workout",
+    "type": "youtube",
+    "videoId": "rr6eFNNDQdU",
+    "url": "https://www.youtube.com/watch?v=rr6eFNNDQdU",
+    "credit": "Howcast"
+  },
+
   "6": {
     "name": "Incline Dumbbell Fly | How to Do an Incline Dumbbell Fly",
     "type": "youtube",
