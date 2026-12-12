@@ -1,18 +1,21 @@
 (function(w,d){
 'use strict';
 if(w.CSH_MOTION)return;
-const loadGif=()=>{
-  if(w.CSH_GIFD)return Promise.resolve(w.CSH_GIFD);
-  if(w.CSH_GIFD_PROMISE)return w.CSH_GIFD_PROMISE;
-  w.CSH_GIFD_PROMISE=new Promise((resolve,reject)=>{
+const appBase=/\/(coach-app|trainee-app)\//.test(location.pathname)?'../trainee-app/':'trainee-app/';
+function loadMap(globalName,file,promiseName){
+  if(w[globalName])return Promise.resolve(w[globalName]);
+  if(w[promiseName])return w[promiseName];
+  w[promiseName]=new Promise((resolve,reject)=>{
     const s=d.createElement('script');
-    s.src=/\/(coach-app|trainee-app)\//.test(location.pathname)?'../trainee-app/gifd.js':'trainee-app/gifd.js';
-    s.onload=()=>resolve(w.CSH_GIFD||{});
+    s.src=appBase+file;
+    s.onload=()=>resolve(w[globalName]||{});
     s.onerror=reject;
     d.head.appendChild(s);
   });
-  return w.CSH_GIFD_PROMISE;
-};
+  return w[promiseName];
+}
+const loadReal=()=>loadMap('CSH_REAL_VIDEOS','real-exercise-videos.js','CSH_REAL_VIDEOS_PROMISE');
+const loadGif=()=>loadMap('CSH_GIFD','gifd.js','CSH_GIFD_PROMISE');
 function mount(id,host,exercise){
   if(!host||host.dataset.cshMotion===String(id))return;
   host.dataset.cshMotion=String(id);
@@ -27,30 +30,56 @@ function mount(id,host,exercise){
   box.appendChild(h);
   const media=d.createElement('div');
   media.style.cssText='width:100%;max-width:560px;margin:auto;overflow:hidden;border-radius:10px;background:#080b12';
-  const showMessage=(message)=>{
+  box.appendChild(media);
+  const message=(msg)=>{
     media.textContent='';
     const p=d.createElement('p');
-    p.textContent=message;
+    p.textContent=msg;
     p.style.cssText='margin:0;padding:16px;color:#aab4c3;font-size:13px;text-align:center';
     media.appendChild(p);
   };
-  box.appendChild(media);
-  loadGif().then(map=>{
+  const showGif=()=>loadGif().then(map=>{
     const src=map&&map[String(id)];
-    if(!src){
-      showMessage('الفيديو الحقيقي لهذا التمرين لم يُضف بعد. لن نعرض حركة بديلة غير مطابقة.');
-      return;
-    }
+    if(!src){message('الفيديو الحقيقي لهذا التمرين لم يُضف بعد. لن نعرض حركة بديلة غير مطابقة.');return}
+    media.textContent='';
     const img=d.createElement('img');
     img.src=src;
-    img.alt='الأداء الحركي الحقيقي للتمرين '+id;
+    img.alt='الأداء الحركي للتمرين '+id;
     img.loading='lazy';
     img.decoding='async';
     img.style.cssText='display:block;width:100%;aspect-ratio:3/2;object-fit:contain';
     media.appendChild(img);
-  }).catch(()=>{
-    showMessage('تعذر تحميل الحركة التوضيحية حاليًا. حاول مرة أخرى مع اتصال بالإنترنت.');
-  });
+  }).catch(()=>message('تعذر تحميل الحركة التوضيحية حاليًا. حاول مرة أخرى مع اتصال بالإنترنت.'));
+  loadReal().then(map=>{
+    const item=map&&map[String(id)];
+    if(!item||!item.url)return showGif();
+    media.textContent='';
+    const video=d.createElement('video');
+    video.controls=true;
+    video.loop=true;
+    video.muted=true;
+    video.playsInline=true;
+    video.preload='metadata';
+    video.style.cssText='display:block;width:100%;aspect-ratio:16/9;object-fit:contain';
+    video.src=item.url;
+    video.addEventListener('error',()=>{video.remove();showGif()},{once:true});
+    media.appendChild(video);
+    if(item.credit||item.creditText){
+      const credit=d.createElement('p');
+      credit.style.cssText='margin:7px 2px 0;color:#9aa7b8;font-size:11px;text-align:center';
+      credit.textContent='المصدر: '+(item.creditText||item.credit);
+      if(item.creditUrl){
+        const a=d.createElement('a');
+        a.href=item.creditUrl;
+        a.target='_blank';
+        a.rel='noopener noreferrer';
+        a.textContent=' تفاصيل الترخيص';
+        a.style.color='var(--gold2,#e2bd58)';
+        credit.appendChild(a);
+      }
+      media.appendChild(credit);
+    }
+  }).catch(showGif);
   const chips=d.createElement('div');
   chips.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:12px';
   function chip(label,value,main){
