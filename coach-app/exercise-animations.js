@@ -1,7 +1,7 @@
 (function(w,d){
 'use strict';
 if(w.CSH_MOTION)return;
-const appBase=/\/(coach-app|trainee-app)\//.test(location.pathname)?'../trainee-app/':'trainee-app/';
+const appBase='./';
 function loadMap(globalName,file,promiseName){
  if(w[globalName])return Promise.resolve(w[globalName]);
  if(w[promiseName])return w[promiseName];
