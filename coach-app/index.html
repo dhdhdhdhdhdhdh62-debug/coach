@@ -1684,6 +1684,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <script src="exercises.js"></script>
 <script src="./real-exercise-videos.js?v=23"></script>
 <script src="./gifd.js?v=8"></script>
+<script defer src="./offline-exercise-videos.js?v=2"></script>
 <!-- Removed coach-side local exercise video downloader; use the same real exercise videos as trainee app. -->
 <script src="foods.js"></script>
 <script src="diet-plans.js"></script>
@@ -2818,7 +2819,6 @@ const Media={
    const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const max=720,sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
      const data=c.toDataURL('image/jpeg',.78),m=mediaStore();m[id]=m[id]||{};m[id][slot]=data;if(Core.write(KEYS.media,m)){invalidate();Card.refresh(id);say('تم حفظ الصورة')}};im.src=rd.result};rd.readAsDataURL(f)};i.click()},
  clear(id,slot){const m=mediaStore();if(m[id]){delete m[id][slot];Core.write(KEYS.media,m);invalidate();Card.refresh(id)}},
-  const m=mediaStore();m[id]=m[id]||{};if(u)m[id].video=u;else delete m[id].video;Core.write(KEYS.media,m);invalidate();Card.refresh(id);say(u?'تم حفظ رابط الفيديو':'تمت إزالة الفيديو')}
 };
 const Edit={
  saveNotes(id){const v=$('encNotes').value;const o=overrides();o[id]=o[id]||{};o[id].notes=v;Core.write(KEYS.overrides,o);invalidate();say('تم حفظ ملاحظات الكابتن')},
