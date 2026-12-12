@@ -1,5 +1,19 @@
 /* Real exercise demonstrations. Sources include CC0 1.0 and CC BY / CC BY-SA videos; credits are displayed with each attributed video. */
 window.CSH_REAL_VIDEOS={
+  "7": {
+    "name": "Low-to-High Cable Fly | Proper Form & Upper Chest Exercise Demo",
+    "type": "youtube",
+    "videoId": "jJ84oP8FGXA",
+    "url": "https://www.youtube.com/watch?v=jJ84oP8FGXA",
+    "credit": "PrazeNation"
+  },
+  "13": {
+    "name": "How to Do the Flat Dumbbell Fly | Perfect Form in 30 Seconds",
+    "type": "youtube",
+    "videoId": "UijZ5WY3U0E",
+    "url": "https://www.youtube.com/watch?v=UijZ5WY3U0E",
+    "credit": "All Strength Training"
+  },
   "1": {
     "name": "Incline Barbell Bench Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/incline-bench-press.mp4"
