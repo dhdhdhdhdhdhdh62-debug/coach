@@ -644,6 +644,13 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=Pei7QKgavrA",
     "credit": "OriGym"
   },
+  "162": {
+    "name": "Parallel Bar Dips (Upright) | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "LveAj6V-tPM",
+    "url": "https://www.youtube.com/watch?v=LveAj6V-tPM",
+    "credit": "FitMetrics"
+  },
   "165": {
     "name": "Tricep Pushdown with Straight Bar | TWEAK THIS!",
     "type": "youtube",
@@ -656,6 +663,13 @@ window.CSH_REAL_VIDEOS=
     "url": "https://ymove.app/api/free/f32940f7-7da6-4741-a72f-13e52c56a79c?type=video",
     "credit": "Your Move"
   },
+  "168": {
+    "name": "How To Do Reverse Grip Triceps Pushdown | Exercise Demo",
+    "type": "youtube",
+    "videoId": "573yzQkprl8",
+    "url": "https://www.youtube.com/watch?v=573yzQkprl8",
+    "credit": "OriGym"
+  },
   "169": {
     "name": "How To Do Triceps Pushdown (Single Arm) | Exercise Demo",
     "type": "youtube",
@@ -663,13 +677,55 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=FSD-tbnEX2k",
     "credit": "OriGym"
   },
+  "170": {
+    "name": "How To: Tricep Kickback (Dumbbell)",
+    "type": "youtube",
+    "videoId": "6SS6K3lAwZ8",
+    "url": "https://www.youtube.com/watch?v=6SS6K3lAwZ8",
+    "credit": "ScottHermanFitness"
+  },
   "172": {
     "name": "Barbell Wrist Curl",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/seated-barbell-wrist-curl.mp4"
   },
+  "173": {
+    "name": "Seated Dumbbell Palms-Up Wrist Curl",
+    "type": "youtube",
+    "videoId": "3rsKOL8scsU",
+    "url": "https://www.youtube.com/watch?v=3rsKOL8scsU",
+    "credit": "My PT Hub"
+  },
+  "177": {
+    "name": "How To Do Plate Pinches",
+    "type": "youtube",
+    "videoId": "jFTV3DQf3HE",
+    "url": "https://www.youtube.com/watch?v=jFTV3DQf3HE",
+    "credit": "PureGym"
+  },
+  "178": {
+    "name": "Dead Hang | Proper Form Tutorial for Grip & Shoulder Health",
+    "type": "youtube",
+    "videoId": "2vspW4N4BMs",
+    "url": "https://www.youtube.com/watch?v=2vspW4N4BMs",
+    "credit": "FIT.nl"
+  },
+  "180": {
+    "name": "Reverse Barbell Wrist Curl",
+    "type": "youtube",
+    "videoId": "pM1Om4Kq3uk",
+    "url": "https://www.youtube.com/watch?v=pM1Om4Kq3uk",
+    "credit": "ShapeSense"
+  },
   "184": {
     "name": "Weighted Crunch (variation)",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/weighted-crunch.mp4"
+  },
+  "191": {
+    "name": "V-Up | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "lRYbZ-AaMSE",
+    "url": "https://www.youtube.com/watch?v=lRYbZ-AaMSE",
+    "credit": "U.S. Army"
   },
   "192": {
     "name": "Hanging Leg Raise",
@@ -678,14 +734,63 @@ window.CSH_REAL_VIDEOS=
     "creditText": "FitnessScape · CC BY 3.0",
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Leg_raises_-_exercise_demonstration_video.webm"
   },
+  "193": {
+    "name": "Hanging Knee Raise Tutorial - Proper Form and Technique",
+    "type": "youtube",
+    "videoId": "l7OroezzX9k",
+    "url": "https://www.youtube.com/watch?v=l7OroezzX9k",
+    "credit": "Runna"
+  },
   "194": {
     "name": "Lying Leg Raise",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/lying-floor-leg-raise.mp4"
+  },
+  "195": {
+    "name": "How To Do A Captain's Chair Leg Raise",
+    "type": "youtube",
+    "videoId": "nBsP27-x7LU",
+    "url": "https://www.youtube.com/watch?v=nBsP27-x7LU",
+    "credit": "Live Lean TV Daily Exercises"
+  },
+  "199": {
+    "name": "Flutter Kicks (Exercise Library)",
+    "type": "youtube",
+    "videoId": "7W4E0EkB200",
+    "url": "https://www.youtube.com/watch?v=7W4E0EkB200",
+    "credit": "Horton Barbell"
+  },
+  "202": {
+    "name": "How to Do a Russian Twist | Ab Workout",
+    "type": "youtube",
+    "videoId": "wkD8rjkodUI",
+    "url": "https://www.youtube.com/watch?v=wkD8rjkodUI",
+    "credit": "Howcast"
+  },
+  "204": {
+    "name": "How to Do a Dumbbell Side Bend | Ab Workout",
+    "type": "youtube",
+    "videoId": "dL9ZzqtQI5c",
+    "url": "https://www.youtube.com/watch?v=dL9ZzqtQI5c",
+    "credit": "Howcast"
+  },
+  "207": {
+    "name": "Bicycle Crunch | Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "wnuLak2onoA",
+    "url": "https://www.youtube.com/watch?v=wnuLak2onoA",
+    "credit": "PureGym"
   },
   "208": {
     "name": "Cable Woodchopper",
     "url": "https://ymove.app/api/free/02f17b45-d37d-4452-9082-4679e06f8c03?type=video",
     "credit": "Your Move"
+  },
+  "209": {
+    "name": "Cable Pallof Press",
+    "type": "youtube",
+    "videoId": "ma2OjgP5XDc",
+    "url": "https://www.youtube.com/watch?v=ma2OjgP5XDc",
+    "credit": "Warbird Academy"
   },
   "222": {
     "name": "Barbell Back Squat",
