@@ -45,6 +45,7 @@ const APP_SHELL = [
   './approve-device.html',
   './exercises.js',
   './exercise-animations.js', "./real-exercise-videos.js",
+  "./gifd.js",
   './foods.js',
   './diet-plans.js',
   './firebase-config.js',
