@@ -97,13 +97,6 @@ window.CSH_REAL_VIDEOS={
     "url": "https://ymove.app/api/free/a695c691-cf4f-4d93-92e4-b832c08de504?type=video",
     "credit": "Your Move"
   },
-  "63": {
-    "name": "Seated Cable Row (general grip reference for wide-grip variation)",
-    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/seated-cable-row.mp4",
-    "credit": "CC0 1.0",
-    "creditText": "Gym Exercise Videos · CC0 1.0",
-    "creditUrl": "https://github.com/namnq/workout-free-videos/blob/v2.0.0/LICENSE"
-  },
   "70": {
     "name": "Barbell Shrug",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/barbell-shrug.mp4"
